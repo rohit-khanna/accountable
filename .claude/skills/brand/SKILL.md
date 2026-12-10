@@ -1,3 +1,8 @@
+---
+name: brand
+description: Projects' brand color, tones and font. Use for any UI work.
+---
+
 # Brand
 
 ## Fonts
