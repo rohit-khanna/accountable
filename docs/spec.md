@@ -192,7 +192,13 @@ Each page has a header with the record's name, its key details and Edit and Dele
 - One column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost. The board fits the screen width and each column scrolls on its own.
 - A bar above the board shows the total value and expected revenue of all open deals.
 - Each column header shows the stage name, the number of deals, their total value and their expected revenue. Won and Lost show their own totals, which don't count toward the board's totals.
-- Each card shows the deal name, organization, value, probability, planned close date with time zone, and main contact. A late card has a "Late" chip. It has no outline, since brand panels have none. Clicking the name opens the deal.
+- Each card shows the deal name, organization, value, probability, planned close date with time zone, and main contact. An open card also shows how long the deal has been in its stage, as a chip such as "30 days in stage". A late card has a "Late" chip, on the same line. It has no outline, since brand panels have none. Clicking the name opens the deal.
+- "Days in stage" counts from the deal's last stage change on its timeline, or from when it was created if it never changed stage.
+- **Card details:** hovering a card, or moving keyboard focus into it, puts a Midnight ring around the card and opens a details panel beside it. The panel opens to the right, or to the left in the Won and Lost columns so it stays on screen. It shows:
+  - Expected revenue, with the value and probability it comes from.
+  - The main contact, with their job title.
+  - The last activity: its type and date.
+  - For an open deal, the next follow-up not yet done, with its date and an "Overdue" chip if it is overdue. For a closed deal, how many days it took to close.
 - **Dragging:** a card can be dropped anywhere in any column, including higher or lower in its own column, and stays where it was dropped, after a refresh too. Dropping in another column changes the stage (section 2). The totals change as soon as the card is dropped.
 - **Card menu:** a "Move to" menu lists the stages the deal can move to. A deal moved this way goes to the top of the new column.
 - **Add in a column:** each column has an "Add deal" button that opens the deal form with that stage set. The new deal goes to the top of the column.
@@ -202,15 +208,18 @@ Each page has a header with the record's name, its key details and Edit and Dele
 
 Figures are worked out from the current data each time the dashboard loads.
 
-- **Key figures** (four tiles): open pipeline value, expected revenue of open deals, revenue won this month, and deals won this month.
-- **Revenue won by month:** a line chart over the last 12 months, including this one.
-- **Deals won by month:** a bar chart over the same 12 months. It can also show deals lost per month, side by side.
-- Each won deal falls in a month by its actual close date, in its organization's time zone.
-- **Pipeline funnel:** one bar per open stage, showing the total value at that stage and its expected revenue, in the brand's stage colors.
-- **Follow-ups:** two lists, Overdue (follow-up date before today) and Upcoming (today or in the next 10 days), each in the record's time zone and only for follow-ups not yet done. Each item shows the description, the related record as a link, and the date with time zone, with a checkbox to mark it done.
-- **Recent activity:** the 10 newest timeline entries across all records, each linking to its record.
+The layout follows mockup option G (`docs/mockups/option-g.html`): a wide left column and a 380 px right column.
 
-The exact layout and chart styling are chosen with the mockups.
+- **Left column, top to bottom:**
+  - **Key figures** (one strip of four): open pipeline value, expected revenue of open deals, revenue won this month, and deals won this month. Each of the last two also shows last month's figure.
+  - **Revenue won by month:** a column chart over the last 12 months, including this one, across the full width. The current month is hatched and labeled "so far" with its amount, so it doesn't read as a drop. The best month has one label with its amount. The 12-month total is in the panel header. Hovering a column shows its exact amount.
+  - **Deals won and lost** and the **Sales funnel**, side by side:
+    - **Deals won and lost:** won deals as columns above a center line and lost deals below it in grey, per month, with the count on each column and the totals ("21 won", "7 lost") at the end of the line.
+    - **Sales funnel:** deals created in the last 12 months, by the furthest stage each one reached: New, Qualified, Proposal, Negotiation, Won. One centered bar per stage in its stage color, with the stage name, number of deals and total value. Between bars, the share of value that moved on, for example "83% of value moved on".
+- **Right column, top to bottom:**
+  - **Follow-ups:** two lists, Overdue (follow-up date before today) and Next 10 days (today or in the next 10 days), each with a count, in the record's time zone and only for follow-ups not yet done. Each item shows the description, the related record as a link, and the date with time zone, with a checkbox to mark it done. Overdue items also have an "Overdue" chip.
+  - **Recent activity:** the 10 newest timeline entries across all records, each with its type icon in a colored circle (section 11) and a link to its record.
+- Each won or lost deal falls in a month by its actual close date, in its organization's time zone.
 
 ## 11. Look and feel
 
@@ -220,9 +229,11 @@ From the brand skill:
 - **Surfaces:** page background `#F0F4F5`, white panels and cards with rounded corners and no outline. No borders on one edge of a panel and no single line across the top of the page. Gradients used sparingly, if at all.
 - **Ink:** Midnight `#073B4C` for text.
 - **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
-- **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: they use a neutral grey with a check icon (Won) or a cross icon (Lost). Lost cards are slightly muted.
+- **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: Won uses Midnight with a check icon and Lost uses grey with a cross icon. Lost cards are slightly muted.
+- **Menu bar:** a narrow bar on the left, with the logo and the "Accountable" name at the top, then an icon above a label for each link. The current page has a Midnight background, a white label and a Sea Green icon.
+- **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers" below).
 - Sea Green and Marigold are darkened for any small text on light backgrounds.
-- **Money:** always shown with its currency, for example "$12,500" in tables and "$1.2M" on the dashboard, in JetBrains Mono.
+- **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K".
 - **Tone:** plain business English, short labels, no jargon, no exclamation marks.
 
 ### Chips and colors
@@ -256,12 +267,33 @@ The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:
 | Cerulean | `#0C617D` | 7.0:1 | 6.3:1 |
 | Raspberry | `#A7324E` | 6.5:1 | 5.9:1 |
 
+**Pipeline headers** (full stage color, large text; the stage name is always written, so the color is extra help):
+
+| Column | Header | Text | Contrast | Column tint |
+|---|---|---|---|---|
+| New | Sea Green `#06D6A0` | Midnight | 6.4:1 | `#CDF7EC` |
+| Qualified | Marigold `#FFC145` | Midnight | 7.5:1 | `#FFF3DA` |
+| Proposal | Coral `#F78C6B` | Midnight | 5.1:1 | `#FDE8E1` |
+| Negotiation | Dark Cerulean `#0E7597` | White | 5.2:1 | `#CFE8F0` |
+| Won | Midnight `#073B4C` | White | 12.1:1 | `#D5E0E3` |
+| Lost | Grey `#9DB0B6` | Midnight | 5.4:1 | `#E9EEEF` |
+
+**Activity icons** (recent activity on the dashboard): a filled circle per type, so the type is easy to spot. The text beside it still says what happened.
+
+| Type | Circle | Icon | Contrast |
+|---|---|---|---|
+| Call | Sea Green `#06D6A0` | Midnight | 6.4:1 |
+| Email | Dark Cerulean `#0E7597` | White | 5.2:1 |
+| Note | Marigold `#FFC145` | Midnight | 7.5:1 |
+| App entry (stage change, reopened, became a customer) | Midnight `#073B4C` | White | 12.1:1 |
+
 **Which chip goes where:**
 
-- **Deal stage** (Deals table, deal page, timelines): the stage tint with a small dot in the full stage color. Won and Lost use the neutral chip with a check or cross icon. The pipeline columns use the same colors.
+- **Deal stage** (Deals table, deal page, timelines): the stage tint with a small dot in the full stage color. Won and Lost use the neutral chip with a check or cross icon.
+- **Days in stage** (pipeline cards): the neutral chip with Midnight text.
 - **Contact status** (Contacts table, contact page): the neutral chip, with one, two or three filled dots for Lead, Qualified and Customer. This stops the status colors clashing with the stage colors.
 - **Late and Overdue:** the dark Raspberry chip with white text. Raspberry is used only for alerts and delete actions.
-- **Activity type** (timelines): an icon and a label, with no chip color.
+- **Activity type** (timelines on record pages): an icon and a label, with no chip color. The dashboard's recent activity uses the colored circles above.
 
 Text always says what a chip means. Color and dots are extra help and never the only signal.
 
