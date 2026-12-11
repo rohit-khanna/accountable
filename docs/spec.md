@@ -1,0 +1,294 @@
+# Spec: the Accountable MVP
+
+This spec turns `docs/intent.md` into requirements and a design for the MVP. It covers screens and behavior. The data model, the API and the choice of libraries are left for `docs/plan.md`.
+
+## Decisions made after reading the intent
+
+These fill gaps in `docs/intent.md`:
+
+1. A deal can't move directly between Won and Lost, in either direction. It can only move from a closed stage to an open one, by reopening.
+2. When the edit form changes a closed deal to an open stage, the new deal takes the form's values (name, organization, main contact, value). The old deal stays unchanged.
+3. The Won and Lost columns on the pipeline show their own totals, but those don't count toward the board's totals.
+4. When a deal is deleted, any deal reopened from it stays and loses its link. Its timeline gets an entry such as "Original deal Acme renewal was deleted".
+5. Which deal activities show on a contact's timeline is worked out each time the timeline is shown. If a deal's main contact changes, its activities move to the new main contact's timeline.
+6. The time zone list has 13 zones: US Eastern, Central, Mountain, Arizona, Pacific, Alaska and Hawaii, plus London, Berlin, Kolkata, Singapore, Tokyo and Sydney.
+7. Follow-up dates and planned and actual close dates are dates only. "When it happened" on an activity is a date and time, and is now by default.
+8. The dashboard's recent activity shows the 10 newest timeline entries across all records, both logged activities and entries the app adds itself. Each one links to its record.
+9. A deal with no planned close date is never late.
+10. Time zones show the short name the browser gives. US zones and London show letters such as "EST" or "GMT"; the others show an offset such as "GMT+5:30".
+11. A late card on the pipeline is marked by its "Late" chip only, with no outline, following the brand.
+12. A deal reopened by dragging goes to the top of the new column, like one reopened from the menu.
+
+## 1. Records and rules
+
+### Organization
+
+| Field | Rules |
+|---|---|
+| Name | Required. Unique, ignoring case and spaces at either end. |
+| Website | Optional. The format is not checked. |
+| Industry | Optional free text. |
+| Notes | Optional, multi-line. |
+| Time zone | Required, from the list above. US Eastern by default. |
+
+### Contact
+
+| Field | Rules |
+|---|---|
+| Name | Required. |
+| Email | Optional. Must be a valid email address. Unique when given, ignoring case and spaces at either end. |
+| Phone | Optional. |
+| Job title | Optional. |
+| Organization | Optional, at most one. |
+| Status | Lead, Qualified or Customer. Lead by default. |
+
+- Status only moves forward when editing. The edit form offers the current status and the later ones only.
+- A new contact can start at any status.
+- A contact's time zone is its organization's, or US Eastern if it has none.
+
+### Deal
+
+| Field | Rules |
+|---|---|
+| Name | Required. |
+| Organization | Required. |
+| Stage | Required: New, Qualified, Proposal, Negotiation, Won or Lost. |
+| Value | Required. Whole US dollars, zero or more. |
+| Main contact | Optional. A contact from another organization is allowed, with a warning in the form. |
+| Probability | A whole number from 0 to 100%. Set from the stage, and can be changed by hand. |
+| Planned close date | Optional date. |
+| Actual close date | Only for Won and Lost deals, and hidden for open ones. Set to today when the deal moves to Won or Lost. Can be edited after. |
+| Reopened from | Set by the app when a deal is reopened. Not editable. |
+
+- The usual probability for each stage is: New 5%, Qualified 20%, Proposal 40%, Negotiation 70%, Won 100%, Lost 0%.
+- When the stage changes, the probability is reset to the new stage's usual value. A probability set by hand is kept until then.
+- Expected revenue is value times probability.
+- A deal is **open** in New, Qualified, Proposal and Negotiation, and **closed** in Won and Lost.
+- A deal is **late** when it is open and its planned close date is before today, in its organization's time zone.
+- A deal's time zone is its organization's.
+
+### Activity
+
+| Field | Rules |
+|---|---|
+| Type | Required: Note, Call or Email. |
+| Relates to | Required: one contact or one deal. Set from the page it is logged on, and can't be changed after. |
+| Description | Required. |
+| When it happened | Required date and time. Now by default. |
+| Follow-up date | Optional date. |
+| Done | Yes or no. Only shown when there is a follow-up date. |
+
+- An activity's time zone is that of the contact or deal it relates to.
+
+### Timeline entries the app adds itself
+
+These are read-only and have no edit or delete controls:
+
+| Event | Where it appears | Example |
+|---|---|---|
+| Stage change | The deal's timeline and the dashboard | "Moved from Proposal to Negotiation" |
+| Contact becomes a customer because a deal was won | The contact's timeline | "Became a customer when Acme renewal was won" |
+| Deal reopened | The new deal's timeline | "Reopened from Acme renewal" |
+| Organization deleted | Each of its former contacts' timelines | "Organization Acme Corp was deleted" |
+| Main contact deleted | Each deal where they were the main contact | "Main contact Jane Doe was deleted" |
+| Original deal deleted | Each deal reopened from it | "Original deal Acme renewal was deleted" |
+
+## 2. Stage changes
+
+The same rules apply wherever a stage is changed: by dragging on the pipeline, from a card's menu, or in the deal's edit form.
+
+**Open stage to any other stage:**
+
+1. The stage changes and the probability is reset to the new stage's usual value.
+2. A "Moved from X to Y" entry is added.
+3. Moving to Won or Lost sets the actual close date to today.
+4. Moving to Won makes the main contact a customer, if there is one and they aren't one already, and adds an entry to their timeline.
+
+**Closed stage to an open stage (reopening):**
+
+1. A dialog asks the user to confirm: "Acme renewal is Won. Reopening it creates a new deal at Proposal and leaves this one as it is."
+2. If they confirm, a new deal is created at the chosen stage. It copies the name, organization, main contact and value, takes the stage's usual probability, has no close dates, and links to the old deal. It has a "Reopened from ..." entry. On the pipeline, it goes to the top of the column, whether it was reopened by dragging or from the menu.
+3. If they cancel, nothing changes. A dragged card goes back to where it was.
+4. When this is done from the edit form, the new deal takes the form's values instead (decision 2).
+
+**Won to Lost, or Lost to Won:** not allowed. The card menu and the edit form don't offer it. On the pipeline, dropping a card there is refused, the card goes back, and a short message explains why.
+
+## 3. Deletes
+
+Every delete asks for confirmation first. The dialog names the record and says what will happen to the records linked to it, with counts:
+
+- **Organization:** "Delete Acme Corp? Its 3 contacts stay but lose their organization. Its 2 deals and their 9 activities are deleted." Each former contact gets an "Organization ... was deleted" entry. Any deal reopened from one of the deleted deals follows rule 4 below.
+- **Contact:** "Delete Jane Doe? 2 deals stay, with no main contact. Her 5 activities are deleted." Each of those deals gets a "Main contact ... was deleted" entry. Activities logged on her deals are kept.
+- **Deal:** "Delete Acme renewal? Its 4 activities are deleted." Any deal reopened from it keeps going, loses its link and gets an "Original deal ... was deleted" entry.
+- **Activity:** "Delete this call from Dec 10, 2026 EST?"
+
+Entries the app adds itself are deleted along with their record.
+
+## 4. Dates and time zones
+
+- Every date and time is worked out in the time zone of the record it belongs to (see each record above). US Eastern is America/New_York, which follows daylight saving.
+- "Today", "overdue", "late" and the actual close date set on Won or Lost all use that time zone.
+- Every date or time on screen shows its time zone abbreviation, for example "Dec 10, 2026 EST", "Dec 10, 2026, 3:15 PM GMT" or "Dec 10, 2026 GMT+5:30" (the browser's short name for each zone).
+- Changing an organization's time zone, or a contact's organization, changes how its records' dates are worked out from then on. Stored dates are not changed.
+
+## 5. Layout and navigation
+
+- A left sidebar with the Accountable name and five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
+- The app opens on the Dashboard.
+- Each record has its own page with its own address, so the browser's back button and refresh work as expected.
+- Names of linked records are links to their pages, everywhere.
+- Laptop and desktop screens only, from 1280 px wide. Light mode only.
+
+## 6. Tables (Organizations, Contacts, Deals)
+
+Every table has:
+
+- A search box that filters as you type, across the text columns, ignoring case.
+- Column headings that sort when clicked: ascending, then descending. The current sort shows an arrow.
+- An "Add" button that opens the form in a dialog.
+- Edit and Delete buttons on each row.
+- Clicking a row's name opens the record's page.
+- A friendly empty state when nothing matches the search.
+
+All rows load at once. Search and sort run in the browser, with up to about 5,000 records in total.
+
+| Table | Columns |
+|---|---|
+| Organizations | Name, Industry, Website, Time zone, Contacts (count), Open deals (count) |
+| Contacts | Name, Status, Organization, Job title, Email, Phone |
+| Deals | Name, Organization, Stage, Value, Probability, Expected revenue, Planned close date, Main contact |
+
+- **Contacts** also has a status filter: All, Lead, Qualified, Customer. It works together with the search.
+- **Deals:** a late deal shows a Raspberry "Late" tag beside its planned close date.
+
+## 7. Record pages
+
+Each page has a header with the record's name, its key details and Edit and Delete buttons.
+
+- **Organization:** details (website, industry, time zone, notes), its contacts, its deals, and a combined read-only timeline of all activity on its contacts and its deals.
+- **Contact:** details, status, organization link, the deals where they are the main contact, and their timeline: their own activities, activities on deals where they are the main contact, and entries the app adds. A "Log activity" button.
+- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any), a "Late" tag when late, and its timeline. A "Log activity" button.
+
+### Timelines
+
+- Newest first, by "when it happened" (not by follow-up date).
+- Each entry shows an icon for its type (note, call, email or app entry), the description, the date and time with time zone, and the record it came from when shown on another record's timeline.
+- A follow-up shows its date, a "Done" checkbox, and an "Overdue" tag if it is overdue and not done.
+- Activities the user logged have Edit and Delete. Entries the app adds have neither.
+
+## 8. Forms
+
+- Forms open in a dialog. Required fields are marked. Errors show beside the field, in plain words.
+- Duplicates are refused with a clear message, for example: "An organization called Acme Corp already exists."
+- **Deal form:**
+  - Picking a stage fills in the usual probability. The user can change it.
+  - The main contact list shows the deal's organization's contacts first. Picking a contact from another organization shows a warning: "Jane Doe works at Globex, not Acme Corp."
+  - For a closed deal, the stage list offers its own stage and the open stages. Picking an open stage follows the reopening rules.
+- **Contact form:** the status list offers the current status and the later ones only.
+- **Activity form:** type, description, when it happened, follow-up date, and Done.
+
+## 9. Pipeline
+
+- One column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost. The board fits the screen width and each column scrolls on its own.
+- A bar above the board shows the total value and expected revenue of all open deals.
+- Each column header shows the stage name, the number of deals, their total value and their expected revenue. Won and Lost show their own totals, which don't count toward the board's totals.
+- Each card shows the deal name, organization, value, probability, planned close date with time zone, and main contact. A late card has a "Late" chip. It has no outline, since brand panels have none. Clicking the name opens the deal.
+- **Dragging:** a card can be dropped anywhere in any column, including higher or lower in its own column, and stays where it was dropped, after a refresh too. Dropping in another column changes the stage (section 2). The totals change as soon as the card is dropped.
+- **Card menu:** a "Move to" menu lists the stages the deal can move to. A deal moved this way goes to the top of the new column.
+- **Add in a column:** each column has an "Add deal" button that opens the deal form with that stage set. The new deal goes to the top of the column.
+- **Keyboard:** cards are reachable with Tab. The menu gives a way to change stage without a mouse. If the drag library supports it, moving cards with the keyboard is a bonus.
+
+## 10. Dashboard
+
+Figures are worked out from the current data each time the dashboard loads.
+
+- **Key figures** (four tiles): open pipeline value, expected revenue of open deals, revenue won this month, and deals won this month.
+- **Revenue won by month:** a line chart over the last 12 months, including this one.
+- **Deals won by month:** a bar chart over the same 12 months. It can also show deals lost per month, side by side.
+- Each won deal falls in a month by its actual close date, in its organization's time zone.
+- **Pipeline funnel:** one bar per open stage, showing the total value at that stage and its expected revenue, in the brand's stage colors.
+- **Follow-ups:** two lists, Overdue (follow-up date before today) and Upcoming (today or in the next 10 days), each in the record's time zone and only for follow-ups not yet done. Each item shows the description, the related record as a link, and the date with time zone, with a checkbox to mark it done.
+- **Recent activity:** the 10 newest timeline entries across all records, each linking to its record.
+
+The exact layout and chart styling are chosen with the mockups.
+
+## 11. Look and feel
+
+From the brand skill:
+
+- **Fonts:** Instrument Sans for headings and body. Instrument Serif for accents only. JetBrains Mono for numbers, money and identifiers.
+- **Surfaces:** page background `#F0F4F5`, white panels and cards with rounded corners and no outline. No borders on one edge of a panel and no single line across the top of the page. Gradients used sparingly, if at all.
+- **Ink:** Midnight `#073B4C` for text.
+- **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
+- **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: they use a neutral grey with a check icon (Won) or a cross icon (Lost). Lost cards are slightly muted.
+- Sea Green and Marigold are darkened for any small text on light backgrounds.
+- **Money:** always shown with its currency, for example "$12,500" in tables and "$1.2M" on the dashboard, in JetBrains Mono.
+- **Tone:** plain business English, short labels, no jargon, no exclamation marks.
+
+### Chips and colors
+
+The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:1). Both fail WCAG AA for small text, which needs 4.5:1. Chips have small text, so they use the colors below instead. Every pair was checked, and the contrast ratio is shown.
+
+**Tints with Midnight text** (for chips that show a category):
+
+| Use | Background | Text | Contrast |
+|---|---|---|---|
+| New | Sea Green tint `#CDF7EC` | Midnight | 10.4:1 |
+| Qualified (stage) | Marigold tint `#FFF3DA` | Midnight | 11.0:1 |
+| Proposal | Coral tint `#FDE8E1` | Midnight | 10.2:1 |
+| Negotiation | Cerulean tint `#CFE8F0` | Midnight | 9.5:1 |
+| Won, Lost, contact status | Neutral `#E3EAEC` | Midnight | 9.9:1 |
+
+**Solid fills with white text** (for alerts and information):
+
+| Use | Background | Text | Contrast |
+|---|---|---|---|
+| Late, Overdue, Delete button | Dark Raspberry `#BF3959` | White | 5.3:1 |
+| Information | Dark Cerulean `#0E7597` | White | 5.2:1 |
+
+**Colored text on white or the page background** (for small text, figures and links):
+
+| Color | Text color | On white | On `#F0F4F5` |
+|---|---|---|---|
+| Sea Green | `#036B50` | 6.5:1 | 5.9:1 |
+| Marigold | `#806123` | 5.8:1 | 5.2:1 |
+| Coral | `#945440` | 5.8:1 | 5.3:1 |
+| Cerulean | `#0C617D` | 7.0:1 | 6.3:1 |
+| Raspberry | `#A7324E` | 6.5:1 | 5.9:1 |
+
+**Which chip goes where:**
+
+- **Deal stage** (Deals table, deal page, timelines): the stage tint with a small dot in the full stage color. Won and Lost use the neutral chip with a check or cross icon. The pipeline columns use the same colors.
+- **Contact status** (Contacts table, contact page): the neutral chip, with one, two or three filled dots for Lead, Qualified and Customer. This stops the status colors clashing with the stage colors.
+- **Late and Overdue:** the dark Raspberry chip with white text. Raspberry is used only for alerts and delete actions.
+- **Activity type** (timelines): an icon and a label, with no chip color.
+
+Text always says what a chip means. Color and dots are extra help and never the only signal.
+
+## 12. Accessibility and browsers
+
+- Everything can be done with the keyboard alone, with a visible focus outline.
+- Every control has a label that screen readers can read. Icons have text alternatives.
+- Dialogs trap focus, close on Escape, and return focus to where it was.
+- Text and controls meet WCAG AA color contrast.
+- Works in the latest Chrome, Edge, Firefox and Safari, with no errors in the browser console.
+
+## 13. Data, commands and sample data
+
+- Data is kept in a local SQLite file. Every change is saved at once and is still there after a refresh and a restart.
+- `npm run dev` starts the app. `npm run seed` resets the data to the sample data. `npm test` runs every test using its own database.
+- When the database is new, it is filled with sample data:
+  - About 15 organizations across several industries, a few outside US Eastern time.
+  - About 40 contacts at every status, a few with no organization.
+  - About 30 deals at every stage: won and lost over the past 12 months, open ones expected to close in the coming months, a few late, and at least one reopened deal.
+  - About 80 activities of every type, with some follow-ups overdue, some upcoming and some done.
+  - Dates are set relative to the day the data is loaded, so the dashboard always looks current.
+- The app works with no internet connection, so fonts are bundled with the app rather than loaded from Google.
+
+## 14. Not in the MVP
+
+Sign-in, accounts or several users; dark mode or phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization; changing the pipeline stages; importing or exporting data.
+
+## 15. How we know it's done
+
+The success criteria in `docs/intent.md` apply as written. In short: it starts with one command and opens on the dashboard with sample data; every rule in this spec works; the tests pass; and someone has used every section in a real browser, checked each screen by eye, and seen no console errors.
