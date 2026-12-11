@@ -7,7 +7,8 @@
       "Read(./.env)"
     ],
     "ask": [
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Edit(.agents/skills/**)"
     ]
   },
   "enabledPlugins": {
