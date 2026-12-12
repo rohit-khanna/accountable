@@ -10,7 +10,8 @@ interface Props {
   current?: { contact_id?: number; deal_id?: number }
   onEdit?: (entry: Entry) => void
   onDelete?: (entry: Entry) => void
-  onToggleDone?: (entry: Entry, done: boolean) => void
+  /** A rejected promise unticks or reticks the checkbox. */
+  onToggleDone?: (entry: Entry, done: boolean) => Promise<unknown> | void
   empty?: string
 }
 
@@ -47,7 +48,10 @@ export default function Timeline({ entries, current, onEdit, onDelete, onToggleD
                   {e.follow_up_state === 'overdue' && <OverdueChip />}
                   {e.editable && onToggleDone && (
                     <label>
-                      <input key={String(e.done)} type="checkbox" defaultChecked={e.done} onChange={(ev) => onToggleDone(e, ev.target.checked)} />
+                      <input key={String(e.done)} type="checkbox" defaultChecked={e.done} onChange={(ev) => {
+                        const box = ev.currentTarget
+                        Promise.resolve(onToggleDone(e, box.checked)).catch(() => { box.checked = !box.checked })
+                      }} />
                       Done
                     </label>
                   )}

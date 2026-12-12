@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { api } from '../api'
 import type { Entry } from '../types'
 import { ActivityDialog, DeleteDialog } from './RecordDialogs'
@@ -35,21 +35,32 @@ export function EditableTimeline({ entries, current, setDialog, readOnly }: {
   readOnly?: boolean
 }) {
   const client = useQueryClient()
+  const [error, setError] = useState<string | null>(null)
   const close = () => setDialog(null)
   if (readOnly) return <Timeline entries={entries} current={current} />
   return (
-    <Timeline
-      entries={entries}
-      current={current}
-      onEdit={(e) => setDialog(
-        <ActivityDialog target={{ contact_id: e.contact_id, deal_id: e.deal_id, time_zone: e.time_zone }} activity={e} onClose={close} />,
-      )}
-      onDelete={(e) => setDialog(<DeleteDialog target={{ kind: 'activity', record: e }} onClose={close} />)}
-      onToggleDone={async (e, done) => {
-        await api.markDone(e.id, done)
-        await client.invalidateQueries()
-      }}
-    />
+    <>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <Timeline
+        entries={entries}
+        current={current}
+        onEdit={(e) => setDialog(
+          <ActivityDialog target={{ contact_id: e.contact_id, deal_id: e.deal_id, time_zone: e.time_zone }} activity={e} onClose={close} />,
+        )}
+        onDelete={(e) => setDialog(<DeleteDialog target={{ kind: 'activity', record: e }} onClose={close} />)}
+        onToggleDone={async (e, done) => {
+          setError(null)
+          try {
+            await api.markDone(e.id, done)
+          } catch (err) {
+            setError((err as Error).message)
+            throw err
+          } finally {
+            await client.invalidateQueries()
+          }
+        }}
+      />
+    </>
   )
 }
 

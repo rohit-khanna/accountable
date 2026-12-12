@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { api } from '../api'
 import { OverdueChip } from '../components/Chips'
@@ -211,8 +212,15 @@ function Funnel({ data }: { data: Figures }) {
 
 function FollowUps({ data }: { data: Figures }) {
   const client = useQueryClient()
-  async function done(e: Entry) {
-    await api.markDone(e.id, true)
+  const [error, setError] = useState<string | null>(null)
+  async function done(e: Entry, box: HTMLInputElement) {
+    setError(null)
+    try {
+      await api.markDone(e.id, true)
+    } catch (err) {
+      setError((err as Error).message)
+      box.checked = false
+    }
     await client.invalidateQueries()
   }
   const list = (items: Entry[], overdue: boolean) =>
@@ -220,7 +228,7 @@ function FollowUps({ data }: { data: Figures }) {
       <ul className="fu-list">
         {items.map((e) => (
           <li key={e.id} className="fu">
-            <input type="checkbox" aria-label={`Mark done: ${e.description}`} onChange={() => done(e)} />
+            <input type="checkbox" aria-label={`Mark done: ${e.description}`} onChange={(ev) => done(e, ev.currentTarget)} />
             <div className="fu-b">
               <div className="fu-t">{e.description}</div>
               <div className="meta"><EntrySource entry={e} /><span>{formatDate(e.follow_up_date, e.time_zone)}</span></div>
@@ -233,6 +241,7 @@ function FollowUps({ data }: { data: Figures }) {
   return (
     <section className="panel" aria-labelledby="fu-h">
       <h2 className="ph" id="fu-h">Follow-ups</h2>
+      {error && <p className="form-error" role="alert">{error}</p>}
       <div className="grp od" id="fu-overdue">Overdue <span className="n">{data.overdue.length}</span></div>
       <div aria-labelledby="fu-overdue" role="region" data-testid="overdue">{list(data.overdue, true)}</div>
       <div className="grp" id="fu-upcoming">Next 10 days <span className="n">{data.upcoming.length}</span></div>

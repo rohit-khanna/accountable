@@ -99,12 +99,19 @@ def change_stage(conn: Connection, deal_id: int, new_stage: str, index: int | No
     place(conn, deal_id, new_stage, index if index is not None else 0)
     add_entry(conn, f"Moved from {rules.STAGE_LABELS[old_stage]} to {rules.STAGE_LABELS[new_stage]}",
               deal_id=deal_id)
-    if new_stage == "won" and deal["main_contact_id"]:
-        status = conn.execute(select(contacts.c.status).where(contacts.c.id == deal["main_contact_id"])).scalar()
-        if status != "customer":
-            conn.execute(update(contacts).where(contacts.c.id == deal["main_contact_id"]).values(status="customer"))
-            add_entry(conn, f"Became a customer when {deal['name']} was won", contact_id=deal["main_contact_id"])
+    if new_stage == "won":
+        _make_customer(conn, deal["main_contact_id"], deal["name"])
     return deal_id
+
+
+def _make_customer(conn: Connection, contact_id: int | None, deal_name: str) -> None:
+    """A won deal makes its main contact a customer, with an entry on their timeline."""
+    if contact_id is None:
+        return
+    status = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).scalar()
+    if status != "customer":
+        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer"))
+        add_entry(conn, f"Became a customer when {deal_name} was won", contact_id=contact_id)
 
 
 def unlink_reopened(conn: Connection, deal_id: int, skip: list[int] | None = None) -> None:
@@ -143,6 +150,8 @@ def create_deal(body: DealIn, conn: Connection = Depends(get_conn)):
         furthest_stage=rules.furthest("new", body.stage), created_at=now_naive(),
     )).inserted_primary_key[0]
     place(conn, deal_id, body.stage, 0)
+    if body.stage == "won":
+        _make_customer(conn, body.main_contact_id, body.name)
     return get_deal(conn, deal_id)
 
 

@@ -90,6 +90,15 @@ def test_won_makes_main_contact_customer(api, client, how):
     assert "Became a customer when Acme renewal was won" in [e["description"] for e in contact["timeline"]]
 
 
+def test_deal_created_at_won_makes_main_contact_customer(api):
+    org = api.org()
+    jane = api.contact("Jane Doe", status="lead")
+    api.deal(org["id"], name="Acme renewal", stage="won", main_contact_id=jane["id"])
+    contact = api.get(f"/contacts/{jane['id']}")
+    assert contact["status"] == "customer"
+    assert "Became a customer when Acme renewal was won" in [e["description"] for e in contact["timeline"]]
+
+
 def test_won_with_existing_customer_adds_no_entry(api):
     org = api.org()
     jane = api.contact(status="customer")
