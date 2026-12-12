@@ -11,17 +11,15 @@ from ..timezones import DEFAULT_ZONE
 router = APIRouter(tags=["dashboard"])
 
 
-def _previous_month(key: str) -> str:
-    year, month = map(int, key.split("-"))
-    return f"{year - 1}-12" if month == 1 else f"{year:04d}-{month - 1:02d}"
+def _months_back(day: date, today: date) -> int:
+    """How many months before today's month a day falls: 0 is this month."""
+    return (today.year - day.year) * 12 + today.month - day.month
 
 
 @router.get("/dashboard")
 def dashboard(conn: Connection = Depends(get_conn)):
     today = rules.today_in(DEFAULT_ZONE)
     month_keys = rules.last_months(today)
-    this_month, last_month = month_keys[-1], _previous_month(month_keys[-1])
-    window_start = date.fromisoformat(f"{month_keys[0]}-01")
 
     rows = conn.execute(
         select(deals.c.stage, deals.c.value, deals.c.probability, deals.c.actual_close_date,
@@ -29,33 +27,35 @@ def dashboard(conn: Connection = Depends(get_conn)):
         .select_from(deals.join(organizations, deals.c.organization_id == organizations.c.id))
     ).mappings().all()
 
-    months = {k: {"month": k, "revenue": 0, "won": 0, "lost": 0} for k in month_keys}
+    # Months are counted back from each deal's own "this month", in its organization's zone.
+    # The labels are US Eastern months, so near a month's end a deal can count one month ahead of them.
+    month_list = [{"month": k, "revenue": 0, "won": 0, "lost": 0} for k in month_keys]
     won_last = {"revenue": 0, "count": 0}
     open_value = open_expected = open_count = 0
     funnel = {s: {"stage": s, "count": 0, "value": 0} for s in rules.FUNNEL_STAGES}
 
     for d in rows:
+        deal_today = rules.today_in(d["time_zone"])
         if rules.is_open(d["stage"]):
             open_count += 1
             open_value += d["value"]
             open_expected += rules.expected_revenue(d["value"], d["probability"])
         elif d["actual_close_date"]:
-            # The close date was set in the organization's zone, so its month is the deal's month.
-            key = rules.month_key(d["actual_close_date"])
-            if key in months:
-                months[key][d["stage"]] += 1
+            back = _months_back(d["actual_close_date"], deal_today)
+            if 0 <= back < len(month_list):
+                month = month_list[-1 - back]
+                month[d["stage"]] += 1
                 if d["stage"] == "won":
-                    months[key]["revenue"] += d["value"]
-            if key == last_month and d["stage"] == "won":
+                    month["revenue"] += d["value"]
+            if back == 1 and d["stage"] == "won":
                 won_last["revenue"] += d["value"]
                 won_last["count"] += 1
-        if rules.local_date(d["created_at"], d["time_zone"]) >= window_start:
+        if _months_back(rules.local_date(d["created_at"], d["time_zone"]), deal_today) < len(month_list):
             reached = rules.FUNNEL_STAGES.index(d["furthest_stage"])
             for stage in rules.FUNNEL_STAGES[: reached + 1]:
                 funnel[stage]["count"] += 1
                 funnel[stage]["value"] += d["value"]
 
-    month_list = list(months.values())
     best = max(month_list, key=lambda m: m["revenue"])
 
     follow_ups = entries(conn, (activities.c.follow_up_date.is_not(None)) & (activities.c.done.is_(False))
@@ -68,7 +68,7 @@ def dashboard(conn: Connection = Depends(get_conn)):
         "open_value": open_value,
         "open_count": open_count,
         "open_expected": open_expected,
-        "won_this_month": {"revenue": months[this_month]["revenue"], "count": months[this_month]["won"]},
+        "won_this_month": {"revenue": month_list[-1]["revenue"], "count": month_list[-1]["won"]},
         "won_last_month": won_last,
         "months": month_list,
         "revenue_total": sum(m["revenue"] for m in month_list),

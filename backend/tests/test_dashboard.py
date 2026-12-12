@@ -54,6 +54,16 @@ def test_twelve_months_by_close_date_in_org_zone(api, monkeypatch):
     assert d["best_month"] == "2026-11"
 
 
+def test_new_month_in_org_zone_counts_as_this_month(api, monkeypatch):
+    tokyo = api.org("Tokyo Co", time_zone="Asia/Tokyo")
+    # Dec 31 20:00 UTC is still Dec 31 in New York but Jan 1 in Tokyo.
+    close(api, monkeypatch, tokyo["id"], "won", 3000, (2026, 12, 31, 20))
+    d = api.get("/dashboard")
+    assert d["months"][-1] == {"month": "2026-12", "revenue": 3000, "won": 1, "lost": 0}
+    assert d["won_this_month"] == {"revenue": 3000, "count": 1}
+    assert d["funnel"][0]["count"] == 1
+
+
 def test_funnel_by_furthest_stage(api, monkeypatch):
     ny, _ = build(api, monkeypatch)
     at(monkeypatch, 2026, 12, 10, 15)

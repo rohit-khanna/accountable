@@ -11,6 +11,8 @@
 - Plan written (see `docs/plan.md`): files that change, order of work, risks and proof.
 - MVP built, following steps 1 to 12 of the plan: backend (FastAPI, SQLite), frontend (React), sample data, and all the tests in the plan's Proof section.
 
+- Review fixes (see `docs/REVIEW.md`): marking a follow-up done now shows an error if it fails; a deal created at Won makes its main contact a customer; dashboard months are counted in each deal's own time zone.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
@@ -21,7 +23,7 @@
 
 ## Test results
 
-- Backend (pytest): 126 passed.
+- Backend (pytest): 128 passed.
 - Frontend (Vitest): 46 passed.
 - End-to-end (Playwright): 46 passed in Chrome and in Edge.
 - Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests.
