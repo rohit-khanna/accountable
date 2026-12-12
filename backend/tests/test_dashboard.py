@@ -1,0 +1,114 @@
+from datetime import UTC, datetime
+
+from backend.app import rules
+
+
+def at(monkeypatch, *when):
+    monkeypatch.setattr(rules, "utc_now", lambda: datetime(*when, tzinfo=UTC))
+
+
+def close(api, monkeypatch, org_id, stage, value, when, name="Deal"):
+    """Make a deal and close it at a given UTC time."""
+    at(monkeypatch, *when)
+    deal = api.deal(org_id, name=name, stage="negotiation", value=value)
+    return api.ok(api.move(deal["id"], stage))
+
+
+def build(api, monkeypatch):
+    ny = api.org("NY Co")
+    tokyo = api.org("Tokyo Co", time_zone="Asia/Tokyo")
+    close(api, monkeypatch, ny["id"], "won", 10000, (2026, 12, 2, 15))
+    close(api, monkeypatch, ny["id"], "won", 5000, (2026, 12, 5, 15))
+    close(api, monkeypatch, ny["id"], "won", 20000, (2026, 11, 12, 15))
+    close(api, monkeypatch, ny["id"], "lost", 8000, (2026, 11, 20, 15))
+    close(api, monkeypatch, ny["id"], "won", 4000, (2026, 3, 1, 15))
+    close(api, monkeypatch, ny["id"], "won", 9999, (2025, 11, 30, 15))  # older than 12 months
+    # Nov 30 20:00 UTC is Dec 1 in Tokyo: the deal falls in December.
+    close(api, monkeypatch, tokyo["id"], "won", 3000, (2026, 11, 30, 20))
+    at(monkeypatch, 2026, 12, 10, 15)
+    api.deal(ny["id"], name="Open A", stage="proposal", value=10000)     # expected 4000
+    api.deal(ny["id"], name="Open B", stage="new", value=2000)           # expected 100
+    return ny, tokyo
+
+
+def test_key_figures(api, monkeypatch):
+    build(api, monkeypatch)
+    d = api.get("/dashboard")
+    assert d["today"] == "2026-12-10"
+    assert d["open_value"] == 12000 and d["open_expected"] == 4100 and d["open_count"] == 2
+    assert d["won_this_month"] == {"revenue": 18000, "count": 3}
+    assert d["won_last_month"] == {"revenue": 20000, "count": 1}
+
+
+def test_twelve_months_by_close_date_in_org_zone(api, monkeypatch):
+    build(api, monkeypatch)
+    d = api.get("/dashboard")
+    months = {m["month"]: m for m in d["months"]}
+    assert len(d["months"]) == 12
+    assert d["months"][0]["month"] == "2026-01" and d["months"][-1]["month"] == "2026-12"
+    assert months["2026-12"] == {"month": "2026-12", "revenue": 18000, "won": 3, "lost": 0}
+    assert months["2026-11"] == {"month": "2026-11", "revenue": 20000, "won": 1, "lost": 1}
+    assert months["2026-03"]["revenue"] == 4000
+    assert d["revenue_total"] == 42000
+    assert d["won_total"] == 5 and d["lost_total"] == 1
+    assert d["best_month"] == "2026-11"
+
+
+def test_funnel_by_furthest_stage(api, monkeypatch):
+    ny, _ = build(api, monkeypatch)
+    at(monkeypatch, 2026, 12, 10, 15)
+    back = api.deal(ny["id"], name="Went back", stage="negotiation", value=1000)
+    api.ok(api.move(back["id"], "qualified"))
+    funnel = {f["stage"]: f for f in api.get("/dashboard")["funnel"]}
+    assert list(funnel) == ["new", "qualified", "proposal", "negotiation", "won"]
+    # Created in the last 12 months: 6 closed (one won deal is older), 2 open, 1 moved back.
+    assert funnel["new"]["count"] == 9
+    assert funnel["proposal"]["count"] == 8           # all but "Open B"
+    assert funnel["negotiation"]["count"] == 7        # 6 closed + "Went back"
+    assert funnel["won"] == {"stage": "won", "count": 5, "value": 42000}
+
+
+def test_follow_ups_overdue_and_upcoming_in_record_zone(api, monkeypatch):
+    at(monkeypatch, 2026, 12, 10, 20)  # Dec 10 in New York, Dec 11 in Tokyo
+    ny = api.org("NY Co")
+    tokyo = api.org("Tokyo Co", time_zone="Asia/Tokyo")
+    jane = api.contact(organization_id=ny["id"])
+    deal = api.deal(tokyo["id"])
+    a = api.activity(contact_id=jane["id"], follow_up_date="2026-12-09", description="Overdue NY")
+    b = api.activity(deal_id=deal["id"], follow_up_date="2026-12-10", description="Overdue Tokyo")
+    c = api.activity(contact_id=jane["id"], follow_up_date="2026-12-10", description="Today NY")
+    d = api.activity(contact_id=jane["id"], follow_up_date="2026-12-20", description="In 10 days")
+    api.activity(contact_id=jane["id"], follow_up_date="2026-12-21", description="Too far")
+    api.activity(contact_id=jane["id"], follow_up_date="2026-12-01", done=True, description="Done")
+    dash = api.get("/dashboard")
+    assert [e["id"] for e in dash["overdue"]] == [a["id"], b["id"]]
+    assert [e["id"] for e in dash["upcoming"]] == [c["id"], d["id"]]
+    assert dash["overdue"][1]["deal_name"] == "Acme renewal"
+
+
+def test_marking_done_removes_follow_up(api, client):
+    contact = api.contact()
+    act = api.activity(contact_id=contact["id"], follow_up_date="2026-12-11")
+    assert len(api.get("/dashboard")["upcoming"]) == 1
+    api.ok(client.post(f"/api/activities/{act['id']}/done", json={"done": True}))
+    assert api.get("/dashboard")["upcoming"] == []
+
+
+def test_recent_activity_ten_newest_with_links(api):
+    org = api.org()
+    contact = api.contact()
+    deal = api.deal(org["id"], name="Acme renewal")
+    made = [api.activity(contact_id=contact["id"], happened_at=f"2026-12-0{n}T09:00") for n in range(1, 10)]
+    api.move(deal["id"], "proposal")      # app entry, now
+    api.move(deal["id"], "negotiation")   # app entry, now
+    recent = api.get("/dashboard")["recent"]
+    assert len(recent) == 10
+    assert [e["description"] for e in recent[:2]] == ["Moved from Proposal to Negotiation", "Moved from New to Proposal"]
+    assert recent[0]["deal_id"] == deal["id"] and recent[0]["deal_name"] == "Acme renewal"
+    assert [e["id"] for e in recent[2:]] == [a["id"] for a in reversed(made)][:8]
+    assert recent[2]["contact_name"] == "Jane Doe"
+
+
+def test_empty_dashboard(api):
+    d = api.get("/dashboard")
+    assert d["open_value"] == 0 and d["best_month"] is None and d["recent"] == []

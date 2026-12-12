@@ -7,3 +7,5 @@
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+-- ALWAYS show and confirm the commit message before committing the code.

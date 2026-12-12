@@ -9,7 +9,42 @@
 - Spec sections 9, 10 and 11 updated to match option G: card details panel and days in stage, the new dashboard layout and charts, the funnel by furthest stage reached, the menu bar, pipeline header colors and activity icon circles.
 
 - Plan written (see `docs/plan.md`): files that change, order of work, risks and proof.
+- MVP built, following steps 1 to 12 of the plan: backend (FastAPI, SQLite), frontend (React), sample data, and all the tests in the plan's Proof section.
+
+## How to run
+
+- `npm install` and `uv sync` once.
+- `npm run dev` starts the backend (port 8000) and the frontend at http://localhost:5173. The first start loads sample data.
+- `npm run seed` loads fresh sample data into `data/accountable.db`.
+- `npm test` runs every test. Or run one set: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
+- The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and ports 8010 and 5183, so they can run while `npm run dev` is running.
+
+## Test results
+
+- Backend (pytest): 126 passed.
+- Frontend (Vitest): 46 passed.
+- End-to-end (Playwright): 46 passed in Chrome and in Edge.
+- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests.
+
+## Checks by hand
+
+- Every section and action used in Chrome: tables, forms, record pages, timelines, pipeline drag and drop, card menu, details panel, dashboard. No console errors.
+- Dashboard and pipeline compared with mockup option G: they match.
+- Contrast: all text pairs reach WCAG AA (4.5:1). The column count pill, input borders and search hint text were fixed to get there.
+- Keyboard: every action works with the keyboard (also covered by `e2e/keyboard.spec.ts`).
+- Production build works, and fonts are bundled (no requests to Google).
+- C1 restart: ran `npm run dev` on a fresh database, added an organization and moved a deal from New to Qualified, then stopped and started the app again. Both changes were still there, and sample data was not loaded again.
+
+## Not done
+
+- Firefox and Safari: skipped by choice.
+- B8 (5,000 records stay fast): skipped by choice.
+
+## Notes on the plan
+
+- Files added beyond the plan's list: `backend/app/records.py` (shared record loading for the routes), `frontend/src/components/Icons.tsx`, `RecordDialogs.tsx`, `RecordPage.tsx`, `e2e/helpers.ts`, and `.python-version` (pins Python 3.12).
+- The `.gitignore` change in the plan was not needed: the existing rules already cover the database, test results and build output.
 
 ## Next
 
-- Step 1 of the plan: scaffold the app.
+- All planned checks are done. Next: commit the MVP.
