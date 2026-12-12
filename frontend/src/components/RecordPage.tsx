@@ -1,0 +1,72 @@
+import { useQueryClient } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import { api } from '../api'
+import type { Entry } from '../types'
+import { ActivityDialog, DeleteDialog } from './RecordDialogs'
+import Timeline from './Timeline'
+
+/** Header for a record page: name, key details and Edit and Delete. */
+export function RecordHeader({ crumb, title, children, onEdit, onDelete }: {
+  crumb: ReactNode
+  title: string
+  children?: ReactNode
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  return (
+    <div className="page-h">
+      <div>
+        <div className="crumb">{crumb}</div>
+        <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{title}{children}</h1>
+      </div>
+      <div className="actions">
+        <button type="button" className="btn" onClick={onEdit} aria-label={`Edit ${title}`}>Edit</button>
+        <button type="button" className="btn danger" onClick={onDelete} aria-label={`Delete ${title}`}>Delete</button>
+      </div>
+    </div>
+  )
+}
+
+/** A timeline where logged activities can be edited, deleted and marked done. */
+export function EditableTimeline({ entries, current, setDialog, readOnly }: {
+  entries: Entry[]
+  current?: { contact_id?: number; deal_id?: number }
+  setDialog: (node: ReactNode) => void
+  readOnly?: boolean
+}) {
+  const client = useQueryClient()
+  const close = () => setDialog(null)
+  if (readOnly) return <Timeline entries={entries} current={current} />
+  return (
+    <Timeline
+      entries={entries}
+      current={current}
+      onEdit={(e) => setDialog(
+        <ActivityDialog target={{ contact_id: e.contact_id, deal_id: e.deal_id, time_zone: e.time_zone }} activity={e} onClose={close} />,
+      )}
+      onDelete={(e) => setDialog(<DeleteDialog target={{ kind: 'activity', record: e }} onClose={close} />)}
+      onToggleDone={async (e, done) => {
+        await api.markDone(e.id, done)
+        await client.invalidateQueries()
+      }}
+    />
+  )
+}
+
+export function Detail({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
+  return (
+    <div className={wide ? 'notes' : undefined}>
+      <dt>{label}</dt>
+      <dd>{children || <span className="none">Not set</span>}</dd>
+    </div>
+  )
+}
+
+export function NotFound({ what }: { what: string }) {
+  return (
+    <div className="panel empty">
+      <strong>This {what} doesn't exist</strong>
+      It may have been deleted.
+    </div>
+  )
+}

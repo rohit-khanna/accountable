@@ -1,0 +1,167 @@
+import {
+  type ColumnDef,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
+import { useMemo, useState, type ReactNode } from 'react'
+import { PlusIcon, SearchIcon } from './Icons'
+
+export interface Column<T> {
+  id: string
+  header: string
+  /** The value searched, and sorted unless sortValue is given. */
+  value: (row: T) => string | number | null
+  /** A value to sort by instead, such as a stage's place in the order. */
+  sortValue?: (row: T) => number
+  /** What the cell shows; the value when left out. */
+  cell?: (row: T) => ReactNode
+  numeric?: boolean
+  /** Text columns are searched; set false to leave one out. */
+  searchable?: boolean
+}
+
+interface Props<T extends { id: number }> {
+  label: string
+  rows: T[]
+  columns: Column<T>[]
+  addLabel: string
+  onAdd: () => void
+  onEdit: (row: T) => void
+  onDelete: (row: T) => void
+  rowName: (row: T) => string
+  /** Extra controls beside the search box, such as a filter. */
+  tools?: ReactNode
+}
+
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text, basic: sortFn_basic },
+})
+
+/** Shared table: search, sort, add, edit, delete and an empty state. */
+export default function DataTable<T extends { id: number }>(props: Props<T>) {
+  const { label, rows, columns, addLabel, onAdd, onEdit, onDelete, rowName, tools } = props
+  const [search, setSearch] = useState('')
+
+  const defs = useMemo(
+    () =>
+      columns.map(
+        (c): ColumnDef<typeof features, T, unknown> => ({
+          id: c.id,
+          header: c.header,
+          accessorFn: (row) => (c.sortValue ? c.sortValue(row) : c.value(row) ?? (c.numeric ? null : '')),
+          sortFn: c.numeric || c.sortValue ? 'basic' : 'text',
+          sortUndefined: 'last',
+          cell: ({ row }) => (c.cell ? c.cell(row.original) : c.value(row.original)),
+        }),
+      ),
+    [columns],
+  )
+  const numeric = new Set(columns.filter((c) => c.numeric).map((c) => c.id))
+
+  // Search runs over the text columns, ignoring case.
+  const shown = useMemo(() => {
+    const words = search.trim().toLowerCase()
+    if (!words) return rows
+    const searched = columns.filter((c) => !c.numeric && c.searchable !== false)
+    return rows.filter((r) => searched.some((c) => String(c.value(r) ?? '').toLowerCase().includes(words)))
+  }, [rows, columns, search])
+
+  const table = useTable({
+    features,
+    columns: defs,
+    data: shown,
+    enableSortingRemoval: false,
+    sortDescFirst: false,
+  })
+
+  const visible = table.getRowModel().rows
+
+  return (
+    <section className="panel" aria-label={label}>
+      <div className="table-tools">
+        <label className="search">
+          <SearchIcon size={16} />
+          <span className="sr-only">Search {label.toLowerCase()}</span>
+          <input
+            type="search"
+            placeholder={`Search ${label.toLowerCase()}`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        {tools}
+        <div className="tools-end">
+          <button type="button" className="btn primary" onClick={onAdd}>
+            <PlusIcon size={16} />
+            {addLabel}
+          </button>
+        </div>
+      </div>
+      <table className="data">
+        <thead>
+          {table.getHeaderGroups().map((group) => (
+            <tr key={group.id}>
+              {group.headers.map((header) => {
+                const sorted = header.column.getIsSorted()
+                return (
+                  <th
+                    key={header.id}
+                    className={numeric.has(header.column.id) ? 'num' : undefined}
+                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                  >
+                    <button type="button" onClick={header.column.getToggleSortingHandler()}>
+                      {String(header.column.columnDef.header)}
+                      <span aria-hidden="true">{sorted === 'asc' ? '↑' : sorted === 'desc' ? '↓' : ''}</span>
+                    </button>
+                  </th>
+                )
+              })}
+              <th>
+                <span className="sr-only">Actions</span>
+              </th>
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {visible.map((row) => (
+            <tr key={row.id}>
+              {row.getAllCells().map((cell) => (
+                <td key={cell.id} className={numeric.has(cell.column.id) ? 'num' : undefined}>
+                  <table.FlexRender cell={cell} />
+                </td>
+              ))}
+              <td className="row-actions">
+                <button type="button" className="btn small" onClick={() => onEdit(row.original)}
+                  aria-label={`Edit ${rowName(row.original)}`}>
+                  Edit
+                </button>
+                <button type="button" className="btn small danger" onClick={() => onDelete(row.original)}
+                  aria-label={`Delete ${rowName(row.original)}`}>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {visible.length === 0 && (
+        <div className="empty" role="status">
+          <strong>{rows.length === 0 ? `No ${label.toLowerCase()} yet` : 'Nothing matches your search'}</strong>
+          {rows.length === 0 ? `Use "${addLabel}" to add the first one.` : 'Try a different word, or clear the search.'}
+        </div>
+      )}
+      {visible.length > 0 && (
+        <p className="row-count">
+          Showing {visible.length} of {rows.length}
+        </p>
+      )}
+    </section>
+  )
+}
