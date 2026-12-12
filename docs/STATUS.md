@@ -13,6 +13,8 @@
 
 - Review fixes (see `docs/REVIEW.md`): marking a follow-up done now shows an error if it fails; a deal created at Won makes its main contact a customer; dashboard months are counted in each deal's own time zone.
 
+- README rewritten for the project: what it is, the stack, setup, commands and docs.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
