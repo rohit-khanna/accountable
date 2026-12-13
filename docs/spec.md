@@ -229,6 +229,7 @@ From the brand skill:
 - **Surfaces:** panels and cards have rounded corners and no outline. No borders on one edge of a panel and no single line across the top of the page. Gradients used sparingly, if at all.
   - Light mode: page background `#F0F4F5`, white panels and cards.
   - Dark mode: page background `#04232E` (a deep Midnight), black panels and cards.
+  - Floating panels (the card details panel and menus) sit above the cards. In dark mode they use a lighter Midnight `#0F2A33` with a thin edge `#4D6B74`, so they stand out from the black cards and the column tints.
 - **Ink:** Midnight `#073B4C` for text in light mode. Sea Mist `#CDD8DB` in dark mode (14.4:1 on black, 11.2:1 on `#04232E`).
 - **Color tokens:** every color is defined once, as a named token with a light and a dark value. Screens, charts, dialogs and messages use the tokens, never their own colors. The tables below list both values.
 - **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
@@ -276,8 +277,8 @@ The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:
 | Column | Header | Text | Contrast | Light column tint | Dark column tint |
 |---|---|---|---|---|---|
 | New | Sea Green `#06D6A0` | Midnight | 6.4:1 | `#CDF7EC` | `#044745` |
-| Qualified | Marigold `#FFC145` | Midnight | 7.5:1 | `#FFF3DA` | `#364333` |
-| Proposal | Coral `#F78C6B` | Midnight | 5.1:1 | `#FDE8E1` | `#35383A` |
+| Qualified | Marigold `#FFC145` | Midnight | 7.5:1 | `#FFF3DA` | `#3D3417` |
+| Proposal | Coral `#F78C6B` | Midnight | 5.1:1 | `#FDE8E1` | `#3F2A23` |
 | Negotiation | Dark Cerulean `#0E7597` | White | 5.2:1 | `#CFE8F0` | `#073848` |
 | Won, light mode | Midnight `#073B4C` | White | 12.1:1 | `#D5E0E3` | |
 | Won, dark mode | Sea Mist `#CDD8DB` | Midnight | 8.3:1 | | `#2C4751` |

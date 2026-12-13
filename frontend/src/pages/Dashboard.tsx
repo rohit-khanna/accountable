@@ -18,12 +18,26 @@ import { KindIcon } from '../components/Icons'
 import { EntrySource } from '../components/Timeline'
 import { formatDate, formatDateTime, longDate, money, moneyShort, monthName, plural } from '../lib/format'
 import { stageInfo } from '../lib/stages'
+import { readToken, useTheme } from '../lib/theme'
 import type { Entry, Dashboard as Figures } from '../types'
 
-const INK = '#073B4C'
-const MUTED = '#46656F'
-const GREEN = '#06D6A0'
-const GREY = '#9DB0B6'
+/** Chart colors from the tokens. Recharts draws SVG attributes, where var() is not reliable, so it needs the values. */
+function useChartColors() {
+  // Subscribing re-renders the chart when the mode changes, so it reads the new values.
+  useTheme()
+  return {
+    ink: readToken('--ink'),
+    muted: readToken('--muted'),
+    green: readToken('--green'),
+    grey: readToken('--grey'),
+    line: readToken('--line'),
+    cursor: readToken('--bg'),
+    soFar: readToken('--so-far'),
+    panel: readToken('--panel'),
+    tooltipLine: readToken('--tooltip-line'),
+    tooltipText: readToken('--tooltip-text'),
+  }
+}
 
 export default function Dashboard() {
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
@@ -116,6 +130,7 @@ function Kpi({ label, value, note, testid }: { label: string; value: string; not
 }
 
 function RevenueChart({ data }: { data: Figures }) {
+  const c = useChartColors()
   const current = data.months[data.months.length - 1].month
   const rows = data.months.map((m) => ({ ...m, label: monthName(m.month) }))
   const year = current.slice(0, 4)
@@ -143,22 +158,22 @@ function RevenueChart({ data }: { data: Figures }) {
           <BarChart data={rows} margin={{ top: 24, right: 70, left: 0, bottom: 0 }} accessibilityLayer={false}>
             <defs>
               <pattern id="soFar" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="7" height="7" fill="#E6FBF5" />
-                <rect width="2.5" height="7" fill={GREEN} />
+                <rect width="7" height="7" fill={c.soFar} />
+                <rect width="2.5" height="7" fill={c.green} />
               </pattern>
             </defs>
-            <CartesianGrid vertical={false} stroke="#E3EAEC" />
+            <CartesianGrid vertical={false} stroke={c.line} />
             <XAxis
               dataKey="label"
               tickLine={false}
-              axisLine={{ stroke: GREY }}
+              axisLine={{ stroke: c.grey }}
               tick={({ x, y, payload }) => (
                 <text
                   x={x}
                   y={Number(y) + 12}
                   textAnchor="middle"
                   fontSize={12}
-                  fill={payload.index === 11 ? INK : MUTED}
+                  fill={payload.index === 11 ? c.ink : c.muted}
                   fontWeight={payload.index === 11 ? 700 : 400}
                 >
                   {payload.value}
@@ -170,10 +185,12 @@ function RevenueChart({ data }: { data: Figures }) {
               tickLine={false}
               axisLine={false}
               width={56}
-              tick={{ fontFamily: 'JetBrains Mono', fontSize: 11, fill: MUTED }}
+              tick={{ fontFamily: 'JetBrains Mono', fontSize: 11, fill: c.muted }}
             />
             <Tooltip
-              cursor={{ fill: '#F0F4F5' }}
+              cursor={{ fill: c.cursor }}
+              contentStyle={{ background: c.panel, borderColor: c.tooltipLine }}
+              itemStyle={{ color: c.tooltipText }}
               formatter={(v) => [money(Number(v)), 'Revenue won']}
               labelFormatter={(_l, p) => (p?.[0] ? monthName(p[0].payload.month, 'long') : '')}
             />
@@ -181,8 +198,8 @@ function RevenueChart({ data }: { data: Figures }) {
               {rows.map((m) => (
                 <Cell
                   key={m.month}
-                  fill={m.month === current ? 'url(#soFar)' : GREEN}
-                  stroke={m.month === current ? GREEN : undefined}
+                  fill={m.month === current ? 'url(#soFar)' : c.green}
+                  stroke={m.month === current ? c.green : undefined}
                   strokeWidth={m.month === current ? 1.5 : 0}
                 />
               ))}
@@ -205,11 +222,11 @@ function RevenueChart({ data }: { data: Figures }) {
                           fontFamily="JetBrains Mono"
                           fontSize={12}
                           fontWeight={600}
-                          fill={INK}
+                          fill={c.ink}
                         >
                           {money(m.revenue)}
                         </text>
-                        <text x={x + width + 8} y={Math.min(y, 200) + 19} fontSize={12} fill={MUTED}>
+                        <text x={x + width + 8} y={Math.min(y, 200) + 19} fontSize={12} fill={c.muted}>
                           so far
                         </text>
                       </g>
@@ -224,7 +241,7 @@ function RevenueChart({ data }: { data: Figures }) {
                         fontFamily="JetBrains Mono"
                         fontSize={12}
                         fontWeight={600}
-                        fill={INK}
+                        fill={c.ink}
                       >
                         {money(m.revenue)}
                       </text>
@@ -242,6 +259,7 @@ function RevenueChart({ data }: { data: Figures }) {
 }
 
 function WonLostChart({ data }: { data: Figures }) {
+  const c = useChartColors()
   const rows = data.months.map((m) => ({
     month: m.month,
     label: monthName(m.month, 'narrow'),
@@ -273,19 +291,20 @@ function WonLostChart({ data }: { data: Figures }) {
                 tickLine={false}
                 axisLine={false}
                 interval={0}
-                tick={{ fontSize: 11, fill: MUTED }}
+                tick={{ fontSize: 11, fill: c.muted }}
               />
               <YAxis hide domain={['dataMin - 0.5', 'dataMax + 0.5']} />
-              <ReferenceLine y={0} stroke={GREY} />
+              <ReferenceLine y={0} stroke={c.grey} />
               <Tooltip
-                cursor={{ fill: '#F0F4F5' }}
+                cursor={{ fill: c.cursor }}
+                contentStyle={{ background: c.panel, borderColor: c.tooltipLine }}
                 formatter={(v, name) => [Math.abs(Number(v)), name === 'won' ? 'Won' : 'Lost']}
                 labelFormatter={(_l, p) => (p?.[0] ? monthName(p[0].payload.month, 'long') : '')}
               />
               <Bar
                 dataKey="won"
                 stackId="a"
-                fill={GREEN}
+                fill={c.green}
                 radius={[3, 3, 0, 0]}
                 maxBarSize={12}
                 isAnimationActive={false}
@@ -296,14 +315,14 @@ function WonLostChart({ data }: { data: Figures }) {
                   fontFamily="JetBrains Mono"
                   fontSize={11}
                   fontWeight={600}
-                  fill={INK}
+                  fill={c.ink}
                   formatter={(v) => (Number(v) ? v : '') as string}
                 />
               </Bar>
               <Bar
                 dataKey="lost"
                 stackId="a"
-                fill={GREY}
+                fill={c.grey}
                 radius={[3, 3, 0, 0]}
                 maxBarSize={12}
                 isAnimationActive={false}
@@ -327,7 +346,7 @@ function WonLostChart({ data }: { data: Figures }) {
                         textAnchor="middle"
                         fontFamily="JetBrains Mono"
                         fontSize={11}
-                        fill={MUTED}
+                        fill={c.muted}
                       >
                         {Math.abs(value)}
                       </text>
