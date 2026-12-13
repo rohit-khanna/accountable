@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 
 interface Props {
   open: boolean
@@ -7,7 +7,7 @@ interface Props {
   description: ReactNode
   confirmLabel: string
   danger?: boolean
-  onConfirm: () => Promise<unknown> | void
+  onConfirm: () => unknown
   onCancel: () => void
 }
 
@@ -37,7 +37,9 @@ export default function ConfirmDialog({ open, title, description, confirmLabel, 
           <Dialog.Description className="desc">{description}</Dialog.Description>
           {error && <p className="form-error">{error}</p>}
           <div className="dialog-actions">
-            <button type="button" className="btn" onClick={onCancel}>Cancel</button>
+            <button type="button" className="btn" onClick={onCancel}>
+              Cancel
+            </button>
             <button type="button" className={`btn ${danger ? 'danger' : 'primary'}`} onClick={confirm} disabled={busy}>
               {confirmLabel}
             </button>

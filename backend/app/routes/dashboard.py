@@ -1,10 +1,11 @@
 from datetime import date
+from typing import Any
 
-from fastapi import APIRouter, Depends
-from sqlalchemy import Connection, select
+from fastapi import APIRouter
+from sqlalchemy import select
 
 from .. import rules
-from ..db import activities, deals, get_conn, organizations
+from ..db import DbConn, activities, deals, organizations
 from ..records import entries
 from ..timezones import DEFAULT_ZONE
 
@@ -17,22 +18,32 @@ def _months_back(day: date, today: date) -> int:
 
 
 @router.get("/dashboard")
-def dashboard(conn: Connection = Depends(get_conn)):
+def dashboard(conn: DbConn):
     today = rules.today_in(DEFAULT_ZONE)
     month_keys = rules.last_months(today)
 
-    rows = conn.execute(
-        select(deals.c.stage, deals.c.value, deals.c.probability, deals.c.actual_close_date,
-               deals.c.furthest_stage, deals.c.created_at, organizations.c.time_zone)
-        .select_from(deals.join(organizations, deals.c.organization_id == organizations.c.id))
-    ).mappings().all()
+    rows = (
+        conn.execute(
+            select(
+                deals.c.stage,
+                deals.c.value,
+                deals.c.probability,
+                deals.c.actual_close_date,
+                deals.c.furthest_stage,
+                deals.c.created_at,
+                organizations.c.time_zone,
+            ).select_from(deals.join(organizations, deals.c.organization_id == organizations.c.id))
+        )
+        .mappings()
+        .all()
+    )
 
     # Months are counted back from each deal's own "this month", in its organization's zone.
     # The labels are US Eastern months, so near a month's end a deal can count one month ahead of them.
-    month_list = [{"month": k, "revenue": 0, "won": 0, "lost": 0} for k in month_keys]
+    month_list: list[dict[str, Any]] = [{"month": k, "revenue": 0, "won": 0, "lost": 0} for k in month_keys]
     won_last = {"revenue": 0, "count": 0}
     open_value = open_expected = open_count = 0
-    funnel = {s: {"stage": s, "count": 0, "value": 0} for s in rules.FUNNEL_STAGES}
+    funnel: dict[str, dict[str, Any]] = {s: {"stage": s, "count": 0, "value": 0} for s in rules.FUNNEL_STAGES}
 
     for d in rows:
         deal_today = rules.today_in(d["time_zone"])
@@ -58,8 +69,12 @@ def dashboard(conn: Connection = Depends(get_conn)):
 
     best = max(month_list, key=lambda m: m["revenue"])
 
-    follow_ups = entries(conn, (activities.c.follow_up_date.is_not(None)) & (activities.c.done.is_(False))
-                         & (activities.c.kind != rules.SYSTEM_KIND))
+    follow_ups = entries(
+        conn,
+        (activities.c.follow_up_date.is_not(None))
+        & (activities.c.done.is_(False))
+        & (activities.c.kind != rules.SYSTEM_KIND),
+    )
     follow_ups.sort(key=lambda e: (e["follow_up_date"], e["id"]))
 
     return {

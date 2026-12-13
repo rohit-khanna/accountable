@@ -5,9 +5,19 @@ import type { Entry } from '../types'
 import Timeline from './Timeline'
 
 const base: Entry = {
-  id: 1, kind: 'call', description: 'Called about the budget', happened_at: '2026-12-09T15:00:00Z',
-  follow_up_date: null, done: false, follow_up_state: null, editable: true,
-  contact_id: 5, contact_name: 'Jane Doe', deal_id: null, deal_name: null, time_zone: 'America/New_York',
+  id: 1,
+  kind: 'call',
+  description: 'Called about the budget',
+  happened_at: '2026-12-09T15:00:00Z',
+  follow_up_date: null,
+  done: false,
+  follow_up_state: null,
+  editable: true,
+  contact_id: 5,
+  contact_name: 'Jane Doe',
+  deal_id: null,
+  deal_name: null,
+  time_zone: 'America/New_York',
 }
 
 function show(entries: Entry[], current = { contact_id: 5 }) {
@@ -21,7 +31,13 @@ function show(entries: Entry[], current = { contact_id: 5 }) {
 test('app entries have no Edit or Delete', () => {
   show([
     base,
-    { ...base, id: 2, kind: 'system', description: 'Became a customer when Acme renewal was won', editable: false },
+    {
+      ...base,
+      id: 2,
+      kind: 'system',
+      description: 'Became a customer when Acme renewal was won',
+      editable: false,
+    },
   ])
   const items = screen.getAllByRole('listitem')
   expect(within(items[0]).getByRole('button', { name: /edit/i })).toBeInTheDocument()
@@ -44,7 +60,7 @@ test('a follow-up that is not overdue has no chip', () => {
   expect(screen.queryByText('Overdue')).toBeNull()
 })
 
-test('the source record is shown on another record\'s timeline', () => {
+test("the source record is shown on another record's timeline", () => {
   show([{ ...base, contact_id: null, contact_name: null, deal_id: 9, deal_name: 'Acme renewal' }])
   expect(screen.getByRole('link', { name: 'Acme renewal' })).toHaveAttribute('href', '/deals/9')
 })

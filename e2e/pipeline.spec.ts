@@ -1,9 +1,10 @@
-import { expect, test, type Page } from '@playwright/test'
-import { Api, card, cardsIn, column, drag, money, todayIn, unique } from './helpers'
+import { expect, type Page, test } from '@playwright/test'
+import type { Deal, DealDetail } from '../frontend/src/types'
+import { Api, boxOf, card, cardsIn, column, drag, money, textOf, todayIn, unique } from './helpers'
 
 const cards = (page: Page, stage: string) => column(page, stage).locator('.cards')
 const amount = async (page: Page, testid: string) =>
-  Number((await page.getByTestId(testid).textContent())!.replace(/[$,]/g, ''))
+  Number((await textOf(page.getByTestId(testid))).replace(/[$,]/g, ''))
 
 test('six columns in order', async ({ page }) => {
   await page.goto('/pipeline')
@@ -15,8 +16,12 @@ test('dragging to another column changes stage and probability; totals update at
   const org = await api.org()
   const deal = await api.deal(org.id, { stage: 'new', value: 10000 })
   await page.goto('/pipeline')
-  const before = { value: await amount(page, 'total-proposal'), expected: await amount(page, 'expected-proposal'),
-    board: await amount(page, 'board-expected'), boardValue: await amount(page, 'board-value') }
+  const before = {
+    value: await amount(page, 'total-proposal'),
+    expected: await amount(page, 'expected-proposal'),
+    board: await amount(page, 'board-expected'),
+    boardValue: await amount(page, 'board-value'),
+  }
   await expect(card(page, deal.name)).toContainText('5%')
 
   await drag(page, card(page, deal.name), cards(page, 'Proposal'))
@@ -43,7 +48,7 @@ test('a card dropped higher in its own column stays there after reload', async (
   expect((await cardsIn(page, 'Negotiation')).slice(0, 2)).toEqual([b.name, a.name])
   await drag(page, card(page, a.name), card(page, b.name), 8)
   await expect.poll(async () => (await cardsIn(page, 'Negotiation')).slice(0, 2)).toEqual([a.name, b.name])
-  await expect.poll(async () => (await api.get(`/deals/${a.id}`)).position).toBe(0)
+  await expect.poll(async () => (await api.get<DealDetail>(`/deals/${a.id}`)).position).toBe(0)
   await page.reload()
   expect((await cardsIn(page, 'Negotiation')).slice(0, 2)).toEqual([a.name, b.name])
 })
@@ -55,7 +60,7 @@ test('a card dropped lower in another column stays there after reload', async ({
   await page.goto('/pipeline')
   const target = column(page, 'Qualified').locator('article.card').nth(1)
   await drag(page, card(page, deal.name), target, 30)
-  await expect.poll(async () => (await api.get(`/deals/${deal.id}`)).stage).toBe('qualified')
+  await expect.poll(async () => (await api.get<DealDetail>(`/deals/${deal.id}`)).stage).toBe('qualified')
   const place = (await cardsIn(page, 'Qualified')).indexOf(deal.name)
   expect(place).toBeGreaterThan(0)
   await page.reload()
@@ -81,8 +86,12 @@ test('cards show their details, a days-in-stage chip and a late chip', async ({ 
   const api = new Api(request)
   const org = await api.org(unique('Card Org'), { time_zone: 'America/Chicago' })
   const jane = await api.contact(unique('Jane'), { organization_id: org.id })
-  const late = await api.deal(org.id, { stage: 'proposal', value: 28000, main_contact_id: jane.id,
-    planned_close_date: todayIn('America/Chicago', -5) })
+  const late = await api.deal(org.id, {
+    stage: 'proposal',
+    value: 28000,
+    main_contact_id: jane.id,
+    planned_close_date: todayIn('America/Chicago', -5),
+  })
   await page.goto('/pipeline')
   const c = card(page, late.name)
   await expect(c).toContainText(org.name)
@@ -106,21 +115,26 @@ test('card menu moves the deal to the top of the new column', async ({ page, req
   await expect(column(page, 'Negotiation').locator('article.card').first()).toContainText('70%')
 })
 
-test('reopening a Won deal asks first; cancel changes nothing; confirm creates a linked deal', async ({ page, request }) => {
+test('reopening a Won deal asks first; cancel changes nothing; confirm creates a linked deal', async ({
+  page,
+  request,
+}) => {
   const api = new Api(request)
   const org = await api.org()
   const won = await api.deal(org.id, { stage: 'won' })
-  const before = (await api.get('/deals')).length
+  const before = (await api.get<Deal[]>('/deals')).length
   await page.goto('/pipeline')
 
   await drag(page, card(page, won.name), cards(page, 'New'))
   const confirm = page.getByRole('alertdialog')
-  await expect(confirm).toContainText(`${won.name} is Won. Reopening it creates a new deal at New and leaves this one as it is.`)
+  await expect(confirm).toContainText(
+    `${won.name} is Won. Reopening it creates a new deal at New and leaves this one as it is.`,
+  )
   await confirm.getByRole('button', { name: 'Cancel' }).click()
   await expect(confirm).toBeHidden()
   await expect(column(page, 'Won').locator('article.card', { hasText: won.name })).toHaveCount(1)
   await expect(column(page, 'New').locator('article.card', { hasText: won.name })).toHaveCount(0)
-  expect((await api.get('/deals')).length).toBe(before)
+  expect((await api.get<Deal[]>('/deals')).length).toBe(before)
 
   await drag(page, card(page, won.name), cards(page, 'New'))
   await page.getByRole('alertdialog').getByRole('button', { name: 'Reopen as a new deal' }).click()
@@ -129,7 +143,7 @@ test('reopening a Won deal asks first; cancel changes nothing; confirm creates a
   await expect(top).toContainText(`Reopened from ${won.name}`)
   await expect(top).toContainText('5%')
   await expect(column(page, 'Won').locator('article.card', { hasText: won.name })).toHaveCount(1)
-  expect((await api.get(`/deals/${won.id}`)).stage).toBe('won')
+  expect((await api.get<DealDetail>(`/deals/${won.id}`)).stage).toBe('won')
 })
 
 test('Won to Lost is refused with a message, and the card goes back', async ({ page, request }) => {
@@ -141,7 +155,7 @@ test('Won to Lost is refused with a message, and the card goes back', async ({ p
   await expect(page.locator('.toast')).toContainText("A Won deal can't move to Lost.")
   await expect(column(page, 'Won').locator('article.card', { hasText: won.name })).toHaveCount(1)
   await expect(column(page, 'Lost').locator('article.card', { hasText: won.name })).toHaveCount(0)
-  expect((await api.get(`/deals/${won.id}`)).stage).toBe('won')
+  expect((await api.get<DealDetail>(`/deals/${won.id}`)).stage).toBe('won')
   // The card menu does not offer it.
   await page.getByRole('button', { name: `Move ${won.name} to another stage` }).click()
   await expect(page.getByRole('menuitem')).toHaveText(['New', 'Qualified', 'Proposal', 'Negotiation'])
@@ -161,7 +175,12 @@ test('hovering or focusing a card opens the details panel, to the left in Won an
   const org = await api.org()
   const jane = await api.contact(unique('Jane'), { organization_id: org.id, job_title: 'Buyer' })
   const open = await api.deal(org.id, { stage: 'new', value: 32000, main_contact_id: jane.id })
-  await api.activity({ deal_id: open.id, kind: 'email', follow_up_date: todayIn('America/New_York', -1), description: unique('Send the quote') })
+  await api.activity({
+    deal_id: open.id,
+    kind: 'email',
+    follow_up_date: todayIn('America/New_York', -1),
+    description: unique('Send the quote'),
+  })
   const won = await api.deal(org.id, { stage: 'won' })
   await page.goto('/pipeline')
 
@@ -174,8 +193,8 @@ test('hovering or focusing a card opens the details panel, to the left in Won an
   await expect(panel).toContainText('Buyer')
   await expect(panel).toContainText('Email,')
   await expect(panel).toContainText('Overdue')
-  const panelBox = (await panel.boundingBox())!
-  const cardBox = (await card(page, open.name).boundingBox())!
+  const panelBox = await boxOf(panel)
+  const cardBox = await boxOf(card(page, open.name))
   expect(panelBox.x).toBeGreaterThan(cardBox.x + cardBox.width - 1)
 
   await page.mouse.move(5, 5)

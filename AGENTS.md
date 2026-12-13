@@ -10,6 +10,8 @@
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+Run `npm run check` before you say a piece of work is done. It runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
+
 -- ALWAYS show and confirm the commit message before committing the code.
 
 - **Ignore** `Notes.md` as its just my notes and not related to any LLM or requirements 

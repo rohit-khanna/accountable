@@ -11,13 +11,23 @@ interface Props {
   onEdit?: (entry: Entry) => void
   onDelete?: (entry: Entry) => void
   /** A rejected promise unticks or reticks the checkbox. */
-  onToggleDone?: (entry: Entry, done: boolean) => Promise<unknown> | void
+  onToggleDone?: (entry: Entry, done: boolean) => unknown
   empty?: string
 }
 
 export function EntrySource({ entry }: { entry: Entry }) {
-  if (entry.deal_id) return <Link className="rec" to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
-  if (entry.contact_id) return <Link className="rec" to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
+  if (entry.deal_id)
+    return (
+      <Link className="rec" to={`/deals/${entry.deal_id}`}>
+        {entry.deal_name}
+      </Link>
+    )
+  if (entry.contact_id)
+    return (
+      <Link className="rec" to={`/contacts/${entry.contact_id}`}>
+        {entry.contact_name}
+      </Link>
+    )
   return null
 }
 
@@ -48,10 +58,17 @@ export default function Timeline({ entries, current, onEdit, onDelete, onToggleD
                   {e.follow_up_state === 'overdue' && <OverdueChip />}
                   {e.editable && onToggleDone && (
                     <label>
-                      <input key={String(e.done)} type="checkbox" defaultChecked={e.done} onChange={(ev) => {
-                        const box = ev.currentTarget
-                        Promise.resolve(onToggleDone(e, box.checked)).catch(() => { box.checked = !box.checked })
-                      }} />
+                      <input
+                        key={String(e.done)}
+                        type="checkbox"
+                        defaultChecked={e.done}
+                        onChange={(ev) => {
+                          const box = ev.currentTarget
+                          Promise.resolve(onToggleDone(e, box.checked)).catch(() => {
+                            box.checked = !box.checked
+                          })
+                        }}
+                      />
                       Done
                     </label>
                   )}
@@ -61,14 +78,22 @@ export default function Timeline({ entries, current, onEdit, onDelete, onToggleD
             {e.editable && (onEdit || onDelete) && (
               <div className="tl-actions">
                 {onEdit && (
-                  <button type="button" className="btn small" onClick={() => onEdit(e)}
-                    aria-label={`Edit ${kindLabel(e.kind).toLowerCase()}: ${e.description}`}>
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => onEdit(e)}
+                    aria-label={`Edit ${kindLabel(e.kind).toLowerCase()}: ${e.description}`}
+                  >
                     Edit
                   </button>
                 )}
                 {onDelete && (
-                  <button type="button" className="btn small danger" onClick={() => onDelete(e)}
-                    aria-label={`Delete ${kindLabel(e.kind).toLowerCase()}: ${e.description}`}>
+                  <button
+                    type="button"
+                    className="btn small danger"
+                    onClick={() => onDelete(e)}
+                    aria-label={`Delete ${kindLabel(e.kind).toLowerCase()}: ${e.description}`}
+                  >
                     Delete
                   </button>
                 )}

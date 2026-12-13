@@ -12,7 +12,12 @@ def utc(*args):
 
 def test_usual_probability_per_stage():
     assert rules.USUAL_PROBABILITY == {
-        "new": 5, "qualified": 20, "proposal": 40, "negotiation": 70, "won": 100, "lost": 0,
+        "new": 5,
+        "qualified": 20,
+        "proposal": 40,
+        "negotiation": 70,
+        "won": 100,
+        "lost": 0,
     }
 
 
@@ -67,13 +72,16 @@ def test_normalize_names_and_emails():
     assert rules.normalize_key(None) is None
 
 
-@pytest.mark.parametrize("email,ok", [
-    ("jane@example.com", True),
-    (" jane@example.com ", True),
-    ("jane@example", False),
-    ("jane example.com", False),
-    ("@example.com", False),
-])
+@pytest.mark.parametrize(
+    "email,ok",
+    [
+        ("jane@example.com", True),
+        (" jane@example.com ", True),
+        ("jane@example", False),
+        ("jane example.com", False),
+        ("@example.com", False),
+    ],
+)
 def test_email_check(email, ok):
     assert rules.is_valid_email(email) is ok
 
@@ -114,6 +122,7 @@ def test_thirteen_zones():
 
 
 # "Today" in a zone, at the edges.
+
 
 def test_today_around_midnight_eastern():
     assert rules.today_in("America/New_York", utc(2026, 12, 11, 4, 59)) == date(2026, 12, 10)

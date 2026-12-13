@@ -6,11 +6,22 @@ import type { Contact } from '../types'
 import ContactForm from './ContactForm'
 
 const contact: Contact = {
-  id: 1, name: 'Jane Doe', email: 'jane@acme.com', phone: null, job_title: null, organization_id: null,
-  organization_name: null, status: 'qualified', time_zone: 'America/New_York', created_at: '',
+  id: 1,
+  name: 'Jane Doe',
+  email: 'jane@acme.com',
+  phone: null,
+  job_title: null,
+  organization_id: null,
+  organization_name: null,
+  status: 'qualified',
+  time_zone: 'America/New_York',
+  created_at: '',
 }
 
-const options = () => within(screen.getByLabelText(/status/i)).getAllByRole('option').map((o) => o.textContent)
+const options = () =>
+  within(screen.getByLabelText(/status/i))
+    .getAllByRole('option')
+    .map((o) => o.textContent)
 
 test('editing offers only the current and later statuses', () => {
   render(<ContactForm contact={contact} organizations={[]} save={vi.fn()} onCancel={vi.fn()} />)
@@ -46,7 +57,9 @@ test('invalid email shows a message beside the field', async () => {
 
 test('a duplicate refused by the server shows beside the field', async () => {
   const user = userEvent.setup()
-  const save = vi.fn().mockRejectedValue(new ApiError(409, 'A contact with the email jane@acme.com already exists.', 'email'))
+  const save = vi
+    .fn()
+    .mockRejectedValue(new ApiError(409, 'A contact with the email jane@acme.com already exists.', 'email'))
   render(<ContactForm organizations={[]} save={save} onCancel={vi.fn()} />)
   await user.type(screen.getByLabelText(/name/i), 'Jane')
   await user.type(screen.getByLabelText(/email/i), 'jane@acme.com')

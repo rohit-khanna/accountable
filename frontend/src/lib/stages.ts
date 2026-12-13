@@ -11,17 +11,69 @@ export interface StageInfo {
 }
 
 export const STAGES: StageInfo[] = [
-  { id: 'new', label: 'New', probability: 5, color: '#06D6A0', tint: '#CDF7EC', header: '#06D6A0', headerText: '#073B4C' },
-  { id: 'qualified', label: 'Qualified', probability: 20, color: '#FFC145', tint: '#FFF3DA', header: '#FFC145', headerText: '#073B4C' },
-  { id: 'proposal', label: 'Proposal', probability: 40, color: '#F78C6B', tint: '#FDE8E1', header: '#F78C6B', headerText: '#073B4C' },
-  { id: 'negotiation', label: 'Negotiation', probability: 70, color: '#118AB2', tint: '#CFE8F0', header: '#0E7597', headerText: '#FFFFFF' },
-  { id: 'won', label: 'Won', probability: 100, color: '#073B4C', tint: '#D5E0E3', header: '#073B4C', headerText: '#FFFFFF' },
-  { id: 'lost', label: 'Lost', probability: 0, color: '#9DB0B6', tint: '#E9EEEF', header: '#9DB0B6', headerText: '#073B4C' },
+  {
+    id: 'new',
+    label: 'New',
+    probability: 5,
+    color: '#06D6A0',
+    tint: '#CDF7EC',
+    header: '#06D6A0',
+    headerText: '#073B4C',
+  },
+  {
+    id: 'qualified',
+    label: 'Qualified',
+    probability: 20,
+    color: '#FFC145',
+    tint: '#FFF3DA',
+    header: '#FFC145',
+    headerText: '#073B4C',
+  },
+  {
+    id: 'proposal',
+    label: 'Proposal',
+    probability: 40,
+    color: '#F78C6B',
+    tint: '#FDE8E1',
+    header: '#F78C6B',
+    headerText: '#073B4C',
+  },
+  {
+    id: 'negotiation',
+    label: 'Negotiation',
+    probability: 70,
+    color: '#118AB2',
+    tint: '#CFE8F0',
+    header: '#0E7597',
+    headerText: '#FFFFFF',
+  },
+  {
+    id: 'won',
+    label: 'Won',
+    probability: 100,
+    color: '#073B4C',
+    tint: '#D5E0E3',
+    header: '#073B4C',
+    headerText: '#FFFFFF',
+  },
+  {
+    id: 'lost',
+    label: 'Lost',
+    probability: 0,
+    color: '#9DB0B6',
+    tint: '#E9EEEF',
+    header: '#9DB0B6',
+    headerText: '#073B4C',
+  },
 ]
 
 export const OPEN_STAGES: Stage[] = ['new', 'qualified', 'proposal', 'negotiation']
 
-export const stageInfo = (stage: Stage): StageInfo => STAGES.find((s) => s.id === stage)!
+export const stageInfo = (stage: Stage): StageInfo => {
+  const info = STAGES.find((s) => s.id === stage)
+  if (!info) throw new Error(`Unknown stage: ${stage}`)
+  return info
+}
 export const stageLabel = (stage: Stage) => stageInfo(stage).label
 export const usualProbability = (stage: Stage) => stageInfo(stage).probability
 export const isOpen = (stage: Stage) => OPEN_STAGES.includes(stage)
@@ -56,7 +108,7 @@ export const STATUSES: { id: Status; label: string }[] = [
   { id: 'customer', label: 'Customer' },
 ]
 
-export const statusLabel = (status: Status) => STATUSES.find((s) => s.id === status)!.label
+export const statusLabel = (status: Status) => STATUSES.find((s) => s.id === status)?.label ?? status
 
 /** Statuses a contact may be given: any for a new contact, the current and later ones otherwise. */
 export function allowedStatuses(current: Status | null): Status[] {

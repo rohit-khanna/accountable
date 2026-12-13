@@ -26,8 +26,13 @@ test('saves with the related record and the form values', async () => {
   await user.type(screen.getByLabelText(/description/i), 'Called about the quote')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   expect(save).toHaveBeenCalledWith({
-    kind: 'call', contact_id: 5, deal_id: null, description: 'Called about the quote',
-    happened_at: '2026-12-10T10:30', follow_up_date: null, done: false,
+    kind: 'call',
+    contact_id: 5,
+    deal_id: null,
+    description: 'Called about the quote',
+    happened_at: '2026-12-10T10:30',
+    follow_up_date: null,
+    done: false,
   })
 })
 

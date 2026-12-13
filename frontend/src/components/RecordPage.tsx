@@ -1,12 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { api } from '../api'
 import type { Entry } from '../types'
 import { ActivityDialog, DeleteDialog } from './RecordDialogs'
 import Timeline from './Timeline'
 
 /** Header for a record page: name, key details and Edit and Delete. */
-export function RecordHeader({ crumb, title, children, onEdit, onDelete }: {
+export function RecordHeader({
+  crumb,
+  title,
+  children,
+  onEdit,
+  onDelete,
+}: {
   crumb: ReactNode
   title: string
   children?: ReactNode
@@ -17,18 +23,30 @@ export function RecordHeader({ crumb, title, children, onEdit, onDelete }: {
     <div className="page-h">
       <div>
         <div className="crumb">{crumb}</div>
-        <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{title}{children}</h1>
+        <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {title}
+          {children}
+        </h1>
       </div>
       <div className="actions">
-        <button type="button" className="btn" onClick={onEdit} aria-label={`Edit ${title}`}>Edit</button>
-        <button type="button" className="btn danger" onClick={onDelete} aria-label={`Delete ${title}`}>Delete</button>
+        <button type="button" className="btn" onClick={onEdit} aria-label={`Edit ${title}`}>
+          Edit
+        </button>
+        <button type="button" className="btn danger" onClick={onDelete} aria-label={`Delete ${title}`}>
+          Delete
+        </button>
       </div>
     </div>
   )
 }
 
 /** A timeline where logged activities can be edited, deleted and marked done. */
-export function EditableTimeline({ entries, current, setDialog, readOnly }: {
+export function EditableTimeline({
+  entries,
+  current,
+  setDialog,
+  readOnly,
+}: {
   entries: Entry[]
   current?: { contact_id?: number; deal_id?: number }
   setDialog: (node: ReactNode) => void
@@ -40,13 +58,23 @@ export function EditableTimeline({ entries, current, setDialog, readOnly }: {
   if (readOnly) return <Timeline entries={entries} current={current} />
   return (
     <>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       <Timeline
         entries={entries}
         current={current}
-        onEdit={(e) => setDialog(
-          <ActivityDialog target={{ contact_id: e.contact_id, deal_id: e.deal_id, time_zone: e.time_zone }} activity={e} onClose={close} />,
-        )}
+        onEdit={(e) =>
+          setDialog(
+            <ActivityDialog
+              target={{ contact_id: e.contact_id, deal_id: e.deal_id, time_zone: e.time_zone }}
+              activity={e}
+              onClose={close}
+            />,
+          )
+        }
         onDelete={(e) => setDialog(<DeleteDialog target={{ kind: 'activity', record: e }} onClose={close} />)}
         onToggleDone={async (e, done) => {
           setError(null)

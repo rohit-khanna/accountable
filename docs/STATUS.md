@@ -17,18 +17,21 @@
 
 - Docs reorganized for future changes: `docs/spec.md` now describes the whole product as it stands today, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
+- Checks added: `npm run check` runs Biome (frontend), ruff format and ruff check (backend), a complexity limit of 15 per function (Biome's cognitive complexity rule, ruff's C901), tsc and ty, a gitleaks scan, and all the tests with at least 80% unit test coverage. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting. gitleaks must be installed on the machine (for example `brew install gitleaks`). Code was fixed to pass the checks, with no rules weakened.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
 - `npm run dev` starts the backend (port 8000) and the frontend at http://localhost:5173. The first start loads sample data.
 - `npm run seed` loads fresh sample data into `data/accountable.db`.
+- `npm run check` runs every check and test; `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting.
 - `npm test` runs every test. Or run one set: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
 - The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and ports 8010 and 5183, so they can run while `npm run dev` is running.
 
 ## Test results
 
 - Backend (pytest): 128 passed.
-- Frontend (Vitest): 46 passed.
+- Frontend (Vitest): 94 passed. Unit test coverage is about 88% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
 - End-to-end (Playwright): 46 passed in Chrome and in Edge.
 - Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests.
 

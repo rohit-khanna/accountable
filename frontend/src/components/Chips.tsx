@@ -1,4 +1,4 @@
-import { stageInfo, statusLabel, STATUSES } from '../lib/stages'
+import { STATUSES, stageInfo, statusLabel } from '../lib/stages'
 import type { Stage, Status } from '../types'
 import { CheckIcon, CrossIcon } from './Icons'
 

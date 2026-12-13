@@ -18,4 +18,12 @@
 
 1. `Shared Capabilities`
 2. `Repo as a memory`
-3. `Enforced Standards - Your taste` - Coding Standards/ Lint etc
+3. `Enforce Standards - Your taste/standards` 
+   1. Coding Standards
+   2. Code formatter
+   3. Linters
+   4. Type Checking
+   5. Unit Test
+   6. E2E frameworks
+   7. Secrets - `gitleaks`
+4. `Feedback in the loop:add the hooks`

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+import type { Deal } from '../frontend/src/types'
 import { Api, todayIn, unique } from './helpers'
 
 const rows = (page: Page) => page.locator('table.data tbody tr')
@@ -9,7 +10,15 @@ test.describe('organizations', () => {
   test('add, search, sort, edit and delete; changes stay after reload', async ({ page }) => {
     const name = unique('Zeta Labs')
     await page.goto('/organizations')
-    await expect(page.locator('table.data thead th')).toHaveText(['Name', 'Industry', 'Website', 'Time zone', 'Contacts', 'Open deals', 'Actions'])
+    await expect(page.locator('table.data thead th')).toHaveText([
+      'Name',
+      'Industry',
+      'Website',
+      'Time zone',
+      'Contacts',
+      'Open deals',
+      'Actions',
+    ])
 
     await page.getByRole('button', { name: 'Add organization' }).click()
     await dialog(page).getByLabel('Name').fill(name)
@@ -76,7 +85,8 @@ test.describe('organizations', () => {
     await page.goto(`/organizations/${org.id}`)
     await page.getByRole('button', { name: `Delete ${org.name}` }).click()
     await expect(page.getByRole('alertdialog')).toContainText(
-      'Its 2 contacts stay but lose their organization. Its 1 deal and their 2 activities are deleted.')
+      'Its 2 contacts stay but lose their organization. Its 1 deal and their 2 activities are deleted.',
+    )
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
     await expect(page).toHaveURL(/\/organizations$/)
 
@@ -109,10 +119,20 @@ test.describe('contacts', () => {
     const org = await new Api(request).org()
     const name = unique('Priya Nair')
     await page.goto('/contacts')
-    await expect(page.locator('table.data thead th')).toHaveText(['Name', 'Status', 'Organization', 'Job title', 'Email', 'Phone', 'Actions'])
+    await expect(page.locator('table.data thead th')).toHaveText([
+      'Name',
+      'Status',
+      'Organization',
+      'Job title',
+      'Email',
+      'Phone',
+      'Actions',
+    ])
     await page.getByRole('button', { name: 'Add contact' }).click()
     await dialog(page).getByLabel('Name').fill(name)
-    await dialog(page).getByLabel('Email').fill(`${name.replace(/ /g, '.')}@example.com`)
+    await dialog(page)
+      .getByLabel('Email')
+      .fill(`${name.replace(/ /g, '.')}@example.com`)
     await dialog(page).getByLabel('Organization').selectOption({ label: org.name })
     await dialog(page).getByLabel('Status').selectOption('qualified')
     await dialog(page).getByRole('button', { name: 'Save' }).click()
@@ -176,7 +196,9 @@ test.describe('contacts', () => {
     await page.goto(`/contacts/${jane.id}`)
     await expect(page.getByRole('list', { name: 'Deals' }).getByRole('listitem')).toHaveCount(2)
     await page.getByRole('button', { name: `Delete ${jane.name}` }).click()
-    await expect(page.getByRole('alertdialog')).toContainText('2 deals stay, with no main contact. Their 1 activity is deleted.')
+    await expect(page.getByRole('alertdialog')).toContainText(
+      '2 deals stay, with no main contact. Their 1 activity is deleted.',
+    )
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
     await page.goto(`/deals/${d1.id}`)
     await expect(page.getByRole('list', { name: 'Timeline' })).toContainText(`Main contact ${jane.name} was deleted`)
@@ -188,8 +210,17 @@ test.describe('deals', () => {
     const org = await new Api(request).org()
     const name = unique('Fleet upgrade')
     await page.goto('/deals')
-    await expect(page.locator('table.data thead th')).toHaveText(['Name', 'Organization', 'Stage', 'Value', 'Probability',
-      'Expected revenue', 'Planned close date', 'Main contact', 'Actions'])
+    await expect(page.locator('table.data thead th')).toHaveText([
+      'Name',
+      'Organization',
+      'Stage',
+      'Value',
+      'Probability',
+      'Expected revenue',
+      'Planned close date',
+      'Main contact',
+      'Actions',
+    ])
     await page.getByRole('button', { name: 'Add deal' }).click()
     await dialog(page).getByLabel('Name').fill(name)
     await dialog(page).getByLabel('Organization').selectOption({ label: org.name })
@@ -223,14 +254,19 @@ test.describe('deals', () => {
     await page.goto('/deals')
     await page.getByRole('button', { name: 'Add deal' }).click()
     await dialog(page).getByLabel('Organization').selectOption({ label: acme.name })
-    await dialog(page).getByLabel('Main contact').selectOption({ label: `${jane.name}, ${globex.name}` })
+    await dialog(page)
+      .getByLabel('Main contact')
+      .selectOption({ label: `${jane.name}, ${globex.name}` })
     await expect(dialog(page)).toContainText(`${jane.name} works at ${globex.name}, not ${acme.name}.`)
   })
 
   test('late deals show the "Late" tag in the table and on the deal page', async ({ page, request }) => {
     const api = new Api(request)
     const org = await api.org()
-    const late = await api.deal(org.id, { stage: 'proposal', planned_close_date: todayIn('America/New_York', -3) })
+    const late = await api.deal(org.id, {
+      stage: 'proposal',
+      planned_close_date: todayIn('America/New_York', -3),
+    })
     await page.goto('/deals')
     await page.getByRole('searchbox').fill(late.name)
     await expect(row(page, late.name).getByText('Late', { exact: true })).toBeVisible()
@@ -242,7 +278,7 @@ test.describe('deals', () => {
     const api = new Api(request)
     const org = await api.org()
     const won = await api.deal(org.id, { stage: 'won' })
-    const reopened = await api.call('post', `/deals/${won.id}/reopen`, { stage: 'new' })
+    const reopened = await api.call<Deal>('post', `/deals/${won.id}/reopen`, { stage: 'new' })
     await page.goto(`/deals/${reopened.id}`)
     await page.locator('.details').getByRole('link', { name: won.name }).click()
     await expect(page).toHaveURL(new RegExp(`/deals/${won.id}$`))
