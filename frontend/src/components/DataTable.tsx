@@ -8,7 +8,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useMemo, useState, type ReactNode } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { PlusIcon, SearchIcon } from './Icons'
 
 export interface Column<T> {
@@ -55,7 +55,7 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
         (c): ColumnDef<typeof features, T, unknown> => ({
           id: c.id,
           header: c.header,
-          accessorFn: (row) => (c.sortValue ? c.sortValue(row) : c.value(row) ?? (c.numeric ? null : '')),
+          accessorFn: (row) => (c.sortValue ? c.sortValue(row) : (c.value(row) ?? (c.numeric ? null : ''))),
           sortFn: c.numeric || c.sortValue ? 'basic' : 'text',
           sortUndefined: 'last',
           cell: ({ row }) => (c.cell ? c.cell(row.original) : c.value(row.original)),
@@ -70,7 +70,13 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
     const words = search.trim().toLowerCase()
     if (!words) return rows
     const searched = columns.filter((c) => !c.numeric && c.searchable !== false)
-    return rows.filter((r) => searched.some((c) => String(c.value(r) ?? '').toLowerCase().includes(words)))
+    return rows.filter((r) =>
+      searched.some((c) =>
+        String(c.value(r) ?? '')
+          .toLowerCase()
+          .includes(words),
+      ),
+    )
   }, [rows, columns, search])
 
   const table = useTable({
@@ -108,21 +114,15 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
         <thead>
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
-              {group.headers.map((header) => {
-                const sorted = header.column.getIsSorted()
-                return (
-                  <th
-                    key={header.id}
-                    className={numeric.has(header.column.id) ? 'num' : undefined}
-                    aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
-                  >
-                    <button type="button" onClick={header.column.getToggleSortingHandler()}>
-                      {String(header.column.columnDef.header)}
-                      <span aria-hidden="true">{sorted === 'asc' ? '↑' : sorted === 'desc' ? '↓' : ''}</span>
-                    </button>
-                  </th>
-                )
-              })}
+              {group.headers.map((header) => (
+                <SortableHeader
+                  key={header.id}
+                  label={String(header.column.columnDef.header)}
+                  sorted={header.column.getIsSorted()}
+                  numeric={numeric.has(header.column.id)}
+                  onSort={header.column.getToggleSortingHandler()}
+                />
+              ))}
               <th>
                 <span className="sr-only">Actions</span>
               </th>
@@ -138,12 +138,20 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
                 </td>
               ))}
               <td className="row-actions">
-                <button type="button" className="btn small" onClick={() => onEdit(row.original)}
-                  aria-label={`Edit ${rowName(row.original)}`}>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => onEdit(row.original)}
+                  aria-label={`Edit ${rowName(row.original)}`}
+                >
                   Edit
                 </button>
-                <button type="button" className="btn small danger" onClick={() => onDelete(row.original)}
-                  aria-label={`Delete ${rowName(row.original)}`}>
+                <button
+                  type="button"
+                  className="btn small danger"
+                  onClick={() => onDelete(row.original)}
+                  aria-label={`Delete ${rowName(row.original)}`}
+                >
                   Delete
                 </button>
               </td>
@@ -163,5 +171,30 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
         </p>
       )}
     </section>
+  )
+}
+
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const
+const SORT_ARROW = { asc: '↑', desc: '↓' } as const
+
+/** A column header that sorts the table when clicked, with its direction shown and announced. */
+function SortableHeader({
+  label,
+  sorted,
+  numeric,
+  onSort,
+}: {
+  label: string
+  sorted: false | 'asc' | 'desc'
+  numeric: boolean
+  onSort: ((event: unknown) => void) | undefined
+}) {
+  return (
+    <th className={numeric ? 'num' : undefined} aria-sort={sorted ? ARIA_SORT[sorted] : 'none'}>
+      <button type="button" onClick={onSort}>
+        {label}
+        <span aria-hidden="true">{sorted ? SORT_ARROW[sorted] : ''}</span>
+      </button>
+    </th>
   )
 }

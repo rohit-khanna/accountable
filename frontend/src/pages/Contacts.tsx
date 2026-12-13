@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import { StatusChip } from '../components/Chips'
@@ -11,11 +11,33 @@ import type { Contact, Status } from '../types'
 const ORDER = { lead: 1, qualified: 2, customer: 3 }
 
 const columns: Column<Contact>[] = [
-  { id: 'name', header: 'Name', value: (c) => c.name, cell: (c) => <Link className="rec" to={`/contacts/${c.id}`}>{c.name}</Link> },
-  { id: 'status', header: 'Status', value: (c) => statusLabel(c.status), sortValue: (c) => ORDER[c.status], cell: (c) => <StatusChip status={c.status} /> },
   {
-    id: 'organization', header: 'Organization', value: (c) => c.organization_name,
-    cell: (c) => c.organization_id ? <Link className="rec" to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link> : null,
+    id: 'name',
+    header: 'Name',
+    value: (c) => c.name,
+    cell: (c) => (
+      <Link className="rec" to={`/contacts/${c.id}`}>
+        {c.name}
+      </Link>
+    ),
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    value: (c) => statusLabel(c.status),
+    sortValue: (c) => ORDER[c.status],
+    cell: (c) => <StatusChip status={c.status} />,
+  },
+  {
+    id: 'organization',
+    header: 'Organization',
+    value: (c) => c.organization_name,
+    cell: (c) =>
+      c.organization_id ? (
+        <Link className="rec" to={`/organizations/${c.organization_id}`}>
+          {c.organization_name}
+        </Link>
+      ) : null,
   },
   { id: 'job', header: 'Job title', value: (c) => c.job_title },
   { id: 'email', header: 'Email', value: (c) => c.email },
@@ -30,18 +52,20 @@ export default function Contacts() {
   const rows = (data ?? []).filter((c) => status === 'all' || c.status === status)
 
   const filter = (
-    <div className="segmented" role="group" aria-label="Filter by status">
+    <fieldset className="segmented" aria-label="Filter by status">
       {[{ id: 'all' as const, label: 'All' }, ...STATUSES].map((s) => (
         <button key={s.id} type="button" aria-pressed={status === s.id} onClick={() => setStatus(s.id)}>
           {s.label}
         </button>
       ))}
-    </div>
+    </fieldset>
   )
 
   return (
     <>
-      <div className="page-h"><h1>Contacts</h1></div>
+      <div className="page-h">
+        <h1>Contacts</h1>
+      </div>
       {data ? (
         <DataTable
           label="Contacts"

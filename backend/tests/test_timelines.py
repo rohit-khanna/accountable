@@ -22,8 +22,13 @@ def test_contact_timeline_includes_deal_activity_and_follows_main_contact(api, c
     assert ids(timeline) == [act["id"]]
     assert timeline[0]["deal_name"] == "Acme renewal"  # shows where it came from
 
-    body = {"name": "Acme renewal", "organization_id": org["id"], "stage": "proposal",
-            "value": 10000, "main_contact_id": tom["id"]}
+    body = {
+        "name": "Acme renewal",
+        "organization_id": org["id"],
+        "stage": "proposal",
+        "value": 10000,
+        "main_contact_id": tom["id"],
+    }
     api.ok(client.put(f"/api/deals/{deal['id']}", json=body))
     assert api.get(f"/contacts/{jane['id']}")["timeline"] == []
     assert ids(api.get(f"/contacts/{tom['id']}")["timeline"]) == [act["id"]]

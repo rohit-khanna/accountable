@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import DataTable, { type Column } from './DataTable'
 
-interface Row { id: number; name: string; city: string; value: number }
+interface Row {
+  id: number
+  name: string
+  city: string
+  value: number
+}
 
 const rows: Row[] = [
   { id: 1, name: 'Acme Corp', city: 'Boston', value: 300 },
@@ -18,14 +23,25 @@ const columns: Column<Row>[] = [
 
 function setup(data = rows) {
   render(
-    <DataTable label="Organizations" rows={data} columns={columns} addLabel="Add organization"
-      onAdd={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} rowName={(r) => r.name} />,
+    <DataTable
+      label="Organizations"
+      rows={data}
+      columns={columns}
+      addLabel="Add organization"
+      onAdd={vi.fn()}
+      onEdit={vi.fn()}
+      onDelete={vi.fn()}
+      rowName={(r) => r.name}
+    />,
   )
   return userEvent.setup()
 }
 
 const names = () =>
-  screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0].textContent)
 
 test('search filters across text columns, ignoring case', async () => {
   const user = setup()

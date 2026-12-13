@@ -5,24 +5,59 @@ import type { Contact, Deal, Organization } from '../types'
 import DealForm from './DealForm'
 
 const org = (id: number, name: string): Organization => ({
-  id, name, website: null, industry: null, notes: null, time_zone: 'America/New_York',
-  contact_count: 0, open_deal_count: 0, created_at: '',
+  id,
+  name,
+  website: null,
+  industry: null,
+  notes: null,
+  time_zone: 'America/New_York',
+  contact_count: 0,
+  open_deal_count: 0,
+  created_at: '',
 })
 const person = (id: number, name: string, o: Organization | null): Contact => ({
-  id, name, email: null, phone: null, job_title: null, organization_id: o?.id ?? null,
-  organization_name: o?.name ?? null, status: 'lead', time_zone: 'America/New_York', created_at: '',
+  id,
+  name,
+  email: null,
+  phone: null,
+  job_title: null,
+  organization_id: o?.id ?? null,
+  organization_name: o?.name ?? null,
+  status: 'lead',
+  time_zone: 'America/New_York',
+  created_at: '',
 })
 const acme = org(1, 'Acme Corp')
 const globex = org(2, 'Globex')
 const contacts = [person(10, 'Zed Adams', globex), person(11, 'Jane Doe', globex), person(12, 'Tom Brooks', acme)]
 
 const deal = (stage: Deal['stage']): Deal => ({
-  id: 5, name: 'Acme renewal', organization_id: 1, organization_name: 'Acme Corp', time_zone: 'America/New_York',
-  stage, value: 1000, probability: 100, expected_revenue: 1000, planned_close_date: null,
-  actual_close_date: stage === 'won' || stage === 'lost' ? '2026-12-01' : null, main_contact_id: null,
-  main_contact_name: null, main_contact_job_title: null, main_contact_organization_id: null,
-  reopened_from_id: null, reopened_from_name: null, position: 0, furthest_stage: 'won', late: false,
-  days_in_stage: null, days_to_close: 4, last_activity: null, next_follow_up: null, stage_changed_at: null, created_at: '',
+  id: 5,
+  name: 'Acme renewal',
+  organization_id: 1,
+  organization_name: 'Acme Corp',
+  time_zone: 'America/New_York',
+  stage,
+  value: 1000,
+  probability: 100,
+  expected_revenue: 1000,
+  planned_close_date: null,
+  actual_close_date: stage === 'won' || stage === 'lost' ? '2026-12-01' : null,
+  main_contact_id: null,
+  main_contact_name: null,
+  main_contact_job_title: null,
+  main_contact_organization_id: null,
+  reopened_from_id: null,
+  reopened_from_name: null,
+  position: 0,
+  furthest_stage: 'won',
+  late: false,
+  days_in_stage: null,
+  days_to_close: 4,
+  last_activity: null,
+  next_follow_up: null,
+  stage_changed_at: null,
+  created_at: '',
 })
 
 function setup(props: Partial<Parameters<typeof DealForm>[0]> = {}) {
@@ -43,7 +78,9 @@ test('picking a stage fills in its probability', async () => {
 test("the organization's contacts are listed first", async () => {
   const user = setup()
   await user.selectOptions(screen.getByLabelText(/organization/i), '1')
-  const names = within(screen.getByLabelText(/main contact/i)).getAllByRole('option').map((o) => o.textContent)
+  const names = within(screen.getByLabelText(/main contact/i))
+    .getAllByRole('option')
+    .map((o) => o.textContent)
   expect(names).toEqual(['No main contact', 'Tom Brooks', 'Zed Adams, Globex', 'Jane Doe, Globex'])
 })
 
@@ -68,7 +105,9 @@ test('actual close date shows for a closed deal', () => {
 
 test('a closed deal offers its own stage and the open stages only', () => {
   setup({ deal: deal('won') })
-  const stages = within(screen.getByLabelText(/stage/i)).getAllByRole('option').map((o) => o.textContent)
+  const stages = within(screen.getByLabelText(/stage/i))
+    .getAllByRole('option')
+    .map((o) => o.textContent)
   expect(stages).toEqual(['Won', 'New', 'Qualified', 'Proposal', 'Negotiation'])
 })
 
@@ -80,7 +119,11 @@ test('moving a closed deal to an open stage asks first, then reopens with the fo
   await user.clear(screen.getByLabelText(/value/i))
   await user.type(screen.getByLabelText(/value/i), '2500')
   await user.click(screen.getByRole('button', { name: 'Save' }))
-  expect(await screen.findByText('Acme renewal is Won. Reopening it creates a new deal at Proposal and leaves this one as it is.')).toBeInTheDocument()
+  expect(
+    await screen.findByText(
+      'Acme renewal is Won. Reopening it creates a new deal at Proposal and leaves this one as it is.',
+    ),
+  ).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Reopen as a new deal' }))
   expect(reopen).toHaveBeenCalledWith('proposal', expect.objectContaining({ value: 2500, stage: 'proposal' }))
   expect(save).not.toHaveBeenCalled()

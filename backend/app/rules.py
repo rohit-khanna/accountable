@@ -74,7 +74,7 @@ def allowed_statuses(current: str | None) -> list[str]:
     """Statuses a contact may be given. A new contact (None) can take any."""
     if current is None:
         return list(STATUSES)
-    return STATUSES[STATUSES.index(current):]
+    return STATUSES[STATUSES.index(current) :]
 
 
 def status_can_change(old: str, new: str) -> bool:

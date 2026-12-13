@@ -33,8 +33,7 @@ The end-to-end tests use their own database (`data/test.db`) and ports 8010 and 
 
 ## Docs
 
-- `docs/intent.md`: what we are building
-- `docs/spec.md`: the detailed spec
-- `docs/plan.md`: the build plan
+- `docs/spec.md`: the whole product as it stands today
+- `docs/changes/<branch name>/`: the intent and plan for each change
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what is done so far

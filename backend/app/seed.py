@@ -30,19 +30,113 @@ ORGS = [
     ("Coastal Credit Union", "Finance", "coastalcu.example.com", "America/New_York"),
 ]
 
-FIRST = ["Jane", "Omar", "Priya", "Lucas", "Mei", "Daniel", "Sofia", "Marcus", "Hannah", "Kenji",
-         "Aisha", "Tom", "Elena", "Ravi", "Grace", "Felix", "Nora", "Samuel", "Chloe", "Diego",
-         "Ingrid", "Yusuf", "Laura", "Ben", "Fatima", "Oliver", "Rosa", "Theo", "Amara", "Jonas",
-         "Leah", "Victor", "Zoe", "Arjun", "Clara", "Mateo", "Ella", "Hugo", "Maya", "Noah"]
-LAST = ["Doe", "Haddad", "Raman", "Meyer", "Chen", "Brooks", "Rossi", "Allen", "Weber", "Sato",
-        "Khan", "Fletcher", "Petrova", "Iyer", "Kim", "Schmidt", "Lund", "Okafor", "Martin", "Lopez",
-        "Berg", "Demir", "Novak", "Carter", "Aziz", "Hughes", "Silva", "Fischer", "Nwosu", "Wolf",
-        "Price", "Moreau", "Taylor", "Menon", "Vogel", "Ruiz", "Ward", "Laurent", "Patel", "Evans"]
-TITLES = ["Operations Manager", "Head of Purchasing", "CFO", "IT Director", "Office Manager",
-          "Procurement Lead", "COO", "Sales Director", "Founder", "Facilities Manager"]
+FIRST = [
+    "Jane",
+    "Omar",
+    "Priya",
+    "Lucas",
+    "Mei",
+    "Daniel",
+    "Sofia",
+    "Marcus",
+    "Hannah",
+    "Kenji",
+    "Aisha",
+    "Tom",
+    "Elena",
+    "Ravi",
+    "Grace",
+    "Felix",
+    "Nora",
+    "Samuel",
+    "Chloe",
+    "Diego",
+    "Ingrid",
+    "Yusuf",
+    "Laura",
+    "Ben",
+    "Fatima",
+    "Oliver",
+    "Rosa",
+    "Theo",
+    "Amara",
+    "Jonas",
+    "Leah",
+    "Victor",
+    "Zoe",
+    "Arjun",
+    "Clara",
+    "Mateo",
+    "Ella",
+    "Hugo",
+    "Maya",
+    "Noah",
+]
+LAST = [
+    "Doe",
+    "Haddad",
+    "Raman",
+    "Meyer",
+    "Chen",
+    "Brooks",
+    "Rossi",
+    "Allen",
+    "Weber",
+    "Sato",
+    "Khan",
+    "Fletcher",
+    "Petrova",
+    "Iyer",
+    "Kim",
+    "Schmidt",
+    "Lund",
+    "Okafor",
+    "Martin",
+    "Lopez",
+    "Berg",
+    "Demir",
+    "Novak",
+    "Carter",
+    "Aziz",
+    "Hughes",
+    "Silva",
+    "Fischer",
+    "Nwosu",
+    "Wolf",
+    "Price",
+    "Moreau",
+    "Taylor",
+    "Menon",
+    "Vogel",
+    "Ruiz",
+    "Ward",
+    "Laurent",
+    "Patel",
+    "Evans",
+]
+TITLES = [
+    "Operations Manager",
+    "Head of Purchasing",
+    "CFO",
+    "IT Director",
+    "Office Manager",
+    "Procurement Lead",
+    "COO",
+    "Sales Director",
+    "Founder",
+    "Facilities Manager",
+]
 
-DEAL_KINDS = ["renewal", "expansion", "pilot", "annual plan", "onboarding", "support upgrade",
-              "new site rollout", "training package"]
+DEAL_KINDS = [
+    "renewal",
+    "expansion",
+    "pilot",
+    "annual plan",
+    "onboarding",
+    "support upgrade",
+    "new site rollout",
+    "training package",
+]
 
 NOTES = [
     "Shared pricing options and next steps.",
@@ -73,6 +167,31 @@ def _at(day, zone: str, hour: int, minute: int = 0) -> datetime:
     return rules.to_utc_naive(datetime.combine(day, time(hour, minute)), zone)
 
 
+def _closed_deal_dates(rng: random.Random, stage: str, months_ago: int, today):
+    """Close day, age in days, stage path and planned close date for a won or lost deal."""
+    # A day in the month that is months_ago before this one (not after today).
+    year, month = today.year, today.month - months_ago
+    if month < 1:
+        year, month = year - 1, month + 12
+    last_day = today.day if months_ago == 0 else 28
+    close_day = today.replace(year=year, month=month, day=rng.randint(1, last_day))
+    age = (today - close_day).days + rng.randint(25, 80)
+    path = ["new", "qualified", "proposal", "negotiation"][: rng.randint(2, 4)] + [stage]
+    planned = close_day + timedelta(days=rng.randint(-10, 10))
+    return close_day, age, path, planned
+
+
+def _open_deal_dates(rng: random.Random, stage: str, today, make_late: bool):
+    """Age in days, stage path and planned close date for an open deal."""
+    age = rng.randint(8, 150)
+    path = rules.OPEN_STAGES[: rules.OPEN_STAGES.index(stage) + 1]
+    if make_late:
+        planned = today - timedelta(days=rng.randint(3, 25))
+    else:
+        planned = today + timedelta(days=rng.randint(10, 150))
+    return age, path, planned
+
+
 def seed(conn: Connection, now: datetime | None = None) -> None:
     now = now or rules.utc_now()
     rng = random.Random(7)
@@ -84,23 +203,37 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
         day = rules.today_in(zone, now) - timedelta(days=days)
         return _at(day, zone, hour if hour is not None else rng.randint(9, 17), rng.choice([0, 15, 30, 45]))
 
-    def add_activity(kind, description, happened_at, contact_id=None, deal_id=None,
-                     follow_up_date=None, done=False):
-        conn.execute(insert(activities).values(
-            kind=kind, contact_id=contact_id, deal_id=deal_id, description=description,
-            happened_at=min(happened_at, now.replace(tzinfo=None)), follow_up_date=follow_up_date,
-            done=done, created_at=happened_at,
-        ))
+    def add_activity(kind, description, happened_at, contact_id=None, deal_id=None, follow_up_date=None, done=False):
+        conn.execute(
+            insert(activities).values(
+                kind=kind,
+                contact_id=contact_id,
+                deal_id=deal_id,
+                description=description,
+                happened_at=min(happened_at, now.replace(tzinfo=None)),
+                follow_up_date=follow_up_date,
+                done=done,
+                created_at=happened_at,
+            )
+        )
 
     # Organizations
     org_rows = []
     for name, industry, website, zone in ORGS:
         created = ago(rng.randint(300, 420), zone)
-        org_id = conn.execute(insert(organizations).values(
-            name=name, name_key=rules.normalize_key(name), website=website, industry=industry,
-            notes=f"{industry} customer. Main office in the {zone.split('/')[-1].replace('_', ' ')} area.",
-            time_zone=zone, created_at=created,
-        )).inserted_primary_key[0]
+        org_id = conn.execute(
+            insert(organizations)
+            .values(
+                name=name,
+                name_key=rules.normalize_key(name),
+                website=website,
+                industry=industry,
+                notes=f"{industry} customer. Main office in the {zone.split('/')[-1].replace('_', ' ')} area.",
+                time_zone=zone,
+                created_at=created,
+            )
+            .returning(organizations.c.id)
+        ).scalar_one()
         org_rows.append({"id": org_id, "name": name, "zone": zone})
 
     # Contacts: 40, the last 4 without an organization. Statuses are set later
@@ -114,14 +247,23 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
         status = ["lead", "lead", "qualified"][i % 3]
         if i in (5, 17, 29):
             status = "customer"
-        contact_id = conn.execute(insert(contacts).values(
-            name=name, email=email, email_key=rules.normalize_key(email),
-            phone=f"+1 555 01{i:02d}", job_title=TITLES[i % len(TITLES)],
-            organization_id=org["id"] if org else None, status=status,
-            created_at=ago(rng.randint(200, 360), rules.zone_or_default(zone)),
-        )).inserted_primary_key[0]
-        contact_rows.append({"id": contact_id, "name": name, "org": org, "status": status,
-                             "zone": rules.zone_or_default(zone)})
+        contact_id = conn.execute(
+            insert(contacts)
+            .values(
+                name=name,
+                email=email,
+                email_key=rules.normalize_key(email),
+                phone=f"+1 555 01{i:02d}",
+                job_title=TITLES[i % len(TITLES)],
+                organization_id=org["id"] if org else None,
+                status=status,
+                created_at=ago(rng.randint(200, 360), rules.zone_or_default(zone)),
+            )
+            .returning(contacts.c.id)
+        ).scalar_one()
+        contact_rows.append(
+            {"id": contact_id, "name": name, "org": org, "status": status, "zone": rules.zone_or_default(zone)}
+        )
 
     def org_contacts(org):
         return [c for c in contact_rows if c["org"] is org]
@@ -130,8 +272,10 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
     plan = (
         [("won", m) for m in range(11, -1, -1)]
         + [("lost", m) for m in (10, 7, 4, 1)]
-        + [("new", None)] * 3 + [("qualified", None)] * 3
-        + [("proposal", None)] * 4 + [("negotiation", None)] * 3
+        + [("new", None)] * 3
+        + [("qualified", None)] * 3
+        + [("proposal", None)] * 4
+        + [("negotiation", None)] * 3
     )
     positions = {stage: 0 for stage in rules.STAGES}
     deal_rows = []
@@ -146,24 +290,14 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
         name = f"{org['name']} {DEAL_KINDS[i % len(DEAL_KINDS)]}"
 
         if stage in rules.CLOSED_STAGES:
-            # A day in the month that is months_ago before this one (not after today).
-            year, month = today.year, today.month - months_ago
-            if month < 1:
-                year, month = year - 1, month + 12
-            last_day = today.day if months_ago == 0 else 28
-            close_day = today.replace(year=year, month=month, day=rng.randint(1, last_day))
-            age = (today - close_day).days + rng.randint(25, 80)
-            path = ["new", "qualified", "proposal", "negotiation"][: rng.randint(2, 4)] + [stage]
-            planned = close_day + timedelta(days=rng.randint(-10, 10))
+            assert months_ago is not None, "closed deals in the plan always have months_ago"
+            close_day, age, path, planned = _closed_deal_dates(rng, stage, months_ago, today)
             actual = close_day
         else:
-            age = rng.randint(8, 150)
-            path = rules.OPEN_STAGES[: rules.OPEN_STAGES.index(stage) + 1]
-            if late_left and stage in ("proposal", "negotiation", "qualified") and i % 2 == 0:
-                planned = today - timedelta(days=rng.randint(3, 25))
+            make_late = late_left > 0 and stage in ("proposal", "negotiation", "qualified") and i % 2 == 0
+            age, path, planned = _open_deal_dates(rng, stage, today, make_late)
+            if make_late:
                 late_left -= 1
-            else:
-                planned = today + timedelta(days=rng.randint(10, 150))
             actual = None
             close_day = None
 
@@ -171,51 +305,99 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
         # Spread the stage changes between creation and the close day (or today).
         end_days_ago = (today - close_day).days if close_day else rng.randint(1, max(2, age // 3))
         steps = len(path) - 1
-        change_times = [
-            ago(age - round((age - end_days_ago) * (n + 1) / steps), zone) for n in range(steps)
-        ] if steps else []
+        change_times = (
+            [ago(age - round((age - end_days_ago) * (n + 1) / steps), zone) for n in range(steps)] if steps else []
+        )
         furthest = "new"
         for s in path:
             furthest = rules.furthest(furthest, s)
 
-        deal_id = conn.execute(insert(deals).values(
-            name=name, organization_id=org["id"], stage=stage, value=value,
-            probability=rules.USUAL_PROBABILITY[stage], planned_close_date=planned,
-            actual_close_date=actual, main_contact_id=contact["id"] if contact else None,
-            position=positions[stage], stage_changed_at=change_times[-1] if change_times else None,
-            furthest_stage=furthest, created_at=created,
-        )).inserted_primary_key[0]
+        deal_id = conn.execute(
+            insert(deals)
+            .values(
+                name=name,
+                organization_id=org["id"],
+                stage=stage,
+                value=value,
+                probability=rules.USUAL_PROBABILITY[stage],
+                planned_close_date=planned,
+                actual_close_date=actual,
+                main_contact_id=contact["id"] if contact else None,
+                position=positions[stage],
+                stage_changed_at=change_times[-1] if change_times else None,
+                furthest_stage=furthest,
+                created_at=created,
+            )
+            .returning(deals.c.id)
+        ).scalar_one()
         positions[stage] += 1
         for n, when in enumerate(change_times):
-            add_activity(rules.SYSTEM_KIND,
-                         f"Moved from {rules.STAGE_LABELS[path[n]]} to {rules.STAGE_LABELS[path[n + 1]]}",
-                         when, deal_id=deal_id)
+            add_activity(
+                rules.SYSTEM_KIND,
+                f"Moved from {rules.STAGE_LABELS[path[n]]} to {rules.STAGE_LABELS[path[n + 1]]}",
+                when,
+                deal_id=deal_id,
+            )
         if stage == "won" and contact and contact["status"] != "customer":
             contact["status"] = "customer"
             conn.execute(contacts.update().where(contacts.c.id == contact["id"]).values(status="customer"))
-            add_activity(rules.SYSTEM_KIND, f"Became a customer when {name} was won",
-                         change_times[-1], contact_id=contact["id"])
-        deal_rows.append({"id": deal_id, "name": name, "org": org, "contact": contact, "stage": stage,
-                          "value": value, "zone": zone, "created": created})
+            add_activity(
+                rules.SYSTEM_KIND, f"Became a customer when {name} was won", change_times[-1], contact_id=contact["id"]
+            )
+        deal_rows.append(
+            {
+                "id": deal_id,
+                "name": name,
+                "org": org,
+                "contact": contact,
+                "stage": stage,
+                "value": value,
+                "zone": zone,
+                "created": created,
+            }
+        )
 
     # One deal reopened from a won deal, at Qualified.
     source = deal_rows[3]
     zone = source["zone"]
     reopened_at = ago(12, zone)
-    reopened_id = conn.execute(insert(deals).values(
-        name=source["name"], organization_id=source["org"]["id"], stage="qualified",
-        value=source["value"], probability=rules.USUAL_PROBABILITY["qualified"],
-        planned_close_date=rules.today_in(zone, now) + timedelta(days=45),
-        main_contact_id=source["contact"]["id"] if source["contact"] else None,
-        reopened_from_id=source["id"], position=positions["qualified"], stage_changed_at=None,
-        furthest_stage="qualified", created_at=reopened_at,
-    )).inserted_primary_key[0]
+    reopened_id = conn.execute(
+        insert(deals)
+        .values(
+            name=source["name"],
+            organization_id=source["org"]["id"],
+            stage="qualified",
+            value=source["value"],
+            probability=rules.USUAL_PROBABILITY["qualified"],
+            planned_close_date=rules.today_in(zone, now) + timedelta(days=45),
+            main_contact_id=source["contact"]["id"] if source["contact"] else None,
+            reopened_from_id=source["id"],
+            position=positions["qualified"],
+            stage_changed_at=None,
+            furthest_stage="qualified",
+            created_at=reopened_at,
+        )
+        .returning(deals.c.id)
+    ).scalar_one()
     positions["qualified"] += 1
     add_activity(rules.SYSTEM_KIND, f"Reopened from {source['name']}", reopened_at, deal_id=reopened_id)
-    deal_rows.append({"id": reopened_id, "name": source["name"], "org": source["org"],
-                      "contact": source["contact"], "stage": "qualified", "value": source["value"],
-                      "zone": zone, "created": reopened_at})
+    deal_rows.append(
+        {
+            "id": reopened_id,
+            "name": source["name"],
+            "org": source["org"],
+            "contact": source["contact"],
+            "stage": "qualified",
+            "value": source["value"],
+            "zone": zone,
+            "created": reopened_at,
+        }
+    )
 
+    _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity)
+
+
+def _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity) -> None:
     # Logged activities: 80, half on contacts and half on deals. Follow-ups: some
     # overdue, some upcoming, some done, some later.
     follow_plan = [-9, -4, -2, -1, 0, 1, 3, 5, 8, 10, 20, 35]

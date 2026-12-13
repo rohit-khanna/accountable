@@ -7,8 +7,7 @@ from backend.app.db import deals, get_engine
 
 
 def column(api, stage):
-    return [d["id"] for d in sorted(
-        (d for d in api.get("/deals") if d["stage"] == stage), key=lambda d: d["position"])]
+    return [d["id"] for d in sorted((d for d in api.get("/deals") if d["stage"] == stage), key=lambda d: d["position"])]
 
 
 def descriptions(api, deal_id):
@@ -16,13 +15,13 @@ def descriptions(api, deal_id):
 
 
 def form(deal, **changes):
-    body = {k: deal[k] for k in ("name", "organization_id", "stage", "value", "planned_close_date",
-                                 "main_contact_id")}
+    body = {k: deal[k] for k in ("name", "organization_id", "stage", "value", "planned_close_date", "main_contact_id")}
     body["probability"] = None
     return {**body, **changes}
 
 
 # Moving an open deal
+
 
 @pytest.mark.parametrize("how", ["move", "form"])
 def test_probability_resets_and_entry_added(api, client, how):
@@ -116,6 +115,7 @@ def test_lost_does_not_change_contact(api):
 
 # Won and Lost
 
+
 @pytest.mark.parametrize("src,dst", [("won", "lost"), ("lost", "won")])
 def test_won_lost_refused(api, client, src, dst):
     org = api.org()
@@ -138,18 +138,29 @@ def test_move_to_open_from_closed_needs_reopen(api, client):
 
 # Reopening
 
+
 def test_reopen_creates_linked_deal(api, client):
     org = api.org()
     jane = api.contact()
-    old = api.deal(org["id"], name="Acme renewal", stage="negotiation", value=12500,
-                   main_contact_id=jane["id"], planned_close_date="2026-12-01")
+    old = api.deal(
+        org["id"],
+        name="Acme renewal",
+        stage="negotiation",
+        value=12500,
+        main_contact_id=jane["id"],
+        planned_close_date="2026-12-01",
+    )
     old = api.ok(api.move(old["id"], "won"))
     other = api.deal(org["id"], name="Other", stage="proposal")
 
     new = api.ok(client.post(f"/api/deals/{old['id']}/reopen", json={"stage": "proposal"}), 201)
     assert new["id"] != old["id"]
     assert (new["name"], new["organization_id"], new["main_contact_id"], new["value"]) == (
-        "Acme renewal", org["id"], jane["id"], 12500)
+        "Acme renewal",
+        org["id"],
+        jane["id"],
+        12500,
+    )
     assert new["stage"] == "proposal" and new["probability"] == 40
     assert new["planned_close_date"] is None and new["actual_close_date"] is None
     assert new["reopened_from_id"] == old["id"] and new["reopened_from_name"] == "Acme renewal"
@@ -164,11 +175,21 @@ def test_reopen_from_form_uses_form_values(api, client):
     globex = api.org("Globex")
     tom = api.contact("Tom")
     old = api.deal(acme["id"], name="Acme renewal", stage="lost", value=100)
-    values = {"name": "Globex restart", "organization_id": globex["id"], "stage": "qualified",
-              "value": 900, "main_contact_id": tom["id"], "probability": 20}
+    values = {
+        "name": "Globex restart",
+        "organization_id": globex["id"],
+        "stage": "qualified",
+        "value": 900,
+        "main_contact_id": tom["id"],
+        "probability": 20,
+    }
     new = api.ok(client.post(f"/api/deals/{old['id']}/reopen", json={"stage": "qualified", "values": values}), 201)
     assert (new["name"], new["organization_id"], new["value"], new["main_contact_id"]) == (
-        "Globex restart", globex["id"], 900, tom["id"])
+        "Globex restart",
+        globex["id"],
+        900,
+        tom["id"],
+    )
     assert new["probability"] == 20 and new["reopened_from_id"] == old["id"]
     assert api.get(f"/deals/{old['id']}")["name"] == "Acme renewal"
 
@@ -182,6 +203,7 @@ def test_reopen_refused_for_open_deal_or_closed_target(api, client):
 
 
 # Places in a column
+
 
 def test_new_deals_go_to_the_top(api):
     org = api.org()
@@ -229,17 +251,16 @@ def test_index_past_the_end_goes_last(api):
 
 # Days in stage
 
+
 def test_days_in_stage(api):
     org = api.org()
     deal = api.deal(org["id"])
     assert deal["days_in_stage"] == 0
     with get_engine().begin() as c:
-        c.execute(update(deals).where(deals.c.id == deal["id"]).values(
-            created_at=datetime(2026, 11, 10, 15, 0)))
+        c.execute(update(deals).where(deals.c.id == deal["id"]).values(created_at=datetime(2026, 11, 10, 15, 0)))
     assert api.get(f"/deals/{deal['id']}")["days_in_stage"] == 30  # from creation
     with get_engine().begin() as c:
-        c.execute(update(deals).where(deals.c.id == deal["id"]).values(
-            stage_changed_at=datetime(2026, 12, 3, 15, 0)))
+        c.execute(update(deals).where(deals.c.id == deal["id"]).values(stage_changed_at=datetime(2026, 12, 3, 15, 0)))
     assert api.get(f"/deals/{deal['id']}")["days_in_stage"] == 7  # from the last stage change
     won = api.ok(api.move(deal["id"], "won"))
     assert won["days_in_stage"] is None  # closed deals have none
@@ -247,11 +268,12 @@ def test_days_in_stage(api):
 
 # Totals
 
+
 def test_column_and_board_totals(api):
     """Figures the pipeline shows come from each deal's value and expected revenue."""
     org = api.org()
-    api.deal(org["id"], stage="new", value=1000)            # expected 50
-    api.deal(org["id"], stage="proposal", value=10000)      # expected 4000
+    api.deal(org["id"], stage="new", value=1000)  # expected 50
+    api.deal(org["id"], stage="proposal", value=10000)  # expected 4000
     api.deal(org["id"], stage="proposal", value=5000, probability=10)  # expected 500
     api.deal(org["id"], stage="won", value=7000)
     api.deal(org["id"], stage="lost", value=3000)

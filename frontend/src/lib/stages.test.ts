@@ -27,7 +27,9 @@ test('form stage options', () => {
 })
 
 test('usual probabilities', () => {
-  expect(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'].map((s) => usualProbability(s as never))).toEqual([5, 20, 40, 70, 100, 0])
+  expect(
+    ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'].map((s) => usualProbability(s as never)),
+  ).toEqual([5, 20, 40, 70, 100, 0])
 })
 
 test('statuses only move forward', () => {

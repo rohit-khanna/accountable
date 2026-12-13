@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+import type { DealDetail } from '../frontend/src/types'
 import { Api, column, drag, todayIn, unique } from './helpers'
 
 const timeline = (page: Page) => page.getByRole('list', { name: 'Timeline' })
@@ -18,7 +19,11 @@ async function logActivity(page: Page, kind: string, description: string, follow
 test('log an activity with a follow-up on a contact; newest first', async ({ page, request }) => {
   const api = new Api(request)
   const jane = await api.contact()
-  await api.activity({ contact_id: jane.id, description: 'Older call', happened_at: '2026-01-05T10:00:00Z' })
+  await api.activity({
+    contact_id: jane.id,
+    description: 'Older call',
+    happened_at: '2026-01-05T10:00:00Z',
+  })
   await page.goto(`/contacts/${jane.id}`)
   const text = unique('Asked for a quote')
   await logActivity(page, 'note', text, todayIn('America/New_York', 3))
@@ -62,17 +67,19 @@ test('stage changes from drag, menu and form add entries that cannot be edited',
 
   await page.goto('/pipeline')
   await drag(page, page.locator('article.card', { hasText: deal.name }), column(page, 'Qualified').locator('.cards'))
-  await expect.poll(async () => (await api.get(`/deals/${deal.id}`)).stage).toBe('qualified')
+  await expect.poll(async () => (await api.get<DealDetail>(`/deals/${deal.id}`)).stage).toBe('qualified')
   await page.getByRole('button', { name: `Move ${deal.name} to another stage` }).click()
   await page.getByRole('menuitem', { name: 'Proposal' }).click()
-  await expect.poll(async () => (await api.get(`/deals/${deal.id}`)).stage).toBe('proposal')
+  await expect.poll(async () => (await api.get<DealDetail>(`/deals/${deal.id}`)).stage).toBe('proposal')
 
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('button', { name: `Edit ${deal.name}` }).click()
   await page.getByRole('dialog').getByLabel('Stage').selectOption('negotiation')
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
   await expect(entries(page)).toHaveText([
-    /Moved from Proposal to Negotiation/, /Moved from Qualified to Proposal/, /Moved from New to Qualified/,
+    /Moved from Proposal to Negotiation/,
+    /Moved from Qualified to Proposal/,
+    /Moved from New to Qualified/,
   ])
   await expect(timeline(page).getByRole('button')).toHaveCount(0)
   await expect(timeline(page).getByRole('img', { name: 'App entry' })).toHaveCount(3)
@@ -86,7 +93,7 @@ test('winning a deal makes its main contact a customer', async ({ page, request 
   await page.goto('/pipeline')
   await page.getByRole('button', { name: `Move ${deal.name} to another stage` }).click()
   await page.getByRole('menuitem', { name: 'Won' }).click()
-  await expect.poll(async () => (await api.get(`/deals/${deal.id}`)).stage).toBe('won')
+  await expect.poll(async () => (await api.get<DealDetail>(`/deals/${deal.id}`)).stage).toBe('won')
   await page.goto(`/contacts/${jane.id}`)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Customer')
   await expect(entries(page).first()).toContainText(`Became a customer when ${deal.name} was won`)
@@ -108,14 +115,18 @@ test('reopening from the edit form uses the form values', async ({ page, request
   await expect(page.locator('.details')).toContainText('$4,500')
   await expect(page.locator('.details')).toContainText('40%')
   await expect(entries(page).first()).toContainText(`Reopened from ${won.name}`)
-  expect((await api.get(`/deals/${won.id}`)).value).toBe(1000)
+  expect((await api.get<DealDetail>(`/deals/${won.id}`)).value).toBe(1000)
 })
 
 test('a follow-up shows on the dashboard and can be marked done there', async ({ page, request }) => {
   const api = new Api(request)
   const jane = await api.contact()
   const text = unique('Call back about pricing')
-  await api.activity({ contact_id: jane.id, description: text, follow_up_date: todayIn('America/New_York', 2) })
+  await api.activity({
+    contact_id: jane.id,
+    description: text,
+    follow_up_date: todayIn('America/New_York', 2),
+  })
   await page.goto('/')
   const upcoming = page.getByTestId('upcoming')
   await expect(upcoming).toContainText(text)
@@ -129,10 +140,16 @@ test('an overdue follow-up shows the "Overdue" tag on the timeline and the dashb
   const api = new Api(request)
   const jane = await api.contact()
   const text = unique('Send the contract')
-  await api.activity({ contact_id: jane.id, description: text, follow_up_date: todayIn('America/New_York', -2),
-    happened_at: new Date(Date.now() - 5 * 86_400_000).toISOString() })
+  await api.activity({
+    contact_id: jane.id,
+    description: text,
+    follow_up_date: todayIn('America/New_York', -2),
+    happened_at: new Date(Date.now() - 5 * 86_400_000).toISOString(),
+  })
   await page.goto('/')
-  await expect(page.getByTestId('overdue').getByRole('listitem').filter({ hasText: text }).getByText('Overdue')).toBeVisible()
+  await expect(
+    page.getByTestId('overdue').getByRole('listitem').filter({ hasText: text }).getByText('Overdue'),
+  ).toBeVisible()
   await page.goto(`/contacts/${jane.id}`)
   await expect(entries(page).first().getByText('Overdue', { exact: true })).toBeVisible()
   await entries(page).first().getByRole('checkbox', { name: 'Done' }).check()

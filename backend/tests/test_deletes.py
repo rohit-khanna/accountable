@@ -40,10 +40,16 @@ def test_delete_organization_unlinks_reopened_deals_elsewhere(api, client):
     acme = api.org("Acme Corp")
     globex = api.org("Globex")
     won = api.deal(acme["id"], name="Acme renewal", stage="won")
-    reopened = api.ok(client.post(f"/api/deals/{won['id']}/reopen", json={
-        "stage": "new",
-        "values": {"name": "Globex follow-on", "organization_id": globex["id"], "stage": "new", "value": 5},
-    }), 201)
+    reopened = api.ok(
+        client.post(
+            f"/api/deals/{won['id']}/reopen",
+            json={
+                "stage": "new",
+                "values": {"name": "Globex follow-on", "organization_id": globex["id"], "stage": "new", "value": 5},
+            },
+        ),
+        201,
+    )
     api.ok(client.delete(f"/api/organizations/{acme['id']}"))
     deal = api.get(f"/deals/{reopened['id']}")
     assert deal["reopened_from_id"] is None
