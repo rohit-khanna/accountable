@@ -26,8 +26,8 @@ def build(api, monkeypatch):
     # Nov 30 20:00 UTC is Dec 1 in Tokyo: the deal falls in December.
     close(api, monkeypatch, tokyo["id"], "won", 3000, (2026, 11, 30, 20))
     at(monkeypatch, 2026, 12, 10, 15)
-    api.deal(ny["id"], name="Open A", stage="proposal", value=10000)     # expected 4000
-    api.deal(ny["id"], name="Open B", stage="new", value=2000)           # expected 100
+    api.deal(ny["id"], name="Open A", stage="proposal", value=10000)  # expected 4000
+    api.deal(ny["id"], name="Open B", stage="new", value=2000)  # expected 100
     return ny, tokyo
 
 
@@ -73,8 +73,8 @@ def test_funnel_by_furthest_stage(api, monkeypatch):
     assert list(funnel) == ["new", "qualified", "proposal", "negotiation", "won"]
     # Created in the last 12 months: 6 closed (one won deal is older), 2 open, 1 moved back.
     assert funnel["new"]["count"] == 9
-    assert funnel["proposal"]["count"] == 8           # all but "Open B"
-    assert funnel["negotiation"]["count"] == 7        # 6 closed + "Went back"
+    assert funnel["proposal"]["count"] == 8  # all but "Open B"
+    assert funnel["negotiation"]["count"] == 7  # 6 closed + "Went back"
     assert funnel["won"] == {"stage": "won", "count": 5, "value": 42000}
 
 
@@ -109,11 +109,14 @@ def test_recent_activity_ten_newest_with_links(api):
     contact = api.contact()
     deal = api.deal(org["id"], name="Acme renewal")
     made = [api.activity(contact_id=contact["id"], happened_at=f"2026-12-0{n}T09:00") for n in range(1, 10)]
-    api.move(deal["id"], "proposal")      # app entry, now
-    api.move(deal["id"], "negotiation")   # app entry, now
+    api.move(deal["id"], "proposal")  # app entry, now
+    api.move(deal["id"], "negotiation")  # app entry, now
     recent = api.get("/dashboard")["recent"]
     assert len(recent) == 10
-    assert [e["description"] for e in recent[:2]] == ["Moved from Proposal to Negotiation", "Moved from New to Proposal"]
+    assert [e["description"] for e in recent[:2]] == [
+        "Moved from Proposal to Negotiation",
+        "Moved from New to Proposal",
+    ]
     assert recent[0]["deal_id"] == deal["id"] and recent[0]["deal_name"] == "Acme renewal"
     assert [e["id"] for e in recent[2:]] == [a["id"] for a in reversed(made)][:8]
     assert recent[2]["contact_name"] == "Jane Doe"

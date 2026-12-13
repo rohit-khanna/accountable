@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { errorsFrom, Field, FormButtons, invalid } from '../components/FormDialog'
 import { WarningIcon } from '../components/Icons'
@@ -35,13 +35,6 @@ export default function DealForm(props: Props) {
   const [confirming, setConfirming] = useState<DealInput | null>(null)
 
   const org = organizations.find((o) => String(o.id) === orgId)
-  const contact = contacts.find((c) => String(c.id) === contactId)
-  const ownContacts = contacts.filter((c) => org && c.organization_id === org.id)
-  const otherContacts = contacts.filter((c) => !org || c.organization_id !== org.id)
-  const otherOrgWarning =
-    org && contact && contact.organization_id !== null && contact.organization_id !== org.id
-      ? `${contact.name} works at ${contact.organization_name}, not ${org.name}.`
-      : null
 
   function pickStage(next: Stage) {
     setStage(next)
@@ -49,12 +42,8 @@ export default function DealForm(props: Props) {
   }
 
   function check(): DealInput | null {
-    const found: Record<string, string> = {}
-    if (!name.trim()) found.name = 'Enter a name.'
-    if (!orgId) found.organization_id = 'Pick an organization.'
-    if (!/^\d+$/.test(value.trim())) found.value = 'Enter a whole number of dollars, zero or more.'
+    const found = dealErrors(name, orgId, value, probability)
     const p = probability.trim()
-    if (p !== '' && (!/^\d+$/.test(p) || Number(p) > 100)) found.probability = 'Enter a whole number from 0 to 100.'
     setErrors(found)
     if (Object.keys(found).length) return null
     return {
@@ -97,31 +86,61 @@ export default function DealForm(props: Props) {
     <form className="form" onSubmit={submit} noValidate>
       {errors.form && <p className="form-error">{errors.form}</p>}
       <Field id="deal-name" label="Name" required error={errors.name} wide>
-        <input id="deal-name" value={name} onChange={(e) => setName(e.target.value)} {...invalid('deal-name', errors.name)} autoFocus />
+        <input
+          id="deal-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          {...invalid('deal-name', errors.name)}
+        />
       </Field>
       <Field id="deal-org" label="Organization" required error={errors.organization_id}>
-        <select id="deal-org" value={orgId} onChange={(e) => setOrgId(e.target.value)} {...invalid('deal-org', errors.organization_id)}>
+        <select
+          id="deal-org"
+          value={orgId}
+          onChange={(e) => setOrgId(e.target.value)}
+          {...invalid('deal-org', errors.organization_id)}
+        >
           <option value="">Pick an organization</option>
           {organizations.map((o) => (
-            <option key={o.id} value={o.id}>{o.name}</option>
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
           ))}
         </select>
       </Field>
       <Field id="deal-stage" label="Stage" required error={errors.stage}>
         <select id="deal-stage" value={stage} onChange={(e) => pickStage(e.target.value as Stage)}>
           {formStageOptions(deal?.stage ?? null).map((s) => (
-            <option key={s} value={s}>{stageLabel(s)}</option>
+            <option key={s} value={s}>
+              {stageLabel(s)}
+            </option>
           ))}
         </select>
       </Field>
       <Field id="deal-value" label="Value in US dollars" required error={errors.value}>
-        <input id="deal-value" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} {...invalid('deal-value', errors.value)} />
+        <input
+          id="deal-value"
+          inputMode="numeric"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          {...invalid('deal-value', errors.value)}
+        />
       </Field>
       <Field id="deal-probability" label="Probability of close (%)" error={errors.probability}>
-        <input id="deal-probability" inputMode="numeric" value={probability} onChange={(e) => setProbability(e.target.value)} {...invalid('deal-probability', errors.probability)} />
+        <input
+          id="deal-probability"
+          inputMode="numeric"
+          value={probability}
+          onChange={(e) => setProbability(e.target.value)}
+          {...invalid('deal-probability', errors.probability)}
+        />
       </Field>
-      <Field id="deal-planned" label="Planned close date" error={errors.planned_close_date}
-        hint={org && <span className="hint">In {org.name}'s time zone</span>}>
+      <Field
+        id="deal-planned"
+        label="Planned close date"
+        error={errors.planned_close_date}
+        hint={org && <span className="hint">In {org.name}'s time zone</span>}
+      >
         <input id="deal-planned" type="date" value={planned} onChange={(e) => setPlanned(e.target.value)} />
       </Field>
       {showActual ? (
@@ -131,39 +150,100 @@ export default function DealForm(props: Props) {
       ) : (
         <div />
       )}
-      <Field id="deal-contact" label="Main contact" error={errors.main_contact_id} wide
-        hint={otherOrgWarning && (
-          <span className="warn" role="status"><WarningIcon size={15} />{otherOrgWarning}</span>
-        )}>
-        <select id="deal-contact" value={contactId} onChange={(e) => setContactId(e.target.value)}>
-          <option value="">No main contact</option>
-          {ownContacts.length > 0 && (
-            <optgroup label={`At ${org!.name}`}>
-              {ownContacts.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </optgroup>
-          )}
-          <optgroup label={org ? 'Other contacts' : 'All contacts'}>
-            {otherContacts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}{c.organization_name ? `, ${c.organization_name}` : ''}
-              </option>
-            ))}
-          </optgroup>
-        </select>
-      </Field>
+      <MainContactField
+        org={org}
+        contacts={contacts}
+        contactId={contactId}
+        onChange={setContactId}
+        error={errors.main_contact_id}
+      />
       <FormButtons onCancel={onCancel} busy={busy} />
-      {deal && (
+      {deal && reopen && (
         <ConfirmDialog
           open={confirming !== null}
           title={`Reopen ${deal.name}?`}
           description={`${deal.name} is ${stageLabel(deal.stage)}. Reopening it creates a new deal at ${stageLabel(stage)} and leaves this one as it is.`}
           confirmLabel="Reopen as a new deal"
           onCancel={() => setConfirming(null)}
-          onConfirm={() => run(() => reopen!(stage, confirming!))}
+          onConfirm={() => confirming && run(() => reopen(stage, confirming))}
         />
       )}
     </form>
+  )
+}
+
+const WHOLE_NUMBER = /^\d+$/
+const MAX_PROBABILITY = 100
+
+/** Field errors for the deal form; empty when the values can be saved. */
+function dealErrors(name: string, orgId: string, value: string, probability: string): Record<string, string> {
+  const found: Record<string, string> = {}
+  if (!name.trim()) found.name = 'Enter a name.'
+  if (!orgId) found.organization_id = 'Pick an organization.'
+  if (!WHOLE_NUMBER.test(value.trim())) found.value = 'Enter a whole number of dollars, zero or more.'
+  const p = probability.trim()
+  if (p !== '' && (!WHOLE_NUMBER.test(p) || Number(p) > MAX_PROBABILITY)) {
+    found.probability = 'Enter a whole number from 0 to 100.'
+  }
+  return found
+}
+
+/** The main contact picker: the organization's own contacts first, with a warning for someone from elsewhere. */
+function MainContactField({
+  org,
+  contacts,
+  contactId,
+  onChange,
+  error,
+}: {
+  org: Organization | undefined
+  contacts: Contact[]
+  contactId: string
+  onChange: (contactId: string) => void
+  error?: string
+}) {
+  const contact = contacts.find((c) => String(c.id) === contactId)
+  const ownContacts = contacts.filter((c) => org && c.organization_id === org.id)
+  const otherContacts = contacts.filter((c) => !org || c.organization_id !== org.id)
+  const otherOrgWarning =
+    org && contact && contact.organization_id !== null && contact.organization_id !== org.id
+      ? `${contact.name} works at ${contact.organization_name}, not ${org.name}.`
+      : null
+  return (
+    <Field
+      id="deal-contact"
+      label="Main contact"
+      error={error}
+      wide
+      hint={
+        otherOrgWarning && (
+          <span className="warn" role="status">
+            <WarningIcon size={15} />
+            {otherOrgWarning}
+          </span>
+        )
+      }
+    >
+      <select id="deal-contact" value={contactId} onChange={(e) => onChange(e.target.value)}>
+        <option value="">No main contact</option>
+        {org && ownContacts.length > 0 && (
+          <optgroup label={`At ${org.name}`}>
+            {ownContacts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        <optgroup label={org ? 'Other contacts' : 'All contacts'}>
+          {otherContacts.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {c.organization_name ? `, ${c.organization_name}` : ''}
+            </option>
+          ))}
+        </optgroup>
+      </select>
+    </Field>
   )
 }

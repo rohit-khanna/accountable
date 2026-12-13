@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import { errorsFrom, Field, FormButtons, invalid } from '../components/FormDialog'
 import type { Organization, OrganizationInput, Zone } from '../types'
 
@@ -25,7 +25,13 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
     if (!name.trim()) return setErrors({ name: 'Enter a name.' })
     setBusy(true)
     try {
-      await save({ name: name.trim(), website: blank(website), industry: blank(industry), notes: blank(notes), time_zone: zone })
+      await save({
+        name: name.trim(),
+        website: blank(website),
+        industry: blank(industry),
+        notes: blank(notes),
+        time_zone: zone,
+      })
     } catch (err) {
       setErrors(errorsFrom(err))
     } finally {
@@ -37,7 +43,12 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
     <form className="form" onSubmit={submit} noValidate>
       {errors.form && <p className="form-error">{errors.form}</p>}
       <Field id="org-name" label="Name" required error={errors.name} wide>
-        <input id="org-name" value={name} onChange={(e) => setName(e.target.value)} {...invalid('org-name', errors.name)} autoFocus />
+        <input
+          id="org-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          {...invalid('org-name', errors.name)}
+        />
       </Field>
       <Field id="org-website" label="Website">
         <input id="org-website" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -48,7 +59,9 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
       <Field id="org-zone" label="Time zone" required error={errors.time_zone} wide>
         <select id="org-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
           {zones.map((z) => (
-            <option key={z.name} value={z.name}>{z.label}</option>
+            <option key={z.name} value={z.name}>
+              {z.label}
+            </option>
           ))}
         </select>
       </Field>

@@ -1,15 +1,16 @@
 import pytest
 
-
 # Organizations
+
 
 def test_organization_crud(api, client):
     org = api.org("Acme Corp", website="acme.com", industry="Manufacturing", notes="Line one\nLine two")
     assert org["time_zone"] == "America/New_York"  # US Eastern by default
     assert org["contact_count"] == 0 and org["open_deal_count"] == 0
 
-    updated = api.ok(client.put(f"/api/organizations/{org['id']}",
-                                json={"name": "Acme Corporation", "time_zone": "Europe/London"}))
+    updated = api.ok(
+        client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Corporation", "time_zone": "Europe/London"})
+    )
     assert updated["name"] == "Acme Corporation" and updated["time_zone"] == "Europe/London"
     assert updated["website"] is None
 
@@ -65,16 +66,15 @@ def test_thirteen_time_zones_offered(api):
 
 # Contacts
 
+
 def test_contact_crud(api, client):
     org = api.org(time_zone="Asia/Kolkata")
-    contact = api.contact("Jane Doe", email="jane@acme.com", phone="555", job_title="CFO",
-                          organization_id=org["id"])
+    contact = api.contact("Jane Doe", email="jane@acme.com", phone="555", job_title="CFO", organization_id=org["id"])
     assert contact["status"] == "lead"
     assert contact["organization_name"] == "Acme Corp"
     assert contact["time_zone"] == "Asia/Kolkata"
 
-    updated = api.ok(client.put(f"/api/contacts/{contact['id']}",
-                                json={"name": "Jane Smith", "status": "qualified"}))
+    updated = api.ok(client.put(f"/api/contacts/{contact['id']}", json={"name": "Jane Smith", "status": "qualified"}))
     assert updated["organization_id"] is None and updated["time_zone"] == "America/New_York"
     assert api.get(f"/contacts/{contact['id']}")["name"] == "Jane Smith"
     api.ok(client.delete(f"/api/contacts/{contact['id']}"))
@@ -103,11 +103,18 @@ def test_new_contact_can_start_at_any_status(api):
     assert api.contact("C", status="customer")["status"] == "customer"
 
 
-@pytest.mark.parametrize("old,new,ok", [
-    ("lead", "qualified", True), ("lead", "customer", True), ("qualified", "customer", True),
-    ("qualified", "qualified", True), ("customer", "lead", False), ("qualified", "lead", False),
-    ("customer", "qualified", False),
-])
+@pytest.mark.parametrize(
+    "old,new,ok",
+    [
+        ("lead", "qualified", True),
+        ("lead", "customer", True),
+        ("qualified", "customer", True),
+        ("qualified", "qualified", True),
+        ("customer", "lead", False),
+        ("qualified", "lead", False),
+        ("customer", "qualified", False),
+    ],
+)
 def test_contact_status_only_moves_forward(api, client, old, new, ok):
     contact = api.contact(status=old)
     r = client.put(f"/api/contacts/{contact['id']}", json={"name": "Jane Doe", "status": new})
@@ -119,18 +126,26 @@ def test_contact_status_only_moves_forward(api, client, old, new, ok):
 
 # Deals
 
+
 def test_deal_crud(api, client):
     org = api.org()
     contact = api.contact(organization_id=org["id"])
-    deal = api.deal(org["id"], stage="proposal", value=12500, main_contact_id=contact["id"],
-                    planned_close_date="2027-01-15")
+    deal = api.deal(
+        org["id"], stage="proposal", value=12500, main_contact_id=contact["id"], planned_close_date="2027-01-15"
+    )
     assert deal["probability"] == 40 and deal["expected_revenue"] == 5000
     assert deal["actual_close_date"] is None
     assert deal["main_contact_name"] == "Jane Doe"
     assert deal["organization_name"] == "Acme Corp"
 
-    body = {"name": "Acme big renewal", "organization_id": org["id"], "stage": "proposal",
-            "value": 20000, "probability": 55, "main_contact_id": None}
+    body = {
+        "name": "Acme big renewal",
+        "organization_id": org["id"],
+        "stage": "proposal",
+        "value": 20000,
+        "probability": 55,
+        "main_contact_id": None,
+    }
     updated = api.ok(client.put(f"/api/deals/{deal['id']}", json=body))
     assert updated["probability"] == 55 and updated["expected_revenue"] == 11000
     assert updated["main_contact_id"] is None and updated["planned_close_date"] is None
@@ -139,10 +154,19 @@ def test_deal_crud(api, client):
     assert api.get("/deals") == []
 
 
-@pytest.mark.parametrize("field,value", [
-    ("value", -1), ("value", 12.5), ("value", "lots"), ("value", None),
-    ("probability", 101), ("probability", -5), ("stage", "maybe"), ("name", " "),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("value", -1),
+        ("value", 12.5),
+        ("value", "lots"),
+        ("value", None),
+        ("probability", 101),
+        ("probability", -5),
+        ("stage", "maybe"),
+        ("name", " "),
+    ],
+)
 def test_deal_field_checks(api, client, field, value):
     org = api.org()
     body = {"name": "D", "organization_id": org["id"], "stage": "new", "value": 100, field: value}
@@ -183,6 +207,7 @@ def test_late_flag(api):
 
 # Activities
 
+
 def test_activity_crud_and_follow_up_done(api, client):
     contact = api.contact()
     act = api.activity(contact_id=contact["id"], follow_up_date="2026-12-12")
@@ -190,8 +215,13 @@ def test_activity_crud_and_follow_up_done(api, client):
     assert act["happened_at"] == "2026-12-09T15:00:00Z"  # 10:00 in New York
     assert act["follow_up_state"] == "upcoming"
 
-    body = {"kind": "email", "contact_id": contact["id"], "description": "Sent the quote",
-            "happened_at": "2026-12-08T09:30", "follow_up_date": "2026-12-01"}
+    body = {
+        "kind": "email",
+        "contact_id": contact["id"],
+        "description": "Sent the quote",
+        "happened_at": "2026-12-08T09:30",
+        "follow_up_date": "2026-12-01",
+    }
     updated = api.ok(client.put(f"/api/activities/{act['id']}", json=body))
     assert updated["kind"] == "email" and updated["follow_up_state"] == "overdue"
 

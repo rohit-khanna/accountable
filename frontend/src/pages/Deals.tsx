@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import { LateChip, StageChip } from '../components/Chips'
@@ -10,17 +10,59 @@ import { STAGES, stageLabel } from '../lib/stages'
 import type { Deal } from '../types'
 
 const columns: Column<Deal>[] = [
-  { id: 'name', header: 'Name', value: (d) => d.name, cell: (d) => <Link className="rec" to={`/deals/${d.id}`}>{d.name}</Link> },
   {
-    id: 'organization', header: 'Organization', value: (d) => d.organization_name,
-    cell: (d) => <Link className="rec" to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>,
+    id: 'name',
+    header: 'Name',
+    value: (d) => d.name,
+    cell: (d) => (
+      <Link className="rec" to={`/deals/${d.id}`}>
+        {d.name}
+      </Link>
+    ),
   },
-  { id: 'stage', header: 'Stage', value: (d) => stageLabel(d.stage), sortValue: (d) => STAGES.findIndex((s) => s.id === d.stage), cell: (d) => <StageChip stage={d.stage} /> },
-  { id: 'value', header: 'Value', value: (d) => d.value, numeric: true, cell: (d) => money(d.value) },
-  { id: 'probability', header: 'Probability', value: (d) => d.probability, numeric: true, cell: (d) => `${d.probability}%` },
-  { id: 'expected', header: 'Expected revenue', value: (d) => d.expected_revenue, numeric: true, cell: (d) => money(d.expected_revenue) },
   {
-    id: 'planned', header: 'Planned close date', value: (d) => d.planned_close_date, searchable: false,
+    id: 'organization',
+    header: 'Organization',
+    value: (d) => d.organization_name,
+    cell: (d) => (
+      <Link className="rec" to={`/organizations/${d.organization_id}`}>
+        {d.organization_name}
+      </Link>
+    ),
+  },
+  {
+    id: 'stage',
+    header: 'Stage',
+    value: (d) => stageLabel(d.stage),
+    sortValue: (d) => STAGES.findIndex((s) => s.id === d.stage),
+    cell: (d) => <StageChip stage={d.stage} />,
+  },
+  {
+    id: 'value',
+    header: 'Value',
+    value: (d) => d.value,
+    numeric: true,
+    cell: (d) => money(d.value),
+  },
+  {
+    id: 'probability',
+    header: 'Probability',
+    value: (d) => d.probability,
+    numeric: true,
+    cell: (d) => `${d.probability}%`,
+  },
+  {
+    id: 'expected',
+    header: 'Expected revenue',
+    value: (d) => d.expected_revenue,
+    numeric: true,
+    cell: (d) => money(d.expected_revenue),
+  },
+  {
+    id: 'planned',
+    header: 'Planned close date',
+    value: (d) => d.planned_close_date,
+    searchable: false,
     cell: (d) => (
       <span className="with-tag">
         {formatDate(d.planned_close_date, d.time_zone)}
@@ -29,8 +71,15 @@ const columns: Column<Deal>[] = [
     ),
   },
   {
-    id: 'contact', header: 'Main contact', value: (d) => d.main_contact_name,
-    cell: (d) => d.main_contact_id ? <Link className="rec" to={`/contacts/${d.main_contact_id}`}>{d.main_contact_name}</Link> : null,
+    id: 'contact',
+    header: 'Main contact',
+    value: (d) => d.main_contact_name,
+    cell: (d) =>
+      d.main_contact_id ? (
+        <Link className="rec" to={`/contacts/${d.main_contact_id}`}>
+          {d.main_contact_name}
+        </Link>
+      ) : null,
   },
 ]
 
@@ -40,7 +89,9 @@ export default function Deals() {
   const close = () => setDialog(null)
   return (
     <>
-      <div className="page-h"><h1>Deals</h1></div>
+      <div className="page-h">
+        <h1>Deals</h1>
+      </div>
       {data ? (
         <DataTable
           label="Deals"

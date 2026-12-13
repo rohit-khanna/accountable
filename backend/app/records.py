@@ -26,10 +26,17 @@ def now_naive() -> datetime:
 def add_entry(conn: Connection, description: str, contact_id=None, deal_id=None) -> None:
     """Add a read-only timeline entry made by the app."""
     now = now_naive()
-    conn.execute(insert(activities).values(
-        kind=rules.SYSTEM_KIND, contact_id=contact_id, deal_id=deal_id,
-        description=description, happened_at=now, done=False, created_at=now,
-    ))
+    conn.execute(
+        insert(activities).values(
+            kind=rules.SYSTEM_KIND,
+            contact_id=contact_id,
+            deal_id=deal_id,
+            description=description,
+            happened_at=now,
+            done=False,
+            created_at=now,
+        )
+    )
 
 
 def _iso(value):
@@ -38,10 +45,9 @@ def _iso(value):
 
 # Organizations
 
+
 def organization_list(conn: Connection, where=None) -> list[dict]:
-    contact_count = (
-        select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
-    )
+    contact_count = select(func.count()).where(contacts.c.organization_id == organizations.c.id).scalar_subquery()
     open_count = (
         select(func.count())
         .where(deals.c.organization_id == organizations.c.id, deals.c.stage.in_(rules.OPEN_STAGES))
@@ -53,9 +59,15 @@ def organization_list(conn: Connection, where=None) -> list[dict]:
     rows = conn.execute(query.order_by(organizations.c.name)).mappings().all()
     return [
         {
-            "id": r["id"], "name": r["name"], "website": r["website"], "industry": r["industry"],
-            "notes": r["notes"], "time_zone": r["time_zone"], "contact_count": r["contact_count"],
-            "open_deal_count": r["open_deal_count"], "created_at": rules.utc_iso(r["created_at"]),
+            "id": r["id"],
+            "name": r["name"],
+            "website": r["website"],
+            "industry": r["industry"],
+            "notes": r["notes"],
+            "time_zone": r["time_zone"],
+            "contact_count": r["contact_count"],
+            "open_deal_count": r["open_deal_count"],
+            "created_at": rules.utc_iso(r["created_at"]),
         }
         for r in rows
     ]
@@ -70,19 +82,26 @@ def get_organization(conn: Connection, org_id: int) -> dict:
 
 # Contacts
 
+
 def contact_list(conn: Connection, where=None) -> list[dict]:
-    query = select(
-        contacts, organizations.c.name.label("organization_name"), organizations.c.time_zone
-    ).select_from(contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id))
+    query = select(contacts, organizations.c.name.label("organization_name"), organizations.c.time_zone).select_from(
+        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    )
     if where is not None:
         query = query.where(where)
     rows = conn.execute(query.order_by(contacts.c.name)).mappings().all()
     return [
         {
-            "id": r["id"], "name": r["name"], "email": r["email"], "phone": r["phone"],
-            "job_title": r["job_title"], "organization_id": r["organization_id"],
-            "organization_name": r["organization_name"], "status": r["status"],
-            "time_zone": rules.zone_or_default(r["time_zone"]), "created_at": rules.utc_iso(r["created_at"]),
+            "id": r["id"],
+            "name": r["name"],
+            "email": r["email"],
+            "phone": r["phone"],
+            "job_title": r["job_title"],
+            "organization_id": r["organization_id"],
+            "organization_name": r["organization_name"],
+            "status": r["status"],
+            "time_zone": rules.zone_or_default(r["time_zone"]),
+            "created_at": rules.utc_iso(r["created_at"]),
         }
         for r in rows
     ]
@@ -96,6 +115,7 @@ def get_contact(conn: Connection, contact_id: int) -> dict:
 
 
 # Deals
+
 
 def deal_list(conn: Connection, where=None) -> list[dict]:
     main = contacts.alias("main")
@@ -122,12 +142,22 @@ def deal_list(conn: Connection, where=None) -> list[dict]:
     last: dict[int, dict] = {}
     next_up: dict[int, dict] = {}
     if ids:
-        acts = conn.execute(
-            select(activities.c.deal_id, activities.c.kind, activities.c.happened_at,
-                   activities.c.follow_up_date, activities.c.done, activities.c.description)
-            .where(activities.c.deal_id.in_(ids), activities.c.kind != rules.SYSTEM_KIND)
-            .order_by(activities.c.happened_at, activities.c.id)
-        ).mappings().all()
+        acts = (
+            conn.execute(
+                select(
+                    activities.c.deal_id,
+                    activities.c.kind,
+                    activities.c.happened_at,
+                    activities.c.follow_up_date,
+                    activities.c.done,
+                    activities.c.description,
+                )
+                .where(activities.c.deal_id.in_(ids), activities.c.kind != rules.SYSTEM_KIND)
+                .order_by(activities.c.happened_at, activities.c.id)
+            )
+            .mappings()
+            .all()
+        )
         for a in acts:
             last[a["deal_id"]] = a
             if a["follow_up_date"] and not a["done"]:
@@ -143,36 +173,52 @@ def deal_list(conn: Connection, where=None) -> list[dict]:
         since = r["stage_changed_at"] or r["created_at"]
         follow = next_up.get(r["id"]) if is_open else None
         last_act = last.get(r["id"])
-        result.append({
-            "id": r["id"], "name": r["name"], "organization_id": r["organization_id"],
-            "organization_name": r["organization_name"], "time_zone": zone, "stage": r["stage"],
-            "value": r["value"], "probability": r["probability"],
-            "expected_revenue": rules.expected_revenue(r["value"], r["probability"]),
-            "planned_close_date": _iso(r["planned_close_date"]),
-            "actual_close_date": _iso(r["actual_close_date"]),
-            "main_contact_id": r["main_contact_id"], "main_contact_name": r["main_contact_name"],
-            "main_contact_job_title": r["main_contact_job_title"],
-            "main_contact_organization_id": r["main_contact_organization_id"],
-            "reopened_from_id": r["reopened_from_id"], "reopened_from_name": r["reopened_from_name"],
-            "position": r["position"], "furthest_stage": r["furthest_stage"],
-            "late": rules.is_late(r["stage"], r["planned_close_date"], today),
-            "days_in_stage": (today - rules.local_date(since, zone)).days if is_open else None,
-            "days_to_close": (
-                (r["actual_close_date"] - rules.local_date(r["created_at"], zone)).days
-                if r["actual_close_date"] else None
-            ),
-            "last_activity": (
-                {"kind": last_act["kind"], "happened_at": rules.utc_iso(last_act["happened_at"])}
-                if last_act else None
-            ),
-            "next_follow_up": (
-                {"date": _iso(follow["follow_up_date"]), "description": follow["description"],
-                 "overdue": follow["follow_up_date"] < today}
-                if follow else None
-            ),
-            "stage_changed_at": rules.utc_iso(r["stage_changed_at"]),
-            "created_at": rules.utc_iso(r["created_at"]),
-        })
+        result.append(
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "organization_id": r["organization_id"],
+                "organization_name": r["organization_name"],
+                "time_zone": zone,
+                "stage": r["stage"],
+                "value": r["value"],
+                "probability": r["probability"],
+                "expected_revenue": rules.expected_revenue(r["value"], r["probability"]),
+                "planned_close_date": _iso(r["planned_close_date"]),
+                "actual_close_date": _iso(r["actual_close_date"]),
+                "main_contact_id": r["main_contact_id"],
+                "main_contact_name": r["main_contact_name"],
+                "main_contact_job_title": r["main_contact_job_title"],
+                "main_contact_organization_id": r["main_contact_organization_id"],
+                "reopened_from_id": r["reopened_from_id"],
+                "reopened_from_name": r["reopened_from_name"],
+                "position": r["position"],
+                "furthest_stage": r["furthest_stage"],
+                "late": rules.is_late(r["stage"], r["planned_close_date"], today),
+                "days_in_stage": (today - rules.local_date(since, zone)).days if is_open else None,
+                "days_to_close": (
+                    (r["actual_close_date"] - rules.local_date(r["created_at"], zone)).days
+                    if r["actual_close_date"]
+                    else None
+                ),
+                "last_activity": (
+                    {"kind": last_act["kind"], "happened_at": rules.utc_iso(last_act["happened_at"])}
+                    if last_act
+                    else None
+                ),
+                "next_follow_up": (
+                    {
+                        "date": _iso(follow["follow_up_date"]),
+                        "description": follow["description"],
+                        "overdue": follow["follow_up_date"] < today,
+                    }
+                    if follow
+                    else None
+                ),
+                "stage_changed_at": rules.utc_iso(r["stage_changed_at"]),
+                "created_at": rules.utc_iso(r["created_at"]),
+            }
+        )
     return result
 
 
@@ -184,6 +230,7 @@ def get_deal(conn: Connection, deal_id: int) -> dict:
 
 
 # Timeline entries
+
 
 def entries(conn: Connection, where, limit: int | None = None) -> list[dict]:
     """Activities and app entries, newest first, with the record they belong to."""
@@ -212,15 +259,23 @@ def entries(conn: Connection, where, limit: int | None = None) -> list[dict]:
     result = []
     for r in conn.execute(query).mappings().all():
         zone = rules.zone_or_default(r["time_zone"])
-        result.append({
-            "id": r["id"], "kind": r["kind"], "description": r["description"],
-            "happened_at": rules.utc_iso(r["happened_at"]),
-            "follow_up_date": _iso(r["follow_up_date"]), "done": r["done"],
-            "follow_up_state": rules.follow_up_state(r["follow_up_date"], r["done"], rules.today_in(zone)),
-            "editable": r["kind"] != rules.SYSTEM_KIND,
-            "contact_id": r["contact_id"], "contact_name": r["contact_name"],
-            "deal_id": r["deal_id"], "deal_name": r["deal_name"], "time_zone": zone,
-        })
+        result.append(
+            {
+                "id": r["id"],
+                "kind": r["kind"],
+                "description": r["description"],
+                "happened_at": rules.utc_iso(r["happened_at"]),
+                "follow_up_date": _iso(r["follow_up_date"]),
+                "done": r["done"],
+                "follow_up_state": rules.follow_up_state(r["follow_up_date"], r["done"], rules.today_in(zone)),
+                "editable": r["kind"] != rules.SYSTEM_KIND,
+                "contact_id": r["contact_id"],
+                "contact_name": r["contact_name"],
+                "deal_id": r["deal_id"],
+                "deal_name": r["deal_name"],
+                "time_zone": zone,
+            }
+        )
     return result
 
 
@@ -238,10 +293,13 @@ def deal_timeline(conn: Connection, deal_id: int) -> list[dict]:
 def contact_timeline(conn: Connection, contact_id: int) -> list[dict]:
     """Own entries, plus logged activities on deals where they are the main contact now."""
     their_deals = select(deals.c.id).where(deals.c.main_contact_id == contact_id)
-    return entries(conn, or_(
-        activities.c.contact_id == contact_id,
-        and_(activities.c.deal_id.in_(their_deals), activities.c.kind != rules.SYSTEM_KIND),
-    ))
+    return entries(
+        conn,
+        or_(
+            activities.c.contact_id == contact_id,
+            and_(activities.c.deal_id.in_(their_deals), activities.c.kind != rules.SYSTEM_KIND),
+        ),
+    )
 
 
 def organization_timeline(conn: Connection, org_id: int) -> list[dict]:

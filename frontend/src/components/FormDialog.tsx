@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 interface Props {
   open: boolean
@@ -39,7 +39,15 @@ export default function FormDialog({ open, title, onClose, children }: Props) {
 }
 
 /** A labelled form field with its error beside it. */
-export function Field({ id, label, required, error, wide, children, hint }: {
+export function Field({
+  id,
+  label,
+  required,
+  error,
+  wide,
+  children,
+  hint,
+}: {
   id: string
   label: string
   required?: boolean
@@ -52,21 +60,41 @@ export function Field({ id, label, required, error, wide, children, hint }: {
     <div className={`field${wide ? ' wide' : ''}`}>
       <label htmlFor={id}>
         {label}
-        {required && <span className="req" aria-hidden="true">*</span>}
+        {required && (
+          <span className="req" aria-hidden="true">
+            *
+          </span>
+        )}
         {required && <span className="sr-only"> (required)</span>}
       </label>
       {children}
-      {error && <span className="error" id={`${id}-error`} role="alert">{error}</span>}
+      {error && (
+        <span className="error" id={`${id}-error`} role="alert">
+          {error}
+        </span>
+      )}
       {hint}
     </div>
   )
 }
 
-export function FormButtons({ onCancel, busy, label = 'Save' }: { onCancel: () => void; busy?: boolean; label?: string }) {
+export function FormButtons({
+  onCancel,
+  busy,
+  label = 'Save',
+}: {
+  onCancel: () => void
+  busy?: boolean
+  label?: string
+}) {
   return (
     <div className="dialog-actions span">
-      <button type="button" className="btn" onClick={onCancel}>Cancel</button>
-      <button type="submit" className="btn primary" disabled={busy}>{label}</button>
+      <button type="button" className="btn" onClick={onCancel}>
+        Cancel
+      </button>
+      <button type="submit" className="btn primary" disabled={busy}>
+        {label}
+      </button>
     </div>
   )
 }

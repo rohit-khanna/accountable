@@ -36,7 +36,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
-    throw new ApiError(response.status, data.detail ?? 'Something went wrong. Please try again.', data.field ?? null, data.errors)
+    throw new ApiError(
+      response.status,
+      data.detail ?? 'Something went wrong. Please try again.',
+      data.field ?? null,
+      data.errors,
+    )
   }
   return data as T
 }
@@ -50,7 +55,8 @@ export const api = {
   organizations: () => get<Organization[]>('/organizations'),
   organization: (id: number) => get<OrganizationDetail>(`/organizations/${id}`),
   createOrganization: (body: OrganizationInput) => request<Organization>('POST', '/organizations', body),
-  updateOrganization: (id: number, body: OrganizationInput) => request<Organization>('PUT', `/organizations/${id}`, body),
+  updateOrganization: (id: number, body: OrganizationInput) =>
+    request<Organization>('PUT', `/organizations/${id}`, body),
   organizationPreview: (id: number) =>
     get<{ contacts: number; deals: number; activities: number }>(`/organizations/${id}/delete-preview`),
   deleteOrganization: (id: number) => request('DELETE', `/organizations/${id}`),

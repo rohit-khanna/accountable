@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from .. import rules
-from ..db import activities, contacts, deals, get_conn, organizations
+from ..db import DbConn, activities, contacts, deals, organizations
 from ..records import (
     ApiError,
     add_entry,
@@ -32,12 +32,12 @@ def _check(conn: Connection, body: ContactIn, contact_id: int | None = None) -> 
 
 
 @router.get("")
-def list_contacts(conn: Connection = Depends(get_conn)):
+def list_contacts(conn: DbConn):
     return contact_list(conn)
 
 
 @router.get("/{contact_id}")
-def read_contact(contact_id: int, conn: Connection = Depends(get_conn)):
+def read_contact(contact_id: int, conn: DbConn):
     contact = get_contact(conn, contact_id)
     return {
         **contact,
@@ -47,16 +47,22 @@ def read_contact(contact_id: int, conn: Connection = Depends(get_conn)):
 
 
 @router.post("", status_code=201)
-def create_contact(body: ContactIn, conn: Connection = Depends(get_conn)):
+def create_contact(body: ContactIn, conn: DbConn):
     _check(conn, body)
-    contact_id = conn.execute(insert(contacts).values(
-        **body.model_dump(), email_key=rules.normalize_key(body.email), created_at=now_naive(),
-    )).inserted_primary_key[0]
+    contact_id = conn.execute(
+        insert(contacts)
+        .values(
+            **body.model_dump(),
+            email_key=rules.normalize_key(body.email),
+            created_at=now_naive(),
+        )
+        .returning(contacts.c.id)
+    ).scalar_one()
     return get_contact(conn, contact_id)
 
 
 @router.put("/{contact_id}")
-def update_contact(contact_id: int, body: ContactIn, conn: Connection = Depends(get_conn)):
+def update_contact(contact_id: int, body: ContactIn, conn: DbConn):
     current = get_contact(conn, contact_id)
     if not rules.status_can_change(current["status"], body.status):
         raise ApiError(
@@ -65,28 +71,34 @@ def update_contact(contact_id: int, body: ContactIn, conn: Connection = Depends(
             "status",
         )
     _check(conn, body, contact_id)
-    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(
-        **body.model_dump(), email_key=rules.normalize_key(body.email),
-    ))
+    conn.execute(
+        update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(
+            **body.model_dump(),
+            email_key=rules.normalize_key(body.email),
+        )
+    )
     return get_contact(conn, contact_id)
 
 
 def _preview(conn: Connection, contact_id: int) -> dict:
     return {
         "deals": conn.execute(select(func.count()).where(deals.c.main_contact_id == contact_id)).scalar(),
-        "activities": conn.execute(select(func.count()).where(
-            activities.c.contact_id == contact_id, activities.c.kind != rules.SYSTEM_KIND)).scalar(),
+        "activities": conn.execute(
+            select(func.count()).where(activities.c.contact_id == contact_id, activities.c.kind != rules.SYSTEM_KIND)
+        ).scalar(),
     }
 
 
 @router.get("/{contact_id}/delete-preview")
-def delete_preview(contact_id: int, conn: Connection = Depends(get_conn)):
+def delete_preview(contact_id: int, conn: DbConn):
     get_contact(conn, contact_id)
     return _preview(conn, contact_id)
 
 
 @router.delete("/{contact_id}")
-def delete_contact(contact_id: int, conn: Connection = Depends(get_conn)):
+def delete_contact(contact_id: int, conn: DbConn):
     contact = get_contact(conn, contact_id)
     for deal_id in conn.execute(select(deals.c.id).where(deals.c.main_contact_id == contact_id)).scalars():
         add_entry(conn, f"Main contact {contact['name']} was deleted", deal_id=deal_id)

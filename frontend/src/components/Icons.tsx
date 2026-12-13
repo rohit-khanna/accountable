@@ -124,7 +124,12 @@ export const WarningIcon = (p: IconProps) => (
   </Icon>
 )
 
-const KIND_LABEL: Record<EntryKind, string> = { call: 'Call', email: 'Email', note: 'Note', system: 'App entry' }
+const KIND_LABEL: Record<EntryKind, string> = {
+  call: 'Call',
+  email: 'Email',
+  note: 'Note',
+  system: 'App entry',
+}
 
 export const kindLabel = (kind: EntryKind) => KIND_LABEL[kind]
 

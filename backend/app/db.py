@@ -2,7 +2,9 @@
 
 import os
 from pathlib import Path
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import (
     Boolean,
     Column,
@@ -17,7 +19,7 @@ from sqlalchemy import (
     create_engine,
     event,
 )
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 metadata = MetaData()
 
@@ -129,3 +131,6 @@ def get_conn():
     """FastAPI dependency: one transaction per request."""
     with get_engine().begin() as conn:
         yield conn
+
+
+DbConn = Annotated[Connection, Depends(get_conn)]

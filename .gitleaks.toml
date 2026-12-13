@@ -1,0 +1,7 @@
+# Use gitleaks' default rules. Skip the local .env file: it is git-ignored and never committed.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local secrets file, git-ignored"
+paths = ['''(^|/)\.env$''']

@@ -1,0 +1,186 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { vi } from 'vitest'
+import App from './App'
+import type { Contact, Dashboard, Deal, DealDetail, Entry, Organization } from './types'
+
+const ZONE = 'America/New_York'
+
+export function makeOrganization(fields: Partial<Organization> = {}): Organization {
+  return {
+    id: 1,
+    name: 'Acme',
+    website: 'acme.com',
+    industry: 'Retail',
+    notes: null,
+    time_zone: ZONE,
+    contact_count: 1,
+    open_deal_count: 1,
+    created_at: '2026-01-05T15:00:00',
+    ...fields,
+  }
+}
+
+export function makeContact(fields: Partial<Contact> = {}): Contact {
+  return {
+    id: 5,
+    name: 'Jane Doe',
+    email: 'jane@acme.com',
+    phone: '+1 555 0100',
+    job_title: 'Buyer',
+    organization_id: 1,
+    organization_name: 'Acme',
+    status: 'qualified',
+    time_zone: ZONE,
+    created_at: '2026-01-05T15:00:00',
+    ...fields,
+  }
+}
+
+export function makeDeal(fields: Partial<Deal> = {}): Deal {
+  return {
+    id: 10,
+    name: 'Acme renewal',
+    organization_id: 1,
+    organization_name: 'Acme',
+    time_zone: ZONE,
+    stage: 'proposal',
+    value: 12000,
+    probability: 50,
+    expected_revenue: 6000,
+    planned_close_date: '2026-12-20',
+    actual_close_date: null,
+    main_contact_id: 5,
+    main_contact_name: 'Jane Doe',
+    main_contact_job_title: 'Buyer',
+    main_contact_organization_id: 1,
+    reopened_from_id: null,
+    reopened_from_name: null,
+    position: 0,
+    furthest_stage: 'proposal',
+    late: false,
+    days_in_stage: 4,
+    days_to_close: null,
+    last_activity: null,
+    next_follow_up: null,
+    stage_changed_at: '2026-12-09T15:00:00',
+    created_at: '2026-11-01T15:00:00',
+    ...fields,
+  }
+}
+
+export function makeEntry(fields: Partial<Entry> = {}): Entry {
+  return {
+    id: 100,
+    kind: 'call',
+    description: 'Called about the budget',
+    happened_at: '2026-12-09T15:00:00Z',
+    follow_up_date: null,
+    done: false,
+    follow_up_state: null,
+    editable: true,
+    contact_id: 5,
+    contact_name: 'Jane Doe',
+    deal_id: null,
+    deal_name: null,
+    time_zone: ZONE,
+    ...fields,
+  }
+}
+
+export function makeDealDetail(fields: Partial<DealDetail> = {}): DealDetail {
+  return { ...makeDeal(), timeline: [], ...fields }
+}
+
+export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    month: `2026-${String(i + 1).padStart(2, '0')}`,
+    revenue: (i + 1) * 1000,
+    won: i % 3,
+    lost: i % 2,
+  }))
+  return {
+    today: '2026-12-13',
+    time_zone: ZONE,
+    open_value: 50000,
+    open_count: 4,
+    open_expected: 21000,
+    won_this_month: { revenue: 12000, count: 2 },
+    won_last_month: { revenue: 11000, count: 1 },
+    months,
+    revenue_total: 78000,
+    won_total: 12,
+    lost_total: 6,
+    best_month: '2026-12',
+    funnel: [
+      { stage: 'new', count: 10, value: 100000 },
+      { stage: 'qualified', count: 8, value: 80000 },
+      { stage: 'proposal', count: 5, value: 0 },
+      { stage: 'negotiation', count: 0, value: 0 },
+      { stage: 'won', count: 0, value: 0 },
+    ],
+    overdue: [],
+    upcoming: [],
+    recent: [],
+    ...fields,
+  }
+}
+
+/** A reply other than 200, such as a refused save. */
+export class Reply {
+  constructor(
+    readonly status: number,
+    readonly body: unknown,
+  ) {}
+}
+
+export const refuse = (detail: string, field: string | null = null) => new Reply(400, { detail, field })
+
+/** Each route is "METHOD /path": the JSON to send back, a Reply, or a function of the request body. */
+export type Routes = Record<string, unknown>
+
+/** The lists every dialog loads, so forms have their choices. */
+const LOOKUPS: Routes = {
+  'GET /time-zones': { default: ZONE, zones: [{ name: ZONE, label: 'US Eastern' }] },
+  'GET /organizations': [makeOrganization()],
+  'GET /contacts': [makeContact()],
+}
+
+/** Replaces fetch with a fake backend; returns the requests it was sent. */
+export function fakeApi(routes: Routes) {
+  const all = { ...LOOKUPS, ...routes }
+  const calls: { method: string; path: string; body: unknown }[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET'
+      const path = url.replace(/^\/api/, '')
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined
+      calls.push({ method, path, body })
+      const key = `${method} ${path}`
+      if (!(key in all)) return Response.json({ detail: `No fake for ${key}` }, { status: 404 })
+      const route = all[key]
+      const reply = typeof route === 'function' ? route(body) : route
+      if (reply instanceof Reply) return Response.json(reply.body, { status: reply.status })
+      return Response.json(reply ?? {})
+    }),
+  )
+  const sent = (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path)
+  return { calls, sent }
+}
+
+/** Renders the whole app at a path, with a fresh query cache. */
+export function renderApp(path: string) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const user = userEvent.setup()
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  return { user }
+}

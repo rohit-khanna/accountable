@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState, type ReactNode } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import DataTable, { type Column } from '../components/DataTable'
@@ -15,7 +15,16 @@ export default function Organizations() {
   const columns = useMemo((): Column<Organization>[] => {
     const zoneLabel = (name: string) => zones.find((z) => z.name === name)?.label ?? name
     return [
-      { id: 'name', header: 'Name', value: (o) => o.name, cell: (o) => <Link className="rec" to={`/organizations/${o.id}`}>{o.name}</Link> },
+      {
+        id: 'name',
+        header: 'Name',
+        value: (o) => o.name,
+        cell: (o) => (
+          <Link className="rec" to={`/organizations/${o.id}`}>
+            {o.name}
+          </Link>
+        ),
+      },
       { id: 'industry', header: 'Industry', value: (o) => o.industry },
       { id: 'website', header: 'Website', value: (o) => o.website },
       { id: 'zone', header: 'Time zone', value: (o) => zoneLabel(o.time_zone) },
@@ -26,7 +35,9 @@ export default function Organizations() {
 
   return (
     <>
-      <div className="page-h"><h1>Organizations</h1></div>
+      <div className="page-h">
+        <h1>Organizations</h1>
+      </div>
       {data ? (
         <DataTable
           label="Organizations"

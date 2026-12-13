@@ -32,7 +32,10 @@ test('move a deal with the card menu, keyboard only', async ({ page, request }) 
   await expect.poll(async () => (await cardsIn(page, 'Proposal'))[0]).toBe(deal.name)
 })
 
-test('confirm a delete dialog with the keyboard; dialogs trap focus, close on Escape and return focus', async ({ page, request }) => {
+test('confirm a delete dialog with the keyboard; dialogs trap focus, close on Escape and return focus', async ({
+  page,
+  request,
+}) => {
   const org = await new Api(request).org()
   await page.goto('/organizations')
   await page.getByRole('searchbox').fill(org.name)
@@ -60,7 +63,11 @@ test('mark a follow-up done from the dashboard, keyboard only', async ({ page, r
   const api = new Api(request)
   const jane = await api.contact()
   const text = unique('Keyboard follow-up')
-  await api.activity({ contact_id: jane.id, description: text, follow_up_date: todayIn('America/New_York') })
+  await api.activity({
+    contact_id: jane.id,
+    description: text,
+    follow_up_date: todayIn('America/New_York'),
+  })
   await page.goto('/')
   const box = page.getByRole('checkbox', { name: `Mark done: ${text}` })
   await tabTo(page, box)
@@ -71,6 +78,8 @@ test('mark a follow-up done from the dashboard, keyboard only', async ({ page, r
 test('a visible focus outline', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')
-  const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)
+  const outline = await page.evaluate(() =>
+    document.activeElement ? getComputedStyle(document.activeElement).outlineStyle : 'none',
+  )
   expect(outline).not.toBe('none')
 })

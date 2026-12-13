@@ -48,15 +48,23 @@ def test_industries_zones_and_contacts_without_org(conn):
 def test_late_reopened_and_closed_spread(conn):
     data = load(conn)
     zone = {o["id"]: o["time_zone"] for o in data["orgs"]}
-    late = [d for d in data["deals"]
-            if rules.is_late(d["stage"], d["planned_close_date"], rules.today_in(zone[d["organization_id"]], NOW))]
+    late = [
+        d
+        for d in data["deals"]
+        if rules.is_late(d["stage"], d["planned_close_date"], rules.today_in(zone[d["organization_id"]], NOW))
+    ]
     assert len(late) >= 1
     assert any(d["reopened_from_id"] for d in data["deals"])
     won_months = {rules.month_key(d["actual_close_date"]) for d in data["deals"] if d["stage"] == "won"}
     assert len(won_months) == 12
     assert rules.month_key(rules.today_in(DEFAULT_ZONE, NOW)) in won_months
-    future = [d for d in data["deals"] if rules.is_open(d["stage"]) and d["planned_close_date"]
-              and d["planned_close_date"] > rules.today_in(zone[d["organization_id"]], NOW)]
+    future = [
+        d
+        for d in data["deals"]
+        if rules.is_open(d["stage"])
+        and d["planned_close_date"]
+        and d["planned_close_date"] > rules.today_in(zone[d["organization_id"]], NOW)
+    ]
     assert len(future) >= 5
 
 
@@ -64,8 +72,7 @@ def test_follow_ups_overdue_upcoming_and_done(conn):
     data = load(conn)
     today = rules.today_in(DEFAULT_ZONE, NOW)
     states = Counter(
-        rules.follow_up_state(a["follow_up_date"], a["done"], today)
-        for a in data["activities"] if a["follow_up_date"]
+        rules.follow_up_state(a["follow_up_date"], a["done"], today) for a in data["activities"] if a["follow_up_date"]
     )
     assert states["overdue"] >= 2 and states["upcoming"] >= 3
     assert any(a["done"] for a in data["activities"])

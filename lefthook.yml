@@ -1,0 +1,23 @@
+# Git hooks. `npm install` sets them up. The tests are left out so that
+# a commit stays quick; `npm run check` runs them.
+pre-commit:
+  piped: true # run in order, and stop at the first failure
+  jobs:
+    - name: format frontend
+      glob: '*.{js,jsx,ts,tsx,json,jsonc,css}'
+      run: npx biome check --write --linter-enabled=false --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+    - name: format backend
+      glob: 'backend/**/*.py'
+      run: uv run ruff check --select I --fix {staged_files} && uv run ruff format {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      run: npm run check:biome && npm run check:ruff
+
+    - name: types
+      run: npm run check:types
+
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner

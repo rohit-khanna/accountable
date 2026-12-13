@@ -1,4 +1,8 @@
-const moneyFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const moneyFormat = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+})
 
 /** Money in full, such as "$12,500". */
 export function money(value: number): string {
@@ -14,7 +18,10 @@ export function moneyShort(value: number): string {
 
 /** The browser's short name for a zone at a moment, such as "EST" or "GMT+5:30". */
 export function zoneName(zone: string, at: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'short' }).formatToParts(at)
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone,
+    timeZoneName: 'short',
+  }).formatToParts(at)
   return parts.find((p) => p.type === 'timeZoneName')?.value ?? zone
 }
 
@@ -23,7 +30,12 @@ export function formatDate(day: string | null, zone: string): string {
   if (!day) return ''
   const [y, m, d] = day.split('-').map(Number)
   const noon = new Date(Date.UTC(y, m - 1, d, 12))
-  const text = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(noon)
+  const text = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(noon)
   return `${text} ${zoneName(zone, noon)}`
 }
 

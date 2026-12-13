@@ -1,20 +1,20 @@
 import {
   closestCorners,
   DndContext,
+  type DragEndEvent,
+  type DragOverEvent,
   DragOverlay,
   PointerSensor,
+  type UniqueIdentifier,
   useDroppable,
   useSensor,
   useSensors,
-  type DragEndEvent,
-  type DragOverEvent,
-  type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import { DaysInStageChip, LateChip, OverdueChip } from '../components/Chips'
@@ -22,7 +22,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { CheckIcon, CrossIcon, kindLabel, MoreIcon, PersonIcon, PlusIcon } from '../components/Icons'
 import { DealDialog } from '../components/RecordDialogs'
 import { formatDate, money, plural, toLocalInput } from '../lib/format'
-import { isOpen, moveKind, moveOptions, STAGES, stageLabel, usualProbability } from '../lib/stages'
+import { isOpen, moveKind, moveOptions, STAGES, stageInfo, stageLabel, usualProbability } from '../lib/stages'
 import type { Deal, Stage } from '../types'
 
 type Columns = Record<Stage, number[]>
@@ -63,11 +63,12 @@ export default function Pipeline() {
   const [hovered, setHovered] = useState<{ deal: Deal; rect: DOMRect; left: boolean } | null>(null)
 
   // Go back to the server's order each time it loads, unless a card is being dragged.
-  const draggingRef = useRef(false)
-  draggingRef.current = dragging !== null
-  useEffect(() => {
-    if (!draggingRef.current) setLocal(null)
-  }, [data])
+  // State is adjusted during render when the data changes, as React recommends over an effect.
+  const [loadedData, setLoadedData] = useState(data)
+  if (data !== loadedData) {
+    setLoadedData(data)
+    if (dragging === null) setLocal(null)
+  }
 
   useEffect(() => {
     if (!message) return
@@ -106,7 +107,9 @@ export default function Pipeline() {
     const kind = moveKind(deal.stage, stage)
     if (kind === 'refused') {
       restore()
-      setMessage(`A ${stageLabel(deal.stage)} deal can't move to ${stageLabel(stage)}. Move it to an open stage to reopen it.`)
+      setMessage(
+        `A ${stageLabel(deal.stage)} deal can't move to ${stageLabel(stage)}. Move it to an open stage to reopen it.`,
+      )
     } else if (kind === 'reopen') {
       restore()
       setReopen({ deal, stage })
@@ -136,10 +139,10 @@ export default function Pipeline() {
     const deal = deals.get(active.id as number)
     const to = over ? columnOf(over.id) : undefined
     setDragging(null)
-    if (!deal || !to) return restore()
+    if (!deal || !over || !to) return restore()
     let list = latest.current[to]
     const oldIndex = list.indexOf(deal.id)
-    const overIndex = list.indexOf(over!.id as number)
+    const overIndex = list.indexOf(over.id as number)
     if (overIndex >= 0 && overIndex !== oldIndex) {
       list = arrayMove(list, oldIndex, overIndex)
       setColumns((prev) => ({ ...prev, [to]: list }))
@@ -160,7 +163,8 @@ export default function Pipeline() {
   // Figures follow the cards at once: a card in a new column counts at that stage's usual probability.
   const figures = (stage: Stage) => {
     const list = columns[stage].map((id) => deals.get(id)).filter((d): d is Deal => d !== undefined)
-    const expected = (d: Deal) => (d.stage === stage ? d.expected_revenue : Math.round((d.value * usualProbability(stage)) / 100))
+    const expected = (d: Deal) =>
+      d.stage === stage ? d.expected_revenue : Math.round((d.value * usualProbability(stage)) / 100)
     return {
       count: list.length,
       value: list.reduce((sum, d) => sum + d.value, 0),
@@ -169,17 +173,33 @@ export default function Pipeline() {
     }
   }
   const open = STAGES.filter((s) => isOpen(s.id)).map((s) => figures(s.id))
-  const board = open.reduce((t, f) => ({ count: t.count + f.count, value: t.value + f.value, expected: t.expected + f.expected, late: t.late + f.late }),
-    { count: 0, value: 0, expected: 0, late: 0 })
+  const board = open.reduce(
+    (t, f) => ({
+      count: t.count + f.count,
+      value: t.value + f.value,
+      expected: t.expected + f.expected,
+      late: t.late + f.late,
+    }),
+    { count: 0, value: 0, expected: 0, late: 0 },
+  )
   const draggedDeal = dragging !== null ? deals.get(dragging) : undefined
 
   return (
     <>
       <div className="ptop">
         <h1>Pipeline</h1>
-        <div className="f"><span>Open pipeline</span><b data-testid="board-value">{money(board.value)}</b></div>
-        <div className="f"><span>Expected revenue</span><b data-testid="board-expected">{money(board.expected)}</b></div>
-        <div className="f"><span>Open deals</span><b data-testid="board-count">{board.count}</b></div>
+        <div className="f">
+          <span>Open pipeline</span>
+          <b data-testid="board-value">{money(board.value)}</b>
+        </div>
+        <div className="f">
+          <span>Expected revenue</span>
+          <b data-testid="board-expected">{money(board.expected)}</b>
+        </div>
+        <div className="f">
+          <span>Open deals</span>
+          <b data-testid="board-count">{board.count}</b>
+        </div>
         <p className="note">
           {board.late > 0 && `${plural(board.late, 'open deal')} ${board.late === 1 ? 'is' : 'are'} late. `}
           Won and Lost are not in these totals.
@@ -187,12 +207,14 @@ export default function Pipeline() {
       </div>
       <DndContext
         sensors={sensors}
-        accessibility={{ announcements: {
-          onDragStart: ({ active }) => `Picked up ${dealName(active.id)}.`,
-          onDragOver: ({ active, over }) => `${dealName(active.id)} is over ${placeName(over?.id)}.`,
-          onDragEnd: ({ active, over }) => `${dealName(active.id)} was dropped in ${placeName(over?.id)}.`,
-          onDragCancel: ({ active }) => `Moving ${dealName(active.id)} was cancelled.`,
-        } }}
+        accessibility={{
+          announcements: {
+            onDragStart: ({ active }) => `Picked up ${dealName(active.id)}.`,
+            onDragOver: ({ active, over }) => `${dealName(active.id)} is over ${placeName(over?.id)}.`,
+            onDragEnd: ({ active, over }) => `${dealName(active.id)} was dropped in ${placeName(over?.id)}.`,
+            onDragCancel: ({ active }) => `Moving ${dealName(active.id)} was cancelled.`,
+          },
+        }}
         collisionDetection={closestCorners}
         onDragStart={({ active }) => {
           setHovered(null)
@@ -236,13 +258,25 @@ export default function Pipeline() {
           }}
         />
       )}
-      {message && <div className="toast" role="status">{message}</div>}
+      {message && (
+        <div className="toast" role="status">
+          {message}
+        </div>
+      )}
       {dialog}
     </>
   )
 }
 
-function StageColumn({ stage, ids, figures, deals, onAdd, onMove, onHover }: {
+function StageColumn({
+  stage,
+  ids,
+  figures,
+  deals,
+  onAdd,
+  onMove,
+  onHover,
+}: {
   stage: Stage
   ids: number[]
   figures: { count: number; value: number; expected: number; late: number }
@@ -251,7 +285,7 @@ function StageColumn({ stage, ids, figures, deals, onAdd, onMove, onHover }: {
   onMove: (deal: Deal, stage: Stage) => void
   onHover: (deal: Deal | null, rect?: DOMRect) => void
 }) {
-  const info = STAGES.find((s) => s.id === stage)!
+  const info = stageInfo(stage)
   const { setNodeRef } = useDroppable({ id: `${COLUMN}${stage}` })
   const light = info.headerText === '#FFFFFF'
   return (
@@ -263,14 +297,25 @@ function StageColumn({ stage, ids, figures, deals, onAdd, onMove, onHover }: {
             {stage === 'lost' && <CrossIcon size={15} />}
             {info.label}
           </h2>
-          <span className="n" aria-label={`${figures.count} deals`}>{figures.count}</span>
+          <span className="n">
+            <span aria-hidden="true">{figures.count}</span>
+            <span className="sr-only">{figures.count} deals</span>
+          </span>
         </div>
-        <div className="tv" data-testid={`total-${stage}`}>{money(figures.value)}</div>
-        <div className="te">Expected <span className="mono" data-testid={`expected-${stage}`}>{money(figures.expected)}</span></div>
+        <div className="tv" data-testid={`total-${stage}`}>
+          {money(figures.value)}
+        </div>
+        <div className="te">
+          Expected{' '}
+          <span className="mono" data-testid={`expected-${stage}`}>
+            {money(figures.expected)}
+          </span>
+        </div>
         <div className="lt">{figures.late > 0 && `${figures.late} late`}</div>
       </header>
       <button type="button" className="add" onClick={onAdd} aria-label={`Add deal in ${info.label}`}>
-        <PlusIcon size={16} />Add deal
+        <PlusIcon size={16} />
+        Add deal
       </button>
       <SortableContext id={stage} items={ids} strategy={verticalListSortingStrategy}>
         <div className="cards" ref={setNodeRef}>
@@ -284,13 +329,20 @@ function StageColumn({ stage, ids, figures, deals, onAdd, onMove, onHover }: {
   )
 }
 
-function Card({ deal, column, onMove, onHover }: {
+function Card({
+  deal,
+  column,
+  onMove,
+  onHover,
+}: {
   deal: Deal
   column: Stage
   onMove: (deal: Deal, stage: Stage) => void
   onHover: (deal: Deal | null, rect?: DOMRect) => void
 }) {
-  const { setNodeRef, listeners, transform, transition, isDragging, node } = useSortable({ id: deal.id })
+  const { setNodeRef, listeners, transform, transition, isDragging, node } = useSortable({
+    id: deal.id,
+  })
   const show = () => node.current && onHover(deal, node.current.getBoundingClientRect())
   return (
     <article
@@ -311,12 +363,22 @@ function Card({ deal, column, onMove, onHover }: {
   )
 }
 
-function CardBody({ deal, overlay, onMove }: { deal: Deal; overlay?: boolean; onMove?: (deal: Deal, stage: Stage) => void }) {
+function CardBody({
+  deal,
+  overlay,
+  onMove,
+}: {
+  deal: Deal
+  overlay?: boolean
+  onMove?: (deal: Deal, stage: Stage) => void
+}) {
   const open = isOpen(deal.stage)
   const body = (
     <>
       <div className="c-top">
-        <Link to={`/deals/${deal.id}`} className="c-name">{deal.name}</Link>
+        <Link to={`/deals/${deal.id}`} className="c-name">
+          {deal.name}
+        </Link>
         {onMove && (
           <Menu.Root>
             <Menu.Trigger className="c-menu" aria-label={`Move ${deal.name} to another stage`}>
@@ -335,14 +397,18 @@ function CardBody({ deal, overlay, onMove }: { deal: Deal; overlay?: boolean; on
           </Menu.Root>
         )}
       </div>
-      <Link to={`/organizations/${deal.organization_id}`} className="c-org">{deal.organization_name}</Link>
+      <Link to={`/organizations/${deal.organization_id}`} className="c-org">
+        {deal.organization_name}
+      </Link>
       <div className="c-figs">
         <span className="c-val">{money(deal.value)}</span>
         <span className="c-prob">{deal.probability}%</span>
       </div>
       <div className="c-date">
         {open
-          ? deal.planned_close_date ? `Close ${formatDate(deal.planned_close_date, deal.time_zone)}` : 'No close date'
+          ? deal.planned_close_date
+            ? `Close ${formatDate(deal.planned_close_date, deal.time_zone)}`
+            : 'No close date'
           : `Closed ${formatDate(deal.actual_close_date, deal.time_zone)}`}
       </div>
       {open && (
@@ -353,12 +419,16 @@ function CardBody({ deal, overlay, onMove }: { deal: Deal; overlay?: boolean; on
       )}
       <div className="c-who">
         <PersonIcon size={14} />
-        {deal.main_contact_id
-          ? <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
-          : <span className="none">No main contact</span>}
+        {deal.main_contact_id ? (
+          <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
+        ) : (
+          <span className="none">No main contact</span>
+        )}
       </div>
       {deal.reopened_from_id && (
-        <div className="c-re">Reopened from <Link to={`/deals/${deal.reopened_from_id}`}>{deal.reopened_from_name}</Link></div>
+        <div className="c-re">
+          Reopened from <Link to={`/deals/${deal.reopened_from_id}`}>{deal.reopened_from_name}</Link>
+        </div>
       )}
     </>
   )
@@ -370,23 +440,39 @@ function DetailsPanel({ deal, rect, left }: { deal: Deal; rect: DOMRect; left: b
     ? { position: 'fixed' as const, top: rect.top - 6, left: rect.left - 280 }
     : { position: 'fixed' as const, top: rect.top - 6, left: rect.right + 10 }
   return (
-    <div className="pop" style={style} role="tooltip" aria-label={`Details for ${deal.name}`} data-side={left ? 'left' : 'right'}>
+    <div
+      className="pop"
+      style={style}
+      role="tooltip"
+      aria-label={`Details for ${deal.name}`}
+      data-side={left ? 'left' : 'right'}
+    >
       <div className="pop-h">{deal.name}</div>
       <dl>
         <div className="pr">
           <dt>Expected revenue</dt>
-          <dd><span className="mono">{money(deal.expected_revenue)}</span><span className="pm">{money(deal.value)} at {deal.probability}%</span></dd>
+          <dd>
+            <span className="mono">{money(deal.expected_revenue)}</span>
+            <span className="pm">
+              {money(deal.value)} at {deal.probability}%
+            </span>
+          </dd>
         </div>
         <div className="pr">
           <dt>Main contact</dt>
-          <dd>{deal.main_contact_name ?? <span className="pm">None</span>}{deal.main_contact_job_title && <span className="pm">{deal.main_contact_job_title}</span>}</dd>
+          <dd>
+            {deal.main_contact_name ?? <span className="pm">None</span>}
+            {deal.main_contact_job_title && <span className="pm">{deal.main_contact_job_title}</span>}
+          </dd>
         </div>
         <div className="pr">
           <dt>Last activity</dt>
           <dd>
-            {deal.last_activity
-              ? `${kindLabel(deal.last_activity.kind)}, ${formatDate(toLocalInput(deal.last_activity.happened_at, deal.time_zone).slice(0, 10), deal.time_zone)}`
-              : <span className="pm">None yet</span>}
+            {deal.last_activity ? (
+              `${kindLabel(deal.last_activity.kind)}, ${formatDate(toLocalInput(deal.last_activity.happened_at, deal.time_zone).slice(0, 10), deal.time_zone)}`
+            ) : (
+              <span className="pm">None yet</span>
+            )}
           </dd>
         </div>
         {isOpen(deal.stage) ? (
@@ -397,15 +483,23 @@ function DetailsPanel({ deal, rect, left }: { deal: Deal; rect: DOMRect; left: b
                 <>
                   {deal.next_follow_up.description}
                   <span className="pm">{formatDate(deal.next_follow_up.date, deal.time_zone)}</span>
-                  {deal.next_follow_up.overdue && <span style={{ display: 'block', marginTop: 4 }}><OverdueChip /></span>}
+                  {deal.next_follow_up.overdue && (
+                    <span style={{ display: 'block', marginTop: 4 }}>
+                      <OverdueChip />
+                    </span>
+                  )}
                 </>
-              ) : <span className="pm">None set</span>}
+              ) : (
+                <span className="pm">None set</span>
+              )}
             </dd>
           </div>
         ) : (
           <div className="pr">
             <dt>Time to close</dt>
-            <dd>{deal.days_to_close !== null ? plural(deal.days_to_close, 'day') : <span className="pm">Not known</span>}</dd>
+            <dd>
+              {deal.days_to_close !== null ? plural(deal.days_to_close, 'day') : <span className="pm">Not known</span>}
+            </dd>
           </div>
         )}
       </dl>

@@ -11,7 +11,8 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 30_000,
-  reporter: [['list']],
+  // On CI, also write an HTML report, which the workflow uploads when the run fails.
+  reporter: process.env.CI ? [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]] : [['list']],
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
     channel: process.env.E2E_CHANNEL ?? 'chrome',
@@ -28,7 +29,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: 'npm run dev -w frontend -- --bypass-lock',
+      command: 'npm run dev -w frontend -- --bypass-lock --host 127.0.0.1',
       cwd: '..',
       env: { API_PORT: String(API_PORT), WEB_PORT: String(WEB_PORT) },
       url: `http://127.0.0.1:${WEB_PORT}`,

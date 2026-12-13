@@ -21,7 +21,14 @@ export default function App() {
         <Route path="deals" element={<Deals />} />
         <Route path="deals/:id" element={<DealPage />} />
         <Route path="pipeline" element={<Pipeline />} />
-        <Route path="*" element={<div className="panel empty"><strong>Page not found</strong>Use the menu to find your way.</div>} />
+        <Route
+          path="*"
+          element={
+            <div className="panel empty">
+              <strong>Page not found</strong>Use the menu to find your way.
+            </div>
+          }
+        />
       </Route>
     </Routes>
   )
