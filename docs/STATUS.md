@@ -20,6 +20,7 @@
 - Checks added: `npm run check` runs Biome (frontend), ruff format and ruff check (backend), a complexity limit of 15 per function (Biome's cognitive complexity rule, ruff's C901), tsc and ty, a gitleaks scan, and all the tests with at least 80% unit test coverage. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting. gitleaks must be installed on the machine (for example `brew install gitleaks`). Code was fixed to pass the checks, with no rules weakened.
 - Hooks added: a lefthook pre-commit hook (`lefthook.yml`, set up by `npm install`) formats the staged files, then runs lint, types and gitleaks, without the tests. Two Claude Code hooks in `.claude/settings.json`: one runs `npm run check:quick` when Claude finishes a turn and sends any failure back to it, blocking only once so it cannot loop; the other blocks any edit to `.env`.
 - CI added: `.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It runs gitleaks first, then installs Node and uv and runs `npm run check` with the runner's Google Chrome. If it fails, it uploads the Playwright HTML report and test results. It uses no secrets.
+- Harness improvement step added: `docs/IMPROVE.md` says how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
 
 ## How to run
 
