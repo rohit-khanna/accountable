@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-This plan builds what `docs/intent.md` and `docs/spec.md` describe, with the stack in `docs/TECH_STACK.md`. The spec leaves the data model, the API and the libraries to this plan, so they are decided here, inside "Files that change".
+This plan builds what `docs/changes/mvp/intent.md` and `docs/spec.md` describe, with the stack in `docs/TECH_STACK.md`. The spec leaves the data model, the API and the libraries to this plan, so they are decided here, inside "Files that change".
 
 ## 1. Files that change
 
@@ -136,7 +136,7 @@ Each step ends with its tests passing and a short entry in `docs/STATUS.md`.
 
 ### End-to-end tests (Playwright, installed Chrome)
 
-Each file maps to the success criteria in `docs/intent.md`:
+Each file maps to the success criteria in `docs/changes/mvp/intent.md`:
 
 - `start.spec.ts` (1): app opens on the dashboard with sample data on every section; menu bar highlights the current page; each record page has its own address, and back and refresh work; linked names open their records; no console errors on any page.
 - `records.spec.ts` (2, 3, 8): add, search, sort, edit, delete for organizations, contacts and deals; changes stay after reload; delete dialogs show the right counts and the linked entries appear; contact status filter; record pages show linked records and the combined org timeline; duplicates refused; status can't move back; main contact warning; late deals show the "Late" tag in the Deals table and on the deal page.

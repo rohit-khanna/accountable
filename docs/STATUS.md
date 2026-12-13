@@ -3,17 +3,19 @@
 ## Done
 
 - Initial setup: project settings, MCP config, Node version, brand skill.
-- MVP intent clarified after the interview (see `docs/intent.md`).
+- MVP intent clarified after the interview (see `docs/changes/mvp/intent.md`).
 - MVP spec written (see `docs/spec.md`): requirements, screens, stage rules, and chip colors checked for WCAG AA.
 - Dashboard and pipeline design chosen: mockup option G (`docs/mockups/option-g.html`, with screenshots beside it). It came after two rounds of mockups (A to F), which were removed.
 - Spec sections 9, 10 and 11 updated to match option G: card details panel and days in stage, the new dashboard layout and charts, the funnel by furthest stage reached, the menu bar, pipeline header colors and activity icon circles.
 
-- Plan written (see `docs/plan.md`): files that change, order of work, risks and proof.
+- Plan written (see `docs/changes/mvp/plan.md`): files that change, order of work, risks and proof.
 - MVP built, following steps 1 to 12 of the plan: backend (FastAPI, SQLite), frontend (React), sample data, and all the tests in the plan's Proof section.
 
 - Review fixes (see `docs/REVIEW.md`): marking a follow-up done now shows an error if it fails; a deal created at Won makes its main contact a customer; dashboard months are counted in each deal's own time zone.
 
 - README rewritten for the project: what it is, the stack, setup, commands and docs.
+
+- Docs reorganized for future changes: `docs/spec.md` now describes the whole product as it stands today, and each change keeps its intent and plan in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
 ## How to run
 
