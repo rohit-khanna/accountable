@@ -6,8 +6,6 @@ export interface StageInfo {
   probability: number
   color: string
   tint: string
-  header: string
-  headerText: string
 }
 
 export const STAGES: StageInfo[] = [
@@ -15,55 +13,43 @@ export const STAGES: StageInfo[] = [
     id: 'new',
     label: 'New',
     probability: 5,
-    color: '#06D6A0',
-    tint: '#CDF7EC',
-    header: '#06D6A0',
-    headerText: '#073B4C',
+    color: 'var(--stage-new)',
+    tint: 'var(--tint-new)',
   },
   {
     id: 'qualified',
     label: 'Qualified',
     probability: 20,
-    color: '#FFC145',
-    tint: '#FFF3DA',
-    header: '#FFC145',
-    headerText: '#073B4C',
+    color: 'var(--stage-qualified)',
+    tint: 'var(--tint-qualified)',
   },
   {
     id: 'proposal',
     label: 'Proposal',
     probability: 40,
-    color: '#F78C6B',
-    tint: '#FDE8E1',
-    header: '#F78C6B',
-    headerText: '#073B4C',
+    color: 'var(--stage-proposal)',
+    tint: 'var(--tint-proposal)',
   },
   {
     id: 'negotiation',
     label: 'Negotiation',
     probability: 70,
-    color: '#118AB2',
-    tint: '#CFE8F0',
-    header: '#0E7597',
-    headerText: '#FFFFFF',
+    color: 'var(--stage-negotiation)',
+    tint: 'var(--tint-negotiation)',
   },
   {
     id: 'won',
     label: 'Won',
     probability: 100,
-    color: '#073B4C',
-    tint: '#D5E0E3',
-    header: '#073B4C',
-    headerText: '#FFFFFF',
+    color: 'var(--stage-won)',
+    tint: 'var(--neutral)',
   },
   {
     id: 'lost',
     label: 'Lost',
     probability: 0,
-    color: '#9DB0B6',
-    tint: '#E9EEEF',
-    header: '#9DB0B6',
-    headerText: '#073B4C',
+    color: 'var(--stage-lost)',
+    tint: 'var(--neutral)',
   },
 ]
 

@@ -27,10 +27,10 @@ function Icon({ size = 18, label, children, ...rest }: IconProps & { children: R
 
 export const Logo = () => (
   <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="2" y="13" width="4.5" height="9" rx="2" fill="#06D6A0" />
-    <rect x="7.2" y="9" width="4.5" height="13" rx="2" fill="#FFC145" />
-    <rect x="12.4" y="5" width="4.5" height="17" rx="2" fill="#F78C6B" />
-    <rect x="17.6" y="2" width="4.5" height="20" rx="2" fill="#118AB2" />
+    <rect x="2" y="13" width="4.5" height="9" rx="2" style={{ fill: 'var(--green)' }} />
+    <rect x="7.2" y="9" width="4.5" height="13" rx="2" style={{ fill: 'var(--mari)' }} />
+    <rect x="12.4" y="5" width="4.5" height="17" rx="2" style={{ fill: 'var(--coral)' }} />
+    <rect x="17.6" y="2" width="4.5" height="20" rx="2" style={{ fill: 'var(--cer)' }} />
   </svg>
 )
 
@@ -115,6 +115,17 @@ export const SearchIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="11" cy="11" r="7" />
     <path d="m20 20-3.5-3.5" />
+  </Icon>
+)
+export const SunIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Icon>
+)
+export const MoonIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
   </Icon>
 )
 export const WarningIcon = (p: IconProps) => (

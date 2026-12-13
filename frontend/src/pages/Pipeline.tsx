@@ -287,10 +287,9 @@ function StageColumn({
 }) {
   const info = stageInfo(stage)
   const { setNodeRef } = useDroppable({ id: `${COLUMN}${stage}` })
-  const light = info.headerText === '#FFFFFF'
   return (
-    <section className={`col col-${stage}`} style={{ background: info.tint }} aria-label={info.label}>
-      <header className={`col-h${light ? ' light' : ''}`} style={{ background: info.header, color: info.headerText }}>
+    <section className={`col col-${stage}`} aria-label={info.label}>
+      <header className="col-h">
         <div className="r">
           <h2>
             {stage === 'won' && <CheckIcon size={15} />}
