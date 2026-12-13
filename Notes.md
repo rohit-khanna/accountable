@@ -1,7 +1,19 @@
+# AI Native SDLC
+
+## Stages - for any `change`
+
+1. `Planning` -> Create `intent.md`
+2. `Design` -> update `docs/spec.md`
+3. `Build` -> Create `plan.md`
+4. `Test` -> `npm run check`
+5. `Deploy` -> Changes in `docs/IMPROVE.md`? 
+6. `Maintain`
+
 ## Agents
 - LLM + Harness
 - LLM + (Tools+Loop+Goal)
 - Anytime you find an agent makes a mistake- you take time to engineer a solution in such a way that agent never makes the same mistake again 
+
 
 ## Harness Engineering
 
@@ -27,3 +39,5 @@
    6. E2E frameworks
    7. Secrets - `gitleaks`
 4. `Feedback in the loop:add the hooks`
+5. `Security Checks:Review`
+6. `Harness Discipline`

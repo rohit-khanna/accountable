@@ -13,7 +13,7 @@ export function StageChip({ stage }: { stage: Stage }) {
     )
   }
   return (
-    <span className="chip" style={{ background: info.tint, color: '#073B4C' }}>
+    <span className="chip" style={{ background: info.tint, color: 'var(--ink)' }}>
       <span className="dot" style={{ background: info.color }} aria-hidden="true" />
       {info.label}
     </span>

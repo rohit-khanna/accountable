@@ -135,7 +135,9 @@ Entries the app adds itself are deleted along with their record.
 - The app opens on the Dashboard.
 - Each record has its own page with its own address, so the browser's back button and refresh work as expected.
 - Names of linked records are links to their pages, everywhere.
-- Laptop and desktop screens only, from 1280 px wide. Light mode only.
+- Laptop and desktop screens only, from 1280 px wide.
+- **Light and dark mode:** a toggle at the bottom of the menu bar switches between them, on every page. Its label says which mode it switches to, for example "Dark mode". Light mode is the default. The choice is saved in the browser, so it is kept after a refresh or a restart, and it is applied before the page draws, so a reload never shows the other mode first. The app does not follow the device's own dark mode setting.
+- Every section, dialog, message and chart follows the chosen mode.
 
 ## 6. Tables (Organizations, Contacts, Deals)
 
@@ -192,7 +194,7 @@ Each page has a header with the record's name, its key details and Edit and Dele
 - Each column header shows the stage name, the number of deals, their total value and their expected revenue. Won and Lost show their own totals, which don't count toward the board's totals.
 - Each card shows the deal name, organization, value, probability, planned close date with time zone, and main contact. An open card also shows how long the deal has been in its stage, as a chip such as "30 days in stage". A late card has a "Late" chip, on the same line. It has no outline, since brand panels have none. Clicking the name opens the deal.
 - "Days in stage" counts from the deal's last stage change on its timeline, or from when it was created if it never changed stage.
-- **Card details:** hovering a card, or moving keyboard focus into it, puts a Midnight ring around the card and opens a details panel beside it. The panel opens to the right, or to the left in the Won and Lost columns so it stays on screen. It shows:
+- **Card details:** hovering a card, or moving keyboard focus into it, puts a Midnight ring (Sea Mist in dark mode) around the card and opens a details panel beside it. The panel opens to the right, or to the left in the Won and Lost columns so it stays on screen. It shows:
   - Expected revenue, with the value and probability it comes from.
   - The main contact, with their job title.
   - The last activity: its type and date.
@@ -224,71 +226,81 @@ The layout follows mockup option G (`docs/mockups/option-g.html`): a wide left c
 From the brand skill:
 
 - **Fonts:** Instrument Sans for headings and body. Instrument Serif for accents only. JetBrains Mono for numbers, money and identifiers.
-- **Surfaces:** page background `#F0F4F5`, white panels and cards with rounded corners and no outline. No borders on one edge of a panel and no single line across the top of the page. Gradients used sparingly, if at all.
-- **Ink:** Midnight `#073B4C` for text.
+- **Surfaces:** panels and cards have rounded corners and no outline. No borders on one edge of a panel and no single line across the top of the page. Gradients used sparingly, if at all.
+  - Light mode: page background `#F0F4F5`, white panels and cards.
+  - Dark mode: page background `#04232E` (a deep Midnight), black panels and cards.
+  - Floating panels (the card details panel and menus) sit above the cards. In dark mode they use a lighter Midnight `#0F2A33` with a thin edge `#4D6B74`, so they stand out from the black cards and the column tints.
+- **Ink:** Midnight `#073B4C` for text in light mode. Sea Mist `#CDD8DB` in dark mode (14.4:1 on black, 11.2:1 on `#04232E`).
+- **Color tokens:** every color is defined once, as a named token with a light and a dark value. Screens, charts, dialogs and messages use the tokens, never their own colors. The tables below list both values.
 - **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
-- **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: Won uses Midnight with a check icon and Lost uses grey with a cross icon. Lost cards are slightly muted.
-- **Menu bar:** a narrow bar on the left, with the logo and the "Accountable" name at the top, then an icon above a label for each link. The current page has a Midnight background, a white label and a Sea Green icon.
+- **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: Won uses Midnight (Sea Mist in dark mode) with a check icon and Lost uses grey with a cross icon. Lost cards are slightly muted.
+- **Menu bar:** a narrow bar on the left, with the logo and the "Accountable" name at the top, then an icon above a label for each link. The current page has a Midnight background, a white label and a Sea Green icon, in both modes. The mode toggle sits at the bottom of the bar, as an icon above a label.
 - **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers" below).
-- Sea Green and Marigold are darkened for any small text on light backgrounds.
+- Sea Green and Marigold are darkened for any small text on light backgrounds. In dark mode, colored text uses the lighter text colors in the table below.
+- **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode.
 - **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K".
 - **Tone:** plain business English, short labels, no jargon, no exclamation marks.
 
 ### Chips and colors
 
-The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:1). Both fail WCAG AA for small text, which needs 4.5:1. Chips have small text, so they use the colors below instead. Every pair was checked, and the contrast ratio is shown.
+The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:1). Both fail WCAG AA for small text, which needs 4.5:1. Chips have small text, so they use the colors below instead. Every pair was checked in both modes, and the contrast ratio is shown.
 
-**Tints with Midnight text** (for chips that show a category):
+**Tints with ink text** (for chips that show a category). Midnight text in light mode, Sea Mist text in dark mode:
 
-| Use | Background | Text | Contrast |
-|---|---|---|---|
-| New | Sea Green tint `#CDF7EC` | Midnight | 10.4:1 |
-| Qualified (stage) | Marigold tint `#FFF3DA` | Midnight | 11.0:1 |
-| Proposal | Coral tint `#FDE8E1` | Midnight | 10.2:1 |
-| Negotiation | Cerulean tint `#CFE8F0` | Midnight | 9.5:1 |
-| Won, Lost, contact status | Neutral `#E3EAEC` | Midnight | 9.9:1 |
+| Use | Light background | Contrast | Dark background | Contrast |
+|---|---|---|---|---|
+| New | Sea Green tint `#CDF7EC` | 10.4:1 | `#023628` | 9.3:1 |
+| Qualified (stage) | Marigold tint `#FFF3DA` | 11.0:1 | `#403011` | 8.8:1 |
+| Proposal | Coral tint `#FDE8E1` | 10.2:1 | `#3E231B` | 9.9:1 |
+| Negotiation | Cerulean tint `#CFE8F0` | 9.5:1 | `#06303E` | 9.6:1 |
+| Won, Lost, contact status | Neutral `#E3EAEC` | 9.9:1 | `#173A45` | 8.4:1 |
 
-**Solid fills with white text** (for alerts and information):
+**Solid fills with white text** (for alerts and information). The same in both modes:
 
 | Use | Background | Text | Contrast |
 |---|---|---|---|
 | Late, Overdue, Delete button | Dark Raspberry `#BF3959` | White | 5.3:1 |
 | Information | Dark Cerulean `#0E7597` | White | 5.2:1 |
 
-**Colored text on white or the page background** (for small text, figures and links):
+**Colored text** (for small text, figures and links):
 
-| Color | Text color | On white | On `#F0F4F5` |
-|---|---|---|---|
-| Sea Green | `#036B50` | 6.5:1 | 5.9:1 |
-| Marigold | `#806123` | 5.8:1 | 5.2:1 |
-| Coral | `#945440` | 5.8:1 | 5.3:1 |
-| Cerulean | `#0C617D` | 7.0:1 | 6.3:1 |
-| Raspberry | `#A7324E` | 6.5:1 | 5.9:1 |
+| Color | Light mode text | On white | On `#F0F4F5` | Dark mode text | On black | On `#04232E` |
+|---|---|---|---|---|---|---|
+| Sea Green | `#036B50` | 6.5:1 | 5.9:1 | `#06D6A0` | 11.1:1 | 8.7:1 |
+| Marigold | `#806123` | 5.8:1 | 5.2:1 | `#FFC145` | 13.0:1 | 10.1:1 |
+| Coral | `#945440` | 5.8:1 | 5.3:1 | `#F78C6B` | 8.9:1 | 6.9:1 |
+| Cerulean | `#0C617D` | 7.0:1 | 6.3:1 | `#5CC3E6` | 10.4:1 | 8.1:1 |
+| Raspberry | `#A7324E` | 6.5:1 | 5.9:1 | `#F7849F` | 8.8:1 | 6.8:1 |
 
-**Pipeline headers** (full stage color, large text; the stage name is always written, so the color is extra help):
+**Pipeline headers** (full stage color, large text; the stage name is always written, so the color is extra help). The four open stages use the same header in both modes. In dark mode, Won and Lost change so they still stand out from the dark page:
 
-| Column | Header | Text | Contrast | Column tint |
-|---|---|---|---|---|
-| New | Sea Green `#06D6A0` | Midnight | 6.4:1 | `#CDF7EC` |
-| Qualified | Marigold `#FFC145` | Midnight | 7.5:1 | `#FFF3DA` |
-| Proposal | Coral `#F78C6B` | Midnight | 5.1:1 | `#FDE8E1` |
-| Negotiation | Dark Cerulean `#0E7597` | White | 5.2:1 | `#CFE8F0` |
-| Won | Midnight `#073B4C` | White | 12.1:1 | `#D5E0E3` |
-| Lost | Grey `#9DB0B6` | Midnight | 5.4:1 | `#E9EEEF` |
+| Column | Header | Text | Contrast | Light column tint | Dark column tint |
+|---|---|---|---|---|---|
+| New | Sea Green `#06D6A0` | Midnight | 6.4:1 | `#CDF7EC` | `#044745` |
+| Qualified | Marigold `#FFC145` | Midnight | 7.5:1 | `#FFF3DA` | `#3D3417` |
+| Proposal | Coral `#F78C6B` | Midnight | 5.1:1 | `#FDE8E1` | `#3F2A23` |
+| Negotiation | Dark Cerulean `#0E7597` | White | 5.2:1 | `#CFE8F0` | `#073848` |
+| Won, light mode | Midnight `#073B4C` | White | 12.1:1 | `#D5E0E3` | |
+| Won, dark mode | Sea Mist `#CDD8DB` | Midnight | 8.3:1 | | `#2C4751` |
+| Lost, light mode | Grey `#9DB0B6` | Midnight | 5.4:1 | `#E9EEEF` | |
+| Lost, dark mode | Dark grey `#3E555C` | Sea Mist | 5.4:1 | | `#102D37` |
 
-**Activity icons** (recent activity on the dashboard): a filled circle per type, so the type is easy to spot. The text beside it still says what happened.
+**Activity icons** (recent activity on the dashboard): a filled circle per type, so the type is easy to spot. The text beside it still says what happened. The same in both modes, except for app entries:
 
 | Type | Circle | Icon | Contrast |
 |---|---|---|---|
 | Call | Sea Green `#06D6A0` | Midnight | 6.4:1 |
 | Email | Dark Cerulean `#0E7597` | White | 5.2:1 |
 | Note | Marigold `#FFC145` | Midnight | 7.5:1 |
-| App entry (stage change, reopened, became a customer) | Midnight `#073B4C` | White | 12.1:1 |
+| App entry, light mode | Midnight `#073B4C` | White | 12.1:1 |
+| App entry, dark mode | Sea Mist `#CDD8DB` | Midnight | 8.3:1 |
+
+App entries are stage changes, reopened deals and contacts that became customers.
 
 **Which chip goes where:**
 
 - **Deal stage** (Deals table, deal page, timelines): the stage tint with a small dot in the full stage color. Won and Lost use the neutral chip with a check or cross icon.
-- **Days in stage** (pipeline cards): the neutral chip with Midnight text.
+- **Days in stage** (pipeline cards): the neutral chip with ink text.
 - **Contact status** (Contacts table, contact page): the neutral chip, with one, two or three filled dots for Lead, Qualified and Customer. This stops the status colors clashing with the stage colors.
 - **Late and Overdue:** the dark Raspberry chip with white text. Raspberry is used only for alerts and delete actions.
 - **Activity type** (timelines on record pages): an icon and a label, with no chip color. The dashboard's recent activity uses the colored circles above.
@@ -300,12 +312,14 @@ Text always says what a chip means. Color and dots are extra help and never the 
 - Everything can be done with the keyboard alone, with a visible focus outline.
 - Every control has a label that screen readers can read. Icons have text alternatives.
 - Dialogs trap focus, close on Escape, and return focus to where it was.
-- Text and controls meet WCAG AA color contrast.
+- Text and controls meet WCAG AA color contrast, in light and dark mode.
+- The mode toggle is a button whose label says which mode it switches to.
 - Works in the latest Chrome, Edge, Firefox and Safari, with no errors in the browser console.
 
 ## 13. Data, commands and sample data
 
 - Data is kept in a local SQLite file. Every change is saved at once and is still there after a refresh and a restart.
+- The light or dark mode choice is the one setting kept in the browser instead of the database. Clearing the browser's data resets it to light mode.
 - `npm run dev` starts the app. `npm run seed` resets the data to the sample data. `npm test` runs every test using its own database.
 - When the database is new, it is filled with sample data:
   - About 15 organizations across several industries, a few outside US Eastern time.
@@ -317,10 +331,10 @@ Text always says what a chip means. Color and dots are extra help and never the 
 
 ## 14. Not built yet
 
-Sign-in, accounts or several users; making it available beyond the computer it runs on; dark mode or phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
+Sign-in, accounts or several users; making it available beyond the computer it runs on; following the device's own dark mode setting; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
 
 ## 15. Quality bar
 
 - It stays fast with up to about 5,000 records in total.
 - It starts with one documented command on Mac, Linux and Windows, opens on the dashboard, and needs no internet connection.
-- Every change works as this spec says, the tests pass, and someone has used the affected screens in a real browser, checked them by eye and seen no console errors.
+- Every change works as this spec says, the tests pass, and someone has used the affected screens in a real browser, in light and dark mode, checked them by eye and seen no console errors.

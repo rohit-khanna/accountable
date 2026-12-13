@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { DashboardIcon, DealIcon, Logo, OrganizationIcon, PersonIcon, PipelineIcon } from './Icons'
+import ThemeToggle from './ThemeToggle'
 
 const LINKS = [
   { to: '/', label: 'Dashboard', Icon: DashboardIcon, end: true },
@@ -25,6 +26,7 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
       </aside>
       <main className="main">
         <Outlet />
