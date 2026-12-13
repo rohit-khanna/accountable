@@ -24,6 +24,8 @@
 
 - Dark mode built, following `docs/changes/dark-mode/plan.md`. Every color is now a token in `brand.css`, with the dark values in one `:root[data-theme="dark"]` block. A toggle at the bottom of the menu bar switches the mode. The choice is saved in local storage and applied by an inline script in `index.html` before the page draws. The dashboard charts read the token values and update when the mode changes. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
+- Harness improved after dark mode (`docs/IMPROVE.md`). Contrast problems were found by hand in both the MVP and dark mode, so `AGENTS.md` now says to add every new text color pair to `frontend/src/styles/tokens.test.ts`. `docs/IMPROVE.md` now says where to look for what went wrong, says to ask the person what they corrected, and says to record the changes here.
+
 ## How to run
 
 - `npm install` and `uv sync` once.

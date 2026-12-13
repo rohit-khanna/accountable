@@ -10,6 +10,8 @@
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When you add or change a color for text, or a color that text sits on, add the pair to `TEXT_PAIRS` (or `HEADER_PAIRS` for large text) in `frontend/src/styles/tokens.test.ts`, so the contrast check covers it in both modes.
+
 Run `npm run check` before you say a piece of work is done. It runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
