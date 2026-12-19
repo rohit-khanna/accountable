@@ -26,6 +26,10 @@
 
 - Harness improved after dark mode (`docs/IMPROVE.md`). Contrast problems were found by hand in both the MVP and dark mode, so `AGENTS.md` now says to add every new text color pair to `frontend/src/styles/tokens.test.ts`. `docs/IMPROVE.md` now says where to look for what went wrong, says to ask the person what they corrected, and says to record the changes here.
 
+- Two project subagents added in `.claude/agents/`, both on Sonnet. `reviewer` reviews a branch's changes against `docs/REVIEW.md` and reports findings by severity, using only commands that read: the hook `.claude/hooks/reviewer-read-only.py` blocks any other. `ui-check` opens each page of the running app with the Playwright MCP server, saves screenshots in `.playwright-mcp/` (ignored by git), and reports anything off-brand or broken against the brand skill and `docs/spec.md`. Neither changes code.
+
+- A third project subagent, `session-stats`, on Haiku. It runs `.claude/scripts/session_stats.py` and shows the token savings from snip and caveman, the tokens used and their cost for the current session. Model prices are in a table in the script, so update it when they change.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
