@@ -30,6 +30,8 @@
 
 - A third project subagent, `session-stats`, on Haiku. It runs `.claude/scripts/session_stats.py` and shows the token savings from snip and caveman, the tokens used and their cost for the current session. Model prices are in a table in the script, so update it when they change.
 
+- Spec split by product area: `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. The rules did not change, only where they live. `AGENTS.md`, `docs/REVIEW.md` and the `reviewer` and `ui-check` subagents now cover the area files.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
