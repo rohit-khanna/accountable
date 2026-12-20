@@ -10,7 +10,8 @@ import sys
 BASES = ("origin/master", "master")
 CODE_FOLDERS = ("frontend/", "backend/")
 PLAN = re.compile(r"docs/changes/[^/]+/plan\.md")
-AGREED = re.compile(r"^Status: Agreed by \S.*, \d{4}-\d{2}-\d{2}( \(added later\))?$", re.MULTILINE)
+STATUS = re.compile(r"^Status:.*", re.MULTILINE)
+AGREED = re.compile(r"Status: Agreed by \S.*, \d{4}-\d{2}-\d{2}( \(added later\))?")
 NO_INTENT = re.compile(r"^No-intent: *\S", re.MULTILINE)
 
 
@@ -30,7 +31,11 @@ def find_base() -> str | None:
 def is_agreed(commit: str, plan: str) -> bool:
     """Whether the intent beside the plan is agreed, as it stands in this commit."""
     intent = f"{commit}:{plan.removesuffix('plan.md')}intent.md"
-    return exists(intent) and AGREED.search(git("show", intent)) is not None
+    if not exists(intent):
+        return False
+    # Only the first status counts, as the text may quote another one.
+    status = STATUS.search(git("show", intent))
+    return status is not None and AGREED.fullmatch(status.group()) is not None
 
 
 def changed_files(commit: str, *options: str) -> list[str]:

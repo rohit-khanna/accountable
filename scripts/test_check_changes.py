@@ -42,6 +42,7 @@ def branch(tmp_path, monkeypatch):
     [
         pytest.param([{CODE: "1"}], id="no intent"),
         pytest.param([{INTENT: DRAFT}, {PLAN: "1"}, {CODE: "1"}], id="draft intent"),
+        pytest.param([{INTENT: DRAFT + AGREED}, {PLAN: "1"}, {CODE: "1"}], id="draft that quotes an agreed status"),
         pytest.param([{INTENT: AGREED}, {CODE: "1"}], id="no plan"),
         pytest.param([{INTENT: DRAFT}, {PLAN: "1"}, {INTENT: AGREED}, {CODE: "1"}], id="plan before the agreement"),
         pytest.param([{INTENT: AGREED, PLAN: "1"}, {CODE: "1"}], id="plan with the agreement"),
