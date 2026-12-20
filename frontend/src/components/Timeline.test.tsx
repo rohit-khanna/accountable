@@ -18,6 +18,8 @@ const base: Entry = {
   deal_id: null,
   deal_name: null,
   time_zone: 'America/New_York',
+  added_by: 'jane.doe@acme.com',
+  version: 1,
 }
 
 function show(entries: Entry[], current = { contact_id: 5 }) {
@@ -68,4 +70,11 @@ test("the source record is shown on another record's timeline", () => {
 test('the record itself is not repeated on its own timeline', () => {
   show([base])
   expect(screen.queryByRole('link', { name: 'Jane Doe' })).toBeNull()
+})
+
+test('every entry says who added it, app entries too', () => {
+  show([base, { ...base, id: 2, kind: 'system', editable: false, added_by: 'omar@acme.com' }])
+  const items = screen.getAllByRole('listitem')
+  expect(items[0]).toHaveTextContent('Added by jane.doe@acme.com')
+  expect(items[1]).toHaveTextContent('Added by omar@acme.com')
 })

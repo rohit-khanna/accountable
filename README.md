@@ -1,12 +1,13 @@
 # Accountable
 
-A sales CRM for one person, running on their own computer. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Later it will grow into a full Business OS, including ERP.
+A sales CRM that a small team shares on the web. Everyone signs in and works on the same records. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Later it will grow into a full Business OS, including ERP.
 
 ## Stack
 
 - Frontend: React, TypeScript and Vite, in `frontend/`
 - Backend: Python 3.12, FastAPI and SQLAlchemy Core, in `backend/`
-- Database: SQLite, in `data/accountable.db`
+- Database and sign-in: Supabase (Postgres and Supabase Auth)
+- Hosting: Render
 - Tests: pytest, Vitest and Playwright
 
 ## Setup
@@ -18,18 +19,36 @@ npm install
 uv sync
 ```
 
+Then put three settings from your Supabase project in a file named `.env` in this folder. Git ignores it.
+
+| Setting | Where to find it in Supabase |
+|---|---|
+| `DATABASE_URL` | Connect, then Session pooler. It holds the database password, so keep it secret. |
+| `SUPABASE_URL` | Project Settings, then Data API |
+| `SUPABASE_PUBLISHABLE_KEY` | Project Settings, then API Keys |
+
+People can't sign up by themselves. Add each person in Supabase, under Authentication, then Users.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts the backend (port 8000) and the frontend at http://localhost:5173. The first start loads sample data. |
-| `npm run seed` | Resets the database to fresh sample data. |
+| `npm run dev` | Starts the backend (port 8000) and the frontend at http://localhost:5173. The first start creates the tables and loads sample data. |
+| `npm run seed` | Wipes the shared database and loads fresh sample data. It asks you to type the project ref first. |
+| `npm run build`, then `npm start` | Builds the app and runs it the way Render does, at http://localhost:8000. |
+| `npm run dev:test` | Starts the app at http://localhost:5183 with its own sample data and a stand-in for Supabase. Sign in as `jane.doe@example.com` with `test-password`. |
 | `npm test` | Runs all the tests. |
 | `npm run test:backend` | Runs the backend tests (pytest). |
 | `npm run test:frontend` | Runs the frontend tests (Vitest). |
 | `npm run test:e2e` | Runs the end-to-end tests (Playwright, with Chrome). |
 
-The end-to-end tests use their own database (`data/test.db`) and ports 8010 and 5183, so they can run while `npm run dev` is running. To use Edge instead of Chrome: `E2E_CHANNEL=msedge npm run test:e2e`.
+`npm run dev` works on the same records as the deployed app.
+
+The tests never touch Supabase and don't need `.env`. The end-to-end tests use their own database (`data/test.db`) and ports 5183, 8010 and 8020, so they can run while `npm run dev` is running. To use Edge instead of Chrome: `E2E_CHANNEL=msedge npm run test:e2e`.
+
+## Deploy
+
+`render.yaml` describes the service. In Render, choose New, then Blueprint, pick this repository and enter the three settings when it asks. Migrations run each time the app starts.
 
 ## Docs
 

@@ -6,6 +6,8 @@ interface Props {
   title: string
   onClose: () => void
   children: ReactNode
+  /** Set when someone else has changed the record since the form was opened. */
+  conflict?: { onLoadLatest: () => void; onSaveAnyway: (submit: () => void) => void }
 }
 
 /** When a dialog opened from code goes away, put focus back where it was. */
@@ -23,15 +25,33 @@ export function useReturnFocus() {
 }
 
 /** A dialog that holds one of the forms. */
-export default function FormDialog({ open, title, onClose, children }: Props) {
+export default function FormDialog({ open, title, onClose, children, conflict }: Props) {
   useReturnFocus()
+  const body = useRef<HTMLDivElement>(null)
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="dialog" aria-describedby={undefined}>
           <Dialog.Title>{title}</Dialog.Title>
-          <div style={{ marginTop: 14 }}>{children}</div>
+          {conflict && (
+            <div className="conflict" role="alert">
+              <p>This record has changed since you opened it.</p>
+              <button type="button" className="btn small" onClick={conflict.onLoadLatest}>
+                Load the latest
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => conflict.onSaveAnyway(() => body.current?.querySelector('form')?.requestSubmit())}
+              >
+                Save anyway
+              </button>
+            </div>
+          )}
+          <div ref={body} style={{ marginTop: 14 }}>
+            {children}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

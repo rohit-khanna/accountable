@@ -17,6 +17,8 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 
 - `npm run dev` starts the app.
 - `npm run seed` resets the data to the sample data. Before it resets Supabase, it names the database it will wipe, with enough detail to tell one Supabase project from another and never the password. It continues only after a typed confirmation. Anything else stops it and changes nothing. It doesn't touch people's sign-ins.
+- `npm run build` builds the frontend, and `npm start` then runs the built app the way Render does, at http://localhost:8000.
+- `npm run dev:test` starts the app at http://localhost:5183 for the end-to-end tests and the `ui-check` agent, with sample data of its own and a local stand-in for Supabase's sign-in.
 - `npm test` runs every test.
 
 ## Tests
@@ -30,7 +32,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 - The app runs on Render's free plan as one web service: the backend serves both the built frontend and the API, at its onrender.com address.
 - Database migrations run when it starts.
 - `render.yaml` describes the service. The Supabase settings are entered in Render and are not written in the file.
-- The built app can also be run on a developer's computer the way Render runs it.
+- The built app can also be run on a developer's computer the way Render runs it, with `npm start`.
 
 ## Sample data
 

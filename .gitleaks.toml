@@ -5,3 +5,7 @@ useDefault = true
 [[allowlists]]
 description = "Local secrets file, git-ignored"
 paths = ['''(^|/)\.env$''']
+
+[[allowlists]]
+description = "Git-ignored output: the end-to-end tests' sign-in, and the built frontend with its publishable key"
+paths = ['''(^|/)e2e/\.auth/''', '''(^|/)frontend/dist/''']

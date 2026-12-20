@@ -1,10 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, insert, select
 
 from .. import rules
+from ..auth import CurrentUser
 from ..db import DbConn, activities, contacts, deals, organizations
-from ..records import ApiError, get_entry, not_found, now_naive
-from ..schemas import ActivityIn, DoneIn
+from ..records import ApiError, check_version, get_entry, not_found, now_naive, save_change
+from ..schemas import ActivityEdit, ActivityIn, DoneIn
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -42,7 +43,7 @@ def _logged(conn: Connection, activity_id: int):
 
 
 @router.post("", status_code=201)
-def create_activity(body: ActivityIn, conn: DbConn):
+def create_activity(body: ActivityIn, conn: DbConn, person: CurrentUser):
     zone = _zone(conn, body.contact_id, body.deal_id)
     activity_id = conn.execute(
         insert(activities)
@@ -55,6 +56,8 @@ def create_activity(body: ActivityIn, conn: DbConn):
             follow_up_date=body.follow_up_date,
             done=body.done and body.follow_up_date is not None,
             created_at=now_naive(),
+            added_by=person,
+            changed_by=person,
         )
         .returning(activities.c.id)
     ).scalar_one()
@@ -62,31 +65,29 @@ def create_activity(body: ActivityIn, conn: DbConn):
 
 
 @router.put("/{activity_id}")
-def update_activity(activity_id: int, body: ActivityIn, conn: DbConn):
+def update_activity(activity_id: int, body: ActivityEdit, conn: DbConn, person: CurrentUser):
     row = _logged(conn, activity_id)
+    check_version(conn, activities, row, body.version)
     if (body.contact_id, body.deal_id) != (row["contact_id"], row["deal_id"]):
         raise ApiError(422, "The contact or deal an activity relates to can't be changed.", "contact_id")
     zone = _zone(conn, row["contact_id"], row["deal_id"])
-    conn.execute(
-        update(activities)
-        .where(activities.c.id == activity_id)
-        .values(
-            kind=body.kind,
-            description=body.description,
-            happened_at=rules.to_utc_naive(body.happened_at, zone),
-            follow_up_date=body.follow_up_date,
-            done=body.done and body.follow_up_date is not None,
-        )
-    )
+    values = {
+        "kind": body.kind,
+        "description": body.description,
+        "happened_at": rules.to_utc_naive(body.happened_at, zone),
+        "follow_up_date": body.follow_up_date,
+        "done": body.done and body.follow_up_date is not None,
+    }
+    save_change(conn, activities, activity_id, person, values, body.version)
     return get_entry(conn, activity_id)
 
 
 @router.post("/{activity_id}/done")
-def mark_done(activity_id: int, body: DoneIn, conn: DbConn):
+def mark_done(activity_id: int, body: DoneIn, conn: DbConn, person: CurrentUser):
     row = _logged(conn, activity_id)
     if row["follow_up_date"] is None:
         raise ApiError(422, "Only a follow-up can be marked done.")
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(done=body.done))
+    save_change(conn, activities, activity_id, person, {"done": body.done})
     return get_entry(conn, activity_id)
 
 

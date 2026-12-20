@@ -2,17 +2,18 @@
 
 from datetime import datetime
 
-from sqlalchemy import Connection, and_, func, insert, or_, select
+from sqlalchemy import Connection, Table, and_, func, insert, or_, select, update
 
 from . import rules
 from .db import activities, contacts, deals, organizations
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, message: str, field: str | None = None):
+    def __init__(self, status: int, message: str, field: str | None = None, latest: dict | None = None):
         self.status = status
         self.message = message
         self.field = field
+        self.latest = latest
 
 
 def not_found(kind: str) -> ApiError:
@@ -23,8 +24,8 @@ def now_naive() -> datetime:
     return rules.utc_now().replace(tzinfo=None)
 
 
-def add_entry(conn: Connection, description: str, contact_id=None, deal_id=None) -> None:
-    """Add a read-only timeline entry made by the app."""
+def add_entry(conn: Connection, description: str, person: str, contact_id=None, deal_id=None) -> None:
+    """Add a read-only timeline entry made by the app, because of what a person did."""
     now = now_naive()
     conn.execute(
         insert(activities).values(
@@ -35,8 +36,46 @@ def add_entry(conn: Connection, description: str, contact_id=None, deal_id=None)
             happened_at=now,
             done=False,
             created_at=now,
+            added_by=person,
+            changed_by=person,
         )
     )
+
+
+# Changes
+
+
+def change_marks(table: Table, person: str) -> dict:
+    """The values that go with every change to a record."""
+    return {"changed_by": person, "version": table.c.version + 1}
+
+
+def check_version(conn: Connection, table: Table, row, version: int | None) -> None:
+    """Refuse an edit made on an old version. Done before any other rule, so the person sees the real reason."""
+    if version is not None and version != row["version"]:
+        raise _has_changed(conn, table, row["id"])
+
+
+def save_change(
+    conn: Connection, table: Table, record_id: int, person: str, values: dict, version: int | None = None
+) -> None:
+    """Save a change to a record. With a version, the same UPDATE checks it, so a last-moment change is caught too."""
+    query = update(table).where(table.c.id == record_id)
+    if version is not None:
+        query = query.where(table.c.version == version)
+    if conn.execute(query.values(**values, **change_marks(table, person))).rowcount == 0:
+        raise _has_changed(conn, table, record_id)
+
+
+def _has_changed(conn: Connection, table: Table, record_id: int) -> ApiError:
+    get_record = {
+        "organizations": get_organization,
+        "contacts": get_contact,
+        "deals": get_deal,
+        "activities": get_entry,
+    }[table.name]
+    message = "This record has changed since you opened it."
+    return ApiError(409, message, latest=get_record(conn, record_id))
 
 
 def _iso(value):
@@ -56,7 +95,7 @@ def organization_list(conn: Connection, where=None) -> list[dict]:
     query = select(organizations, contact_count.label("contact_count"), open_count.label("open_deal_count"))
     if where is not None:
         query = query.where(where)
-    rows = conn.execute(query.order_by(organizations.c.name)).mappings().all()
+    rows = conn.execute(query.order_by(organizations.c.name_key)).mappings().all()
     return [
         {
             "id": r["id"],
@@ -68,6 +107,8 @@ def organization_list(conn: Connection, where=None) -> list[dict]:
             "contact_count": r["contact_count"],
             "open_deal_count": r["open_deal_count"],
             "created_at": rules.utc_iso(r["created_at"]),
+            "added_by": r["added_by"],
+            "version": r["version"],
         }
         for r in rows
     ]
@@ -89,7 +130,7 @@ def contact_list(conn: Connection, where=None) -> list[dict]:
     )
     if where is not None:
         query = query.where(where)
-    rows = conn.execute(query.order_by(contacts.c.name)).mappings().all()
+    rows = conn.execute(query.order_by(contacts.c.name_key, contacts.c.id)).mappings().all()
     return [
         {
             "id": r["id"],
@@ -102,6 +143,8 @@ def contact_list(conn: Connection, where=None) -> list[dict]:
             "status": r["status"],
             "time_zone": rules.zone_or_default(r["time_zone"]),
             "created_at": rules.utc_iso(r["created_at"]),
+            "added_by": r["added_by"],
+            "version": r["version"],
         }
         for r in rows
     ]
@@ -135,7 +178,7 @@ def deal_list(conn: Connection, where=None) -> list[dict]:
     )
     if where is not None:
         query = query.where(where)
-    rows = conn.execute(query.order_by(deals.c.name, deals.c.id)).mappings().all()
+    rows = conn.execute(query.order_by(deals.c.name_key, deals.c.id)).mappings().all()
 
     # Last activity and next follow-up, for the pipeline's details panel.
     ids = [r["id"] for r in rows]
@@ -217,6 +260,8 @@ def deal_list(conn: Connection, where=None) -> list[dict]:
                 ),
                 "stage_changed_at": rules.utc_iso(r["stage_changed_at"]),
                 "created_at": rules.utc_iso(r["created_at"]),
+                "added_by": r["added_by"],
+                "version": r["version"],
             }
         )
     return result
@@ -274,6 +319,8 @@ def entries(conn: Connection, where, limit: int | None = None) -> list[dict]:
                 "deal_id": r["deal_id"],
                 "deal_name": r["deal_name"],
                 "time_zone": zone,
+                "added_by": r["added_by"],
+                "version": r["version"],
             }
         )
     return result

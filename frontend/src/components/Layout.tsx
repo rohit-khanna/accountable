@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { DashboardIcon, DealIcon, Logo, OrganizationIcon, PersonIcon, PipelineIcon } from './Icons'
-import ThemeToggle from './ThemeToggle'
+import SearchBox from './SearchBox'
+import UserMenu from './UserMenu'
 
 const LINKS = [
   { to: '/', label: 'Dashboard', Icon: DashboardIcon, end: true },
@@ -10,7 +11,7 @@ const LINKS = [
   { to: '/pipeline', label: 'Pipeline', Icon: PipelineIcon, end: false },
 ]
 
-export default function Layout() {
+export default function Layout({ email }: { email: string }) {
   return (
     <div className="shell">
       <aside className="rail">
@@ -26,11 +27,16 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <ThemeToggle />
       </aside>
-      <main className="main">
-        <Outlet />
-      </main>
+      <div className="content">
+        <header className="topbar">
+          <SearchBox />
+          <UserMenu email={email} />
+        </header>
+        <main className="main">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

@@ -105,6 +105,7 @@ export default function Dashboard() {
                         <EntrySource entry={e} />
                         <span>{formatDateTime(e.happened_at, e.time_zone)}</span>
                       </div>
+                      <div className="meta">Added by {e.added_by}</div>
                     </div>
                   </li>
                 ))}

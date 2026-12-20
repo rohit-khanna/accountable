@@ -50,6 +50,7 @@ export default function OrganizationPage() {
               <Detail label="Website">{data.website}</Detail>
               <Detail label="Industry">{data.industry}</Detail>
               <Detail label="Time zone">{zones.find((z) => z.name === data.time_zone)?.label ?? data.time_zone}</Detail>
+              <Detail label="Added by">{data.added_by}</Detail>
               <Detail label="Notes" wide>
                 {data.notes}
               </Detail>

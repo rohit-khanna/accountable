@@ -16,6 +16,8 @@ const contact: Contact = {
   status: 'qualified',
   time_zone: 'America/New_York',
   created_at: '',
+  added_by: 'jane.doe@acme.com',
+  version: 1,
 }
 
 const options = () =>

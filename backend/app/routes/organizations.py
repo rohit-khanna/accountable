@@ -2,18 +2,22 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from .. import rules
+from ..auth import CurrentUser
 from ..db import DbConn, activities, contacts, deals, organizations
 from ..records import (
     ApiError,
     add_entry,
+    change_marks,
+    check_version,
     contact_list,
     deal_list,
     get_organization,
     now_naive,
     organization_list,
     organization_timeline,
+    save_change,
 )
-from ..schemas import OrganizationIn
+from ..schemas import OrganizationEdit, OrganizationIn
 from .deals import unlink_reopened
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
@@ -45,7 +49,7 @@ def read_organization(org_id: int, conn: DbConn):
 
 
 @router.post("", status_code=201)
-def create_organization(body: OrganizationIn, conn: DbConn):
+def create_organization(body: OrganizationIn, conn: DbConn, person: CurrentUser):
     _check_unique(conn, body.name)
     org_id = conn.execute(
         insert(organizations)
@@ -53,6 +57,8 @@ def create_organization(body: OrganizationIn, conn: DbConn):
             **body.model_dump(),
             name_key=rules.normalize_key(body.name),
             created_at=now_naive(),
+            added_by=person,
+            changed_by=person,
         )
         .returning(organizations.c.id)
     ).scalar_one()
@@ -60,17 +66,11 @@ def create_organization(body: OrganizationIn, conn: DbConn):
 
 
 @router.put("/{org_id}")
-def update_organization(org_id: int, body: OrganizationIn, conn: DbConn):
-    get_organization(conn, org_id)
+def update_organization(org_id: int, body: OrganizationEdit, conn: DbConn, person: CurrentUser):
+    check_version(conn, organizations, get_organization(conn, org_id), body.version)
     _check_unique(conn, body.name, org_id)
-    conn.execute(
-        update(organizations)
-        .where(organizations.c.id == org_id)
-        .values(
-            **body.model_dump(),
-            name_key=rules.normalize_key(body.name),
-        )
-    )
+    values = {**body.model_dump(exclude={"version"}), "name_key": rules.normalize_key(body.name)}
+    save_change(conn, organizations, org_id, person, values, body.version)
     return get_organization(conn, org_id)
 
 
@@ -93,12 +93,17 @@ def delete_preview(org_id: int, conn: DbConn):
 
 
 @router.delete("/{org_id}")
-def delete_organization(org_id: int, conn: DbConn):
+def delete_organization(org_id: int, conn: DbConn, person: CurrentUser):
     org = get_organization(conn, org_id)
     for contact_id in conn.execute(select(contacts.c.id).where(contacts.c.organization_id == org_id)).scalars():
-        add_entry(conn, f"Organization {org['name']} was deleted", contact_id=contact_id)
+        add_entry(conn, f"Organization {org['name']} was deleted", person, contact_id=contact_id)
+    conn.execute(
+        update(contacts)
+        .where(contacts.c.organization_id == org_id)
+        .values(organization_id=None, **change_marks(contacts, person))
+    )
     deal_ids = list(conn.execute(select(deals.c.id).where(deals.c.organization_id == org_id)).scalars())
     for deal_id in deal_ids:
-        unlink_reopened(conn, deal_id, skip=deal_ids)
+        unlink_reopened(conn, deal_id, person, skip=deal_ids)
     conn.execute(delete(organizations).where(organizations.c.id == org_id))
     return {"ok": True}

@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { api } from '../api'
+import { ApiError, api } from '../api'
 import ActivityForm from '../forms/ActivityForm'
 import ContactForm from '../forms/ContactForm'
 import DealForm from '../forms/DealForm'
 import OrganizationForm from '../forms/OrganizationForm'
 import { formatDate, plural, toLocalInput } from '../lib/format'
-import type { Contact, Deal, Entry, Organization, Stage } from '../types'
+import type { Contact, Deal, Entry, Organization, Stage, Tracked } from '../types'
 import ConfirmDialog from './ConfirmDialog'
 import FormDialog, { useReturnFocus } from './FormDialog'
 import { kindLabel } from './Icons'
@@ -28,21 +29,62 @@ export function useRefresh() {
   return () => client.invalidateQueries()
 }
 
+/**
+ * Saves a form, for a new record or an edit. An edit sends the version the form opened with. If someone else has
+ * changed the record since, the dialog stays open and offers to load the latest or save anyway.
+ */
+function useSave<T extends Tracked>(opened: T | undefined, onClose: () => void) {
+  const refresh = useRefresh()
+  const [record, setRecord] = useState(opened)
+  const [latest, setLatest] = useState<T | null>(null)
+  const overwriting = useRef(false)
+
+  async function save(send: (version: number | null) => Promise<unknown>) {
+    const version = overwriting.current ? null : (record?.version ?? null)
+    try {
+      await send(version)
+    } catch (e) {
+      if (!(e instanceof ApiError && e.latest)) throw e
+      setLatest(e.latest as T)
+      return
+    }
+    await refresh()
+    onClose()
+  }
+
+  const conflict = latest
+    ? {
+        onLoadLatest: () => {
+          setRecord(latest)
+          setLatest(null)
+        },
+        onSaveAnyway: (submit: () => void) => {
+          // The form calls save while it is being submitted, so this only covers that one save.
+          overwriting.current = true
+          submit()
+          overwriting.current = false
+        },
+      }
+    : undefined
+  // A new key makes a new form, which fills its fields from the record again.
+  return { record, formKey: record?.version, save, conflict }
+}
+
 export function OrganizationDialog({ organization, onClose }: { organization?: Organization; onClose: () => void }) {
   const { zones } = useLookups()
-  const refresh = useRefresh()
+  const { record, formKey, save, conflict } = useSave(organization, onClose)
   return (
-    <FormDialog open title={organization ? `Edit ${organization.name}` : 'Add organization'} onClose={onClose}>
+    <FormDialog open title={record ? `Edit ${record.name}` : 'Add organization'} onClose={onClose} conflict={conflict}>
       <OrganizationForm
-        organization={organization}
+        key={formKey}
+        organization={record}
         zones={zones}
         onCancel={onClose}
-        save={async (input) => {
-          if (organization) await api.updateOrganization(organization.id, input)
-          else await api.createOrganization(input)
-          await refresh()
-          onClose()
-        }}
+        save={(input) =>
+          save((version) =>
+            record ? api.updateOrganization(record.id, input, version) : api.createOrganization(input),
+          )
+        }
       />
     </FormDialog>
   )
@@ -58,20 +100,18 @@ export function ContactDialog({
   onClose: () => void
 }) {
   const { organizations } = useLookups()
-  const refresh = useRefresh()
+  const { record, formKey, save, conflict } = useSave(contact, onClose)
   return (
-    <FormDialog open title={contact ? `Edit ${contact.name}` : 'Add contact'} onClose={onClose}>
+    <FormDialog open title={record ? `Edit ${record.name}` : 'Add contact'} onClose={onClose} conflict={conflict}>
       <ContactForm
-        contact={contact}
+        key={formKey}
+        contact={record}
         organizations={organizations}
         organizationId={organizationId}
         onCancel={onClose}
-        save={async (input) => {
-          if (contact) await api.updateContact(contact.id, input)
-          else await api.createContact(input)
-          await refresh()
-          onClose()
-        }}
+        save={(input) =>
+          save((version) => (record ? api.updateContact(record.id, input, version) : api.createContact(input)))
+        }
       />
     </FormDialog>
   )
@@ -93,26 +133,25 @@ export function DealDialog({
   const { organizations, contacts } = useLookups()
   const refresh = useRefresh()
   const navigate = useNavigate()
+  const { record, formKey, save, conflict } = useSave(deal, onClose)
   return (
-    <FormDialog open title={deal ? `Edit ${deal.name}` : 'Add deal'} onClose={onClose}>
+    <FormDialog open title={record ? `Edit ${record.name}` : 'Add deal'} onClose={onClose} conflict={conflict}>
       <DealForm
-        deal={deal}
+        key={formKey}
+        deal={record}
         stage={stage}
         organizationId={organizationId}
         mainContactId={mainContactId}
         organizations={organizations}
         contacts={contacts}
         onCancel={onClose}
-        save={async (input) => {
-          if (deal) await api.updateDeal(deal.id, input)
-          else await api.createDeal(input)
-          await refresh()
-          onClose()
-        }}
+        save={(input) =>
+          save((version) => (record ? api.updateDeal(record.id, input, version) : api.createDeal(input)))
+        }
         reopen={
-          deal &&
+          record &&
           (async (to, input) => {
-            const created = await api.reopenDeal(deal.id, to, input)
+            const created = await api.reopenDeal(record.id, to, input)
             await refresh()
             onClose()
             navigate(`/deals/${created.id}`)
@@ -132,19 +171,17 @@ export function ActivityDialog({
   activity?: Entry
   onClose: () => void
 }) {
-  const refresh = useRefresh()
+  const { record, formKey, save, conflict } = useSave(activity, onClose)
   return (
-    <FormDialog open title={activity ? 'Edit activity' : 'Log activity'} onClose={onClose}>
+    <FormDialog open title={record ? 'Edit activity' : 'Log activity'} onClose={onClose} conflict={conflict}>
       <ActivityForm
+        key={formKey}
         target={target}
-        activity={activity}
+        activity={record}
         onCancel={onClose}
-        save={async (input) => {
-          if (activity) await api.updateActivity(activity.id, input)
-          else await api.createActivity(input)
-          await refresh()
-          onClose()
-        }}
+        save={(input) =>
+          save((version) => (record ? api.updateActivity(record.id, input, version) : api.createActivity(input)))
+        }
       />
     </FormDialog>
   )

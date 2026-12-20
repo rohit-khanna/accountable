@@ -9,7 +9,10 @@ def test_organization_crud(api, client):
     assert org["contact_count"] == 0 and org["open_deal_count"] == 0
 
     updated = api.ok(
-        client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Corporation", "time_zone": "Europe/London"})
+        client.put(
+            f"/api/organizations/{org['id']}",
+            json={"name": "Acme Corporation", "time_zone": "Europe/London", "version": 1},
+        )
     )
     assert updated["name"] == "Acme Corporation" and updated["time_zone"] == "Europe/London"
     assert updated["website"] is None
@@ -47,10 +50,10 @@ def test_duplicate_organization_refused(api, client, name):
 def test_duplicate_organization_refused_on_edit(api, client):
     api.org("Acme Corp")
     other = api.org("Globex")
-    r = client.put(f"/api/organizations/{other['id']}", json={"name": " acme CORP"})
+    r = client.put(f"/api/organizations/{other['id']}", json={"name": " acme CORP", "version": 1})
     assert r.status_code == 409
     # Saving itself under the same name is fine.
-    api.ok(client.put(f"/api/organizations/{other['id']}", json={"name": "GLOBEX"}))
+    api.ok(client.put(f"/api/organizations/{other['id']}", json={"name": "GLOBEX", "version": 1}))
 
 
 def test_organization_time_zone_must_be_in_list(api, client):
@@ -74,7 +77,9 @@ def test_contact_crud(api, client):
     assert contact["organization_name"] == "Acme Corp"
     assert contact["time_zone"] == "Asia/Kolkata"
 
-    updated = api.ok(client.put(f"/api/contacts/{contact['id']}", json={"name": "Jane Smith", "status": "qualified"}))
+    updated = api.ok(
+        client.put(f"/api/contacts/{contact['id']}", json={"name": "Jane Smith", "status": "qualified", "version": 1})
+    )
     assert updated["organization_id"] is None and updated["time_zone"] == "America/New_York"
     assert api.get(f"/contacts/{contact['id']}")["name"] == "Jane Smith"
     api.ok(client.delete(f"/api/contacts/{contact['id']}"))
@@ -117,7 +122,7 @@ def test_new_contact_can_start_at_any_status(api):
 )
 def test_contact_status_only_moves_forward(api, client, old, new, ok):
     contact = api.contact(status=old)
-    r = client.put(f"/api/contacts/{contact['id']}", json={"name": "Jane Doe", "status": new})
+    r = client.put(f"/api/contacts/{contact['id']}", json={"name": "Jane Doe", "status": new, "version": 1})
     assert (r.status_code == 200) is ok
     if not ok:
         assert r.json()["field"] == "status"
@@ -145,6 +150,7 @@ def test_deal_crud(api, client):
         "value": 20000,
         "probability": 55,
         "main_contact_id": None,
+        "version": 1,
     }
     updated = api.ok(client.put(f"/api/deals/{deal['id']}", json=body))
     assert updated["probability"] == 55 and updated["expected_revenue"] == 11000
@@ -221,6 +227,7 @@ def test_activity_crud_and_follow_up_done(api, client):
         "description": "Sent the quote",
         "happened_at": "2026-12-08T09:30",
         "follow_up_date": "2026-12-01",
+        "version": 1,
     }
     updated = api.ok(client.put(f"/api/activities/{act['id']}", json=body))
     assert updated["kind"] == "email" and updated["follow_up_state"] == "overdue"
@@ -258,7 +265,13 @@ def test_activity_related_record_cannot_change(api, client):
     contact = api.contact()
     deal = api.deal(org["id"])
     act = api.activity(contact_id=contact["id"])
-    body = {"kind": "note", "deal_id": deal["id"], "description": "x", "happened_at": "2026-12-09T10:00"}
+    body = {
+        "kind": "note",
+        "deal_id": deal["id"],
+        "description": "x",
+        "happened_at": "2026-12-09T10:00",
+        "version": 1,
+    }
     r = client.put(f"/api/activities/{act['id']}", json=body)
     assert r.status_code == 422 and "can't be changed" in r.json()["detail"]
 
@@ -279,3 +292,29 @@ def test_dates_are_dates_and_time_is_date_and_time(api, client):
 def test_done_ignored_without_follow_up(api):
     contact = api.contact()
     assert api.activity(contact_id=contact["id"], done=True)["done"] is False
+
+
+# Differences between SQLite and Postgres
+
+
+def test_lists_are_in_name_order_ignoring_case(api):
+    for name in ("banana Co", "Cherry Co", "Apple Co"):
+        api.org(name)
+        api.contact(name)
+    org_id = api.get("/organizations")[0]["id"]
+    for name in ("banana", "Cherry", "Apple"):
+        api.deal(org_id, name=name)
+    assert [o["name"] for o in api.get("/organizations")] == ["Apple Co", "banana Co", "Cherry Co"]
+    assert [c["name"] for c in api.get("/contacts")] == ["Apple Co", "banana Co", "Cherry Co"]
+    assert [d["name"] for d in api.get("/deals")] == ["Apple", "banana", "Cherry"]
+
+
+def test_a_renamed_record_moves_in_the_list(api, client):
+    first = api.contact("Aaron")
+    api.contact("Beth")
+    api.ok(client.put(f"/api/contacts/{first['id']}", json={"name": "Zoe", "version": 1}))
+    assert [c["name"] for c in api.get("/contacts")] == ["Beth", "Zoe"]
+
+
+def test_a_deal_can_be_worth_more_than_a_small_integer_holds(api):
+    assert api.deal(api.org()["id"], value=5_000_000_000)["value"] == 5_000_000_000

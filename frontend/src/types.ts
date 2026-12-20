@@ -3,8 +3,14 @@ export type Status = 'lead' | 'qualified' | 'customer'
 export type Kind = 'note' | 'call' | 'email'
 export type EntryKind = Kind | 'system'
 
-export interface Organization {
+/** Who added a record, and a version that goes up with each change, so an edit can tell if it is out of date. */
+export interface Tracked {
   id: number
+  added_by: string
+  version: number
+}
+
+export interface Organization extends Tracked {
   name: string
   website: string | null
   industry: string | null
@@ -15,8 +21,7 @@ export interface Organization {
   created_at: string
 }
 
-export interface Contact {
-  id: number
+export interface Contact extends Tracked {
   name: string
   email: string | null
   phone: string | null
@@ -28,8 +33,7 @@ export interface Contact {
   created_at: string
 }
 
-export interface Deal {
-  id: number
+export interface Deal extends Tracked {
   name: string
   organization_id: number
   organization_name: string
@@ -57,8 +61,7 @@ export interface Deal {
   created_at: string
 }
 
-export interface Entry {
-  id: number
+export interface Entry extends Tracked {
   kind: EntryKind
   description: string
   happened_at: string
@@ -112,6 +115,23 @@ export interface Dashboard {
   overdue: Entry[]
   upcoming: Entry[]
   recent: Entry[]
+}
+
+export interface SearchResult {
+  id: number
+  name: string
+  organization_name: string | null
+}
+
+export interface SearchGroup {
+  total: number
+  results: SearchResult[]
+}
+
+export interface SearchResults {
+  organizations: SearchGroup
+  contacts: SearchGroup
+  deals: SearchGroup
 }
 
 export interface Zone {

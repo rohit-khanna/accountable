@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { cloneElement, type ReactElement } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeDashboard, makeEntry, refuse, renderApp } from '../test-utils'
+import { ADDED_BY, fakeApi, makeDashboard, makeEntry, refuse, renderApp } from '../test-utils'
 
 // jsdom has no layout, so give the charts a fixed size instead of measuring their box.
 vi.mock('recharts', async (importOriginal) => {
@@ -70,7 +70,9 @@ test('lists follow-ups and recent activity with their sources', async () => {
   expect(overdueList).toHaveTextContent('Send the quote')
   expect(overdueList).toHaveTextContent('Overdue')
   expect(within(screen.getByTestId('upcoming')).getByRole('link', { name: 'Acme renewal' })).toBeInTheDocument()
-  expect(screen.getByRole('list', { name: 'Recent activity' }).children).toHaveLength(2)
+  const recent = screen.getByRole('list', { name: 'Recent activity' })
+  expect(recent.children).toHaveLength(2)
+  for (const entry of recent.children) expect(entry).toHaveTextContent(`Added by ${ADDED_BY}`)
 })
 
 test('ticking a follow-up marks it done, and unticks it if that fails', async () => {
