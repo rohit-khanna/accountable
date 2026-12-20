@@ -13,6 +13,21 @@
 .finder ::placeholder {
   font-size: 13px;
 }
+.finder-keys {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* With only a touch screen, there are no keys to press. */
+@media not all and (any-pointer: fine) {
+  .finder-keys {
+    display: none;
+  }
+}
 .finder-panel {
   position: absolute;
   top: calc(100% + 8px);
