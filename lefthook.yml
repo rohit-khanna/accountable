@@ -8,8 +8,8 @@ pre-commit:
       run: npx biome check --write --linter-enabled=false --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
 
-    - name: format backend
-      glob: 'backend/**/*.py'
+    - name: format Python
+      glob: ['backend/**/*.py', 'scripts/*.py']
       run: uv run ruff check --select I --fix {staged_files} && uv run ruff format {staged_files}
       stage_fixed: true
 
