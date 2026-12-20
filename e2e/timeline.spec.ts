@@ -1,6 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type { DealDetail } from '../frontend/src/types'
-import { Api, column, drag, todayIn, unique } from './helpers'
+import { Api, column, drag, expect, test, todayIn, unique } from './helpers'
 
 const timeline = (page: Page) => page.getByRole('list', { name: 'Timeline' })
 const entries = (page: Page) => timeline(page).getByRole('listitem')

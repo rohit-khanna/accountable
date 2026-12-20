@@ -1,7 +1,5 @@
-from fastapi.testclient import TestClient
-
-from backend.app.main import app
+from .conftest import client_for
 
 
-def test_health():
-    assert TestClient(app).get("/api/health").json() == {"ok": True}
+def test_health_needs_no_sign_in():
+    assert client_for(None).get("/health").json() == {"ok": True}

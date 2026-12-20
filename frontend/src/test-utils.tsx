@@ -7,6 +7,7 @@ import App from './App'
 import type { Contact, Dashboard, Deal, DealDetail, Entry, Organization } from './types'
 
 const ZONE = 'America/New_York'
+export const ADDED_BY = 'sam.taylor@acme.com'
 
 export function makeOrganization(fields: Partial<Organization> = {}): Organization {
   return {
@@ -19,6 +20,8 @@ export function makeOrganization(fields: Partial<Organization> = {}): Organizati
     contact_count: 1,
     open_deal_count: 1,
     created_at: '2026-01-05T15:00:00',
+    added_by: ADDED_BY,
+    version: 3,
     ...fields,
   }
 }
@@ -35,6 +38,8 @@ export function makeContact(fields: Partial<Contact> = {}): Contact {
     status: 'qualified',
     time_zone: ZONE,
     created_at: '2026-01-05T15:00:00',
+    added_by: ADDED_BY,
+    version: 3,
     ...fields,
   }
 }
@@ -67,6 +72,8 @@ export function makeDeal(fields: Partial<Deal> = {}): Deal {
     next_follow_up: null,
     stage_changed_at: '2026-12-09T15:00:00',
     created_at: '2026-11-01T15:00:00',
+    added_by: ADDED_BY,
+    version: 3,
     ...fields,
   }
 }
@@ -86,6 +93,8 @@ export function makeEntry(fields: Partial<Entry> = {}): Entry {
     deal_id: null,
     deal_name: null,
     time_zone: ZONE,
+    added_by: ADDED_BY,
+    version: 3,
     ...fields,
   }
 }
@@ -136,6 +145,10 @@ export class Reply {
   ) {}
 }
 
+/** The backend's answer to an edit on a record that someone else has changed. */
+export const hasChanged = (latest: unknown) =>
+  new Reply(409, { detail: 'This record has changed since you opened it.', field: null, latest })
+
 export const refuse = (detail: string, field: string | null = null) => new Reply(400, { detail, field })
 
 /** Each route is "METHOD /path": the JSON to send back, a Reply, or a function of the request body. */
@@ -151,18 +164,18 @@ const LOOKUPS: Routes = {
 /** Replaces fetch with a fake backend; returns the requests it was sent. */
 export function fakeApi(routes: Routes) {
   const all = { ...LOOKUPS, ...routes }
-  const calls: { method: string; path: string; body: unknown }[] = []
+  const calls: { method: string; path: string; body: unknown; headers: Record<string, string> }[] = []
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET'
       const path = url.replace(/^\/api/, '')
       const body = init?.body ? JSON.parse(String(init.body)) : undefined
-      calls.push({ method, path, body })
+      calls.push({ method, path, body, headers: { ...(init?.headers as Record<string, string>) } })
       const key = `${method} ${path}`
       if (!(key in all)) return Response.json({ detail: `No fake for ${key}` }, { status: 404 })
       const route = all[key]
-      const reply = typeof route === 'function' ? route(body) : route
+      const reply = typeof route === 'function' ? await route(body) : route
       if (reply instanceof Reply) return Response.json(reply.body, { status: reply.status })
       return Response.json(reply ?? {})
     }),

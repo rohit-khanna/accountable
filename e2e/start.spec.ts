@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test'
-import { textOf, watchConsole } from './helpers'
+import { expect, test, textOf, watchConsole } from './helpers'
 
 test('opens on the dashboard with sample data on every section, and no console errors', async ({ page }) => {
   const errors = watchConsole(page)

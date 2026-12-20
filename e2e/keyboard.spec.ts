@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test'
-import { Api, cardsIn, tabTo, todayIn, unique } from './helpers'
+import { Api, cardsIn, expect, tabTo, test, todayIn, unique } from './helpers'
 
 test('add a record with the keyboard only', async ({ page }) => {
   const name = unique('Keyboard Co')

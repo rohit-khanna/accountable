@@ -17,6 +17,7 @@ def descriptions(api, deal_id):
 def form(deal, **changes):
     body = {k: deal[k] for k in ("name", "organization_id", "stage", "value", "planned_close_date", "main_contact_id")}
     body["probability"] = None
+    body["version"] = deal["version"]
     return {**body, **changes}
 
 
@@ -299,3 +300,20 @@ def test_furthest_stage_kept_for_funnel(api):
     assert api.get(f"/deals/{deal['id']}")["furthest_stage"] == "negotiation"
     api.ok(api.move(deal["id"], "lost"))
     assert api.get(f"/deals/{deal['id']}")["furthest_stage"] == "negotiation"
+
+
+def test_a_form_can_change_other_fields_with_the_stage(api, client):
+    """The new values are the ones used: the new organization's today, the new name and the new main contact."""
+    ny = api.org("NY Co")
+    tokyo = api.org("Tokyo Co", time_zone="Asia/Tokyo")
+    jane = api.contact("Jane Doe")
+    deal = api.deal(ny["id"], name="Old name", stage="negotiation")
+    changes = {"name": "New name", "organization_id": tokyo["id"], "main_contact_id": jane["id"], "stage": "won"}
+    won = api.ok(client.put(f"/api/deals/{deal['id']}", json=form(deal, **changes)))
+    assert won["name"] == "New name" and won["actual_close_date"] == "2026-12-11"
+    timeline = api.get(f"/contacts/{jane['id']}")["timeline"]
+    assert timeline[0]["description"] == "Became a customer when New name was won"
+
+
+def test_moving_a_missing_deal_gives_404(api):
+    assert api.move(99, "won").status_code == 404

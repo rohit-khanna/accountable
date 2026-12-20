@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeContact, makeDeal, makeEntry, makeOrganization, renderApp } from '../test-utils'
+import { ADDED_BY, fakeApi, makeContact, makeDeal, makeEntry, makeOrganization, renderApp } from '../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -17,6 +17,7 @@ test('shows the details, contacts, deals and a read-only timeline', async () => 
   expect(await screen.findByRole('heading', { name: 'Acme', level: 1 })).toBeInTheDocument()
   expect(screen.getByText('US Eastern')).toBeInTheDocument()
   expect(screen.getByText('Pays on time')).toBeInTheDocument()
+  expect(screen.getByText('Added by').nextSibling).toHaveTextContent(ADDED_BY)
   expect(within(screen.getByRole('list', { name: 'Contacts' })).getByRole('link', { name: 'Jane Doe' })).toBeVisible()
   const deals = screen.getByRole('list', { name: 'Deals' })
   expect(deals).toHaveTextContent('$12,000')

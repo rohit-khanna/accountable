@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test'
-import { Api, watchConsole } from './helpers'
+import type { Page } from '@playwright/test'
+import { expect, openUserMenu, signInAs, signOut, TEST_EMAIL, test, watchConsole } from './helpers'
 
 const LIGHT_PAGE = 'rgb(240, 244, 245)'
 const DARK_PAGE = 'rgb(4, 35, 46)'
@@ -10,55 +10,70 @@ const LIGHT_CHART_TEXT = ['#073b4c', '#46656f']
 const DARK_CHART_TEXT = ['#cdd8db', '#8fa6ad']
 
 const html = (page: Page) => page.locator('html')
-const toggle = (page: Page, name: 'Dark mode' | 'Light mode') => page.getByRole('button', { name, exact: true })
+const body = (page: Page) => page.locator('body')
+
+async function choose(page: Page, theme: 'Light' | 'Dark' | 'System') {
+  await openUserMenu(page)
+  await page.getByRole('menuitemradio', { name: theme }).click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
+}
 
 async function goDark(page: Page) {
-  await toggle(page, 'Dark mode').click()
+  await choose(page, 'Dark')
   await expect(html(page)).toHaveAttribute('data-theme', 'dark')
 }
 
-test('light mode is the default', async ({ page }) => {
+test('System is the default and follows the device, live', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
-  await expect(html(page)).not.toHaveAttribute('data-theme', 'dark')
-  await expect(page.locator('body')).toHaveCSS('background-color', LIGHT_PAGE)
-  await expect(toggle(page, 'Dark mode')).toBeVisible()
+  await openUserMenu(page)
+  await expect(page.getByRole('menuitemradio', { name: 'System' })).toBeChecked()
+  await expect(body(page)).toHaveCSS('background-color', LIGHT_PAGE)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(body(page)).toHaveCSS('background-color', DARK_PAGE)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(body(page)).toHaveCSS('background-color', LIGHT_PAGE)
 })
 
-test('the toggle is on every page', async ({ page, request }) => {
-  const org = await new Api(request).org()
-  for (const path of ['/', '/organizations', '/contacts', '/deals', '/pipeline', `/organizations/${org.id}`]) {
-    await page.goto(path)
-    await expect(toggle(page, 'Dark mode'), path).toBeVisible()
-  }
-})
-
-test('the toggle switches the mode and the choice is kept after a reload', async ({ page }) => {
+test('a choice ignores the device, and is kept after a reload and after signing out', async ({ page }) => {
   const errors = watchConsole(page)
   await page.goto('/')
   await goDark(page)
-  await expect(page.locator('body')).toHaveCSS('background-color', DARK_PAGE)
-
   await page.reload()
-  await expect(html(page)).toHaveAttribute('data-theme', 'dark')
-  await expect(page.locator('body')).toHaveCSS('background-color', DARK_PAGE)
-  await expect(toggle(page, 'Light mode')).toBeVisible()
+  await expect(body(page)).toHaveCSS('background-color', DARK_PAGE)
 
-  await toggle(page, 'Light mode').click()
+  await signOut(page)
+  await expect(body(page)).toHaveCSS('background-color', DARK_PAGE)
+  await expect(page.locator('.panel')).toHaveCSS('background-color', BLACK)
+  await signInAs(page, TEST_EMAIL)
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await choose(page, 'Light')
   await page.reload()
-  await expect(toggle(page, 'Dark mode')).toBeVisible()
-  await expect(html(page)).not.toHaveAttribute('data-theme', 'dark')
-  await expect(page.locator('body')).toHaveCSS('background-color', LIGHT_PAGE)
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+  await expect(body(page)).toHaveCSS('background-color', LIGHT_PAGE)
   expect(errors).toEqual([])
 })
 
-test('the saved mode is applied before the app loads, so a reload never flashes light', async ({ page }) => {
-  await page.goto('/')
-  await goDark(page)
+test('the theme is applied before the app loads, so a reload never flashes the other mode', async ({ page }) => {
   // With the app's script blocked, only the inline script in index.html can set the mode.
   await page.route('**/src/main.tsx', (route) => route.abort())
-  await page.reload()
-  await expect(html(page)).toHaveAttribute('data-theme', 'dark')
+  for (const [saved, device, expected] of [
+    ['dark', 'light', DARK_PAGE],
+    ['light', 'dark', LIGHT_PAGE],
+    ['system', 'dark', DARK_PAGE],
+    ['system', 'light', LIGHT_PAGE],
+    [null, 'dark', DARK_PAGE],
+  ] as const) {
+    await page.emulateMedia({ colorScheme: device })
+    await page.goto('/')
+    await page.evaluate((value) => {
+      if (value) localStorage.setItem('accountable-theme', value)
+      else localStorage.removeItem('accountable-theme')
+    }, saved)
+    await page.reload()
+    const isDark = (await html(page).getAttribute('data-theme')) === 'dark'
+    expect(isDark, `${saved} on a ${device} device`).toBe(expected === DARK_PAGE)
+  }
 })
 
 test('dialogs follow the mode', async ({ page }) => {

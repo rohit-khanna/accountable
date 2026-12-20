@@ -14,6 +14,8 @@ const org = (id: number, name: string): Organization => ({
   contact_count: 0,
   open_deal_count: 0,
   created_at: '',
+  added_by: 'jane.doe@acme.com',
+  version: 1,
 })
 const person = (id: number, name: string, o: Organization | null): Contact => ({
   id,
@@ -26,6 +28,8 @@ const person = (id: number, name: string, o: Organization | null): Contact => ({
   status: 'lead',
   time_zone: 'America/New_York',
   created_at: '',
+  added_by: 'jane.doe@acme.com',
+  version: 1,
 })
 const acme = org(1, 'Acme Corp')
 const globex = org(2, 'Globex')
@@ -58,6 +62,8 @@ const deal = (stage: Deal['stage']): Deal => ({
   next_follow_up: null,
   stage_changed_at: null,
   created_at: '',
+  added_by: 'jane.doe@acme.com',
+  version: 1,
 })
 
 function setup(props: Partial<Parameters<typeof DealForm>[0]> = {}) {

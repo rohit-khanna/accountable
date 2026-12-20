@@ -26,6 +26,7 @@ FRIENDLY = {
     "follow_up_date": "Enter a valid date.",
     "planned_close_date": "Enter a valid date.",
     "actual_close_date": "Enter a valid date.",
+    "version": "This page is out of date. Refresh it and try again.",
 }
 
 
@@ -119,6 +120,28 @@ class ActivityIn(BaseModel):
 
     _description = field_validator("description", mode="before")(_required("Enter a description."))
     _optional = field_validator("follow_up_date", mode="before")(_blank_to_none)
+
+
+class Edit(BaseModel):
+    """An edit says which version the form opened with. None means "save anyway"."""
+
+    version: int | None
+
+
+class OrganizationEdit(OrganizationIn, Edit):
+    pass
+
+
+class ContactEdit(ContactIn, Edit):
+    pass
+
+
+class DealEdit(DealIn, Edit):
+    pass
+
+
+class ActivityEdit(ActivityIn, Edit):
+    pass
 
 
 class MoveIn(BaseModel):

@@ -1,0 +1,18 @@
+# One web service on Render: the backend serves the API and the built frontend.
+# Render asks for the three settings when the service is created. Never write their values here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    region: oregon # the same place as the Supabase project, which keeps each query quick
+    buildCommand: uv sync --locked --no-dev && npm ci && npm run build
+    startCommand: uv run --no-sync uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

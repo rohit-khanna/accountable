@@ -1,10 +1,21 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, bindparam, delete, func, insert, or_, select, update
 
 from .. import rules
+from ..auth import CurrentUser
 from ..db import DbConn, activities, contacts, deals, organizations
-from ..records import ApiError, add_entry, deal_list, deal_timeline, get_deal, not_found, now_naive
-from ..schemas import DealIn, MoveIn, ReopenIn
+from ..records import (
+    ApiError,
+    add_entry,
+    check_version,
+    deal_list,
+    deal_timeline,
+    get_deal,
+    not_found,
+    now_naive,
+    save_change,
+)
+from ..schemas import DealEdit, DealIn, MoveIn, ReopenIn
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -12,22 +23,29 @@ router = APIRouter(prefix="/deals", tags=["deals"])
 # Places in a column
 
 
-def _column(conn: Connection, stage: str, leave_out: int) -> list[int]:
-    return list(
-        conn.execute(
-            select(deals.c.id)
-            .where(deals.c.stage == stage, deals.c.id != leave_out)
-            .order_by(deals.c.position, deals.c.id)
-        ).scalars()
-    )
+def _lock(conn: Connection, stage: str, deal_id: int | None = None) -> None:
+    """Hold a deal and the column it is going to until the request is saved, so two moves can't mix.
+    Always locked in id order: two requests that lock the same rows in different orders would block each other."""
+    rows = or_(deals.c.stage == stage, deals.c.id == deal_id)
+    conn.execute(select(deals.c.id).where(rows).order_by(deals.c.id).with_for_update())
 
 
 def place(conn: Connection, deal_id: int, stage: str, index: int = 0) -> None:
     """Put a deal at an index in its stage's column and number the column again."""
-    ids = _column(conn, stage, deal_id)
+    query = select(deals.c.id, deals.c.position).where(deals.c.stage == stage)
+    old_positions = {row.id: row.position for row in conn.execute(query.order_by(deals.c.position, deals.c.id))}
+    ids = [other for other in old_positions if other != deal_id]
     ids.insert(max(0, min(index, len(ids))), deal_id)
-    for position, other in enumerate(ids):
-        conn.execute(update(deals).where(deals.c.id == other).values(position=position))
+    moved = [
+        {"moved_id": other, "new_position": position}
+        for position, other in enumerate(ids)
+        if old_positions.get(other) != position
+    ]
+    if moved:
+        # One batch, so a long column doesn't take one trip to the database for each card.
+        conn.execute(
+            update(deals).where(deals.c.id == bindparam("moved_id")).values(position=bindparam("new_position")), moved
+        )
 
 
 # Checks
@@ -56,100 +74,96 @@ def _row(conn: Connection, deal_id: int):
     return row
 
 
-# The one function that changes a deal's stage
+# Stage changes
 
 
-def change_stage(
+def _refusal(deal, new_stage: str) -> ApiError:
+    """Why a closed deal can't simply move to a stage."""
+    if rules.move_kind(deal["stage"], new_stage) == "reopen":
+        return ApiError(409, f"{deal['name']} is {rules.STAGE_LABELS[deal['stage']]}. Confirm to reopen it.", "stage")
+    return ApiError(409, rules.refused_message(deal["stage"], new_stage), "stage")
+
+
+def _move(
     conn: Connection,
-    deal_id: int,
+    deal,
     new_stage: str,
-    index: int | None = None,
-    values: DealIn | None = None,
-    confirmed_reopen: bool = False,
-) -> int:
-    """Change a deal's stage by the rules. Returns the id of the deal now at that stage,
-    which is a new deal when a closed one is reopened."""
-    deal = _row(conn, deal_id)
-    old_stage = deal["stage"]
-    kind = rules.move_kind(old_stage, new_stage)
+    person: str,
+    index: int = 0,
+    edits: dict | None = None,
+    version: int | None = None,
+) -> None:
+    """Move an open deal to another stage, with any edits made in the form at the same time."""
+    edits = edits or {}
+    after = {**deal, **edits}
+    today = rules.today_in(_org_zone(conn, after["organization_id"]))
+    values = {
+        "stage": new_stage,
+        "probability": rules.USUAL_PROBABILITY[new_stage],
+        "stage_changed_at": now_naive(),
+        "furthest_stage": rules.furthest(deal["furthest_stage"], new_stage),
+        "actual_close_date": today if not rules.is_open(new_stage) else None,
+        **edits,
+    }
+    save_change(conn, deals, deal["id"], person, values, version)
+    place(conn, deal["id"], new_stage, index)
+    labels = rules.STAGE_LABELS
+    add_entry(conn, f"Moved from {labels[deal['stage']]} to {labels[new_stage]}", person, deal_id=deal["id"])
+    if new_stage == "won":
+        _make_customer(conn, after["main_contact_id"], after["name"], person)
 
-    if kind == "same":
-        if index is not None:
-            place(conn, deal_id, new_stage, index)
-        return deal_id
 
-    if kind == "refused":
-        raise ApiError(409, rules.refused_message(old_stage, new_stage), "stage")
-
-    if kind == "reopen":
-        if not confirmed_reopen:
-            raise ApiError(409, f"{deal['name']} is {rules.STAGE_LABELS[old_stage]}. Confirm to reopen it.", "stage")
-        source = values.model_dump() if values else dict(deal)
-        if values:
-            _check(conn, values)
-        now = now_naive()
-        new_id = conn.execute(
-            insert(deals)
-            .values(
-                name=source["name"],
-                organization_id=source["organization_id"],
-                main_contact_id=source["main_contact_id"],
-                value=source["value"],
-                stage=new_stage,
-                probability=rules.USUAL_PROBABILITY[new_stage],
-                planned_close_date=None,
-                actual_close_date=None,
-                reopened_from_id=deal_id,
-                position=0,
-                stage_changed_at=None,
-                furthest_stage=new_stage,
-                created_at=now,
-            )
-            .returning(deals.c.id)
-        ).scalar_one()
-        place(conn, new_id, new_stage, 0)
-        add_entry(conn, f"Reopened from {deal['name']}", deal_id=new_id)
-        return new_id
-
-    # An open deal moves to any other stage.
-    today = rules.today_in(_org_zone(conn, deal["organization_id"]))
-    conn.execute(
-        update(deals)
-        .where(deals.c.id == deal_id)
+def _reopen(conn: Connection, deal, new_stage: str, person: str, values: DealIn | None) -> int:
+    """Reopen a closed deal as a new one, and return the new deal's id. The old deal stays as it is."""
+    if values:
+        _check(conn, values)
+    source = values.model_dump() if values else deal
+    new_id = conn.execute(
+        insert(deals)
         .values(
+            name=source["name"],
+            name_key=rules.normalize_key(source["name"]),
+            organization_id=source["organization_id"],
+            main_contact_id=source["main_contact_id"],
+            value=source["value"],
             stage=new_stage,
             probability=rules.USUAL_PROBABILITY[new_stage],
-            stage_changed_at=now_naive(),
-            furthest_stage=rules.furthest(deal["furthest_stage"], new_stage),
-            actual_close_date=today if not rules.is_open(new_stage) else None,
+            planned_close_date=None,
+            actual_close_date=None,
+            reopened_from_id=deal["id"],
+            position=0,
+            stage_changed_at=None,
+            furthest_stage=new_stage,
+            created_at=now_naive(),
+            added_by=person,
+            changed_by=person,
         )
-    )
-    place(conn, deal_id, new_stage, index if index is not None else 0)
-    add_entry(conn, f"Moved from {rules.STAGE_LABELS[old_stage]} to {rules.STAGE_LABELS[new_stage]}", deal_id=deal_id)
-    if new_stage == "won":
-        _make_customer(conn, deal["main_contact_id"], deal["name"])
-    return deal_id
+        .returning(deals.c.id)
+    ).scalar_one()
+    place(conn, new_id, new_stage)
+    add_entry(conn, f"Reopened from {deal['name']}", person, deal_id=new_id)
+    return new_id
 
 
-def _make_customer(conn: Connection, contact_id: int | None, deal_name: str) -> None:
+def _make_customer(conn: Connection, contact_id: int | None, deal_name: str, person: str) -> None:
     """A won deal makes its main contact a customer, with an entry on their timeline."""
     if contact_id is None:
         return
     status = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).scalar()
     if status != "customer":
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer"))
-        add_entry(conn, f"Became a customer when {deal_name} was won", contact_id=contact_id)
+        save_change(conn, contacts, contact_id, person, {"status": "customer"})
+        add_entry(conn, f"Became a customer when {deal_name} was won", person, contact_id=contact_id)
 
 
-def unlink_reopened(conn: Connection, deal_id: int, skip: list[int] | None = None) -> None:
+def unlink_reopened(conn: Connection, deal_id: int, person: str, skip: list[int] | None = None) -> None:
     """Before a deal is deleted: deals reopened from it lose the link and get an entry."""
     name = conn.execute(select(deals.c.name).where(deals.c.id == deal_id)).scalar()
     query = select(deals.c.id).where(deals.c.reopened_from_id == deal_id)
     for other in conn.execute(query).scalars().all():
         if skip and other in skip:
             continue
-        conn.execute(update(deals).where(deals.c.id == other).values(reopened_from_id=None))
-        add_entry(conn, f"Original deal {name} was deleted", deal_id=other)
+        save_change(conn, deals, other, person, {"reopened_from_id": None})
+        add_entry(conn, f"Original deal {name} was deleted", person, deal_id=other)
 
 
 # Routes
@@ -166,13 +180,15 @@ def read_deal(deal_id: int, conn: DbConn):
 
 
 @router.post("", status_code=201)
-def create_deal(body: DealIn, conn: DbConn):
+def create_deal(body: DealIn, conn: DbConn, person: CurrentUser):
     zone = _check(conn, body)
+    _lock(conn, body.stage)
     closed = not rules.is_open(body.stage)
     deal_id = conn.execute(
         insert(deals)
         .values(
             name=body.name,
+            name_key=rules.normalize_key(body.name),
             organization_id=body.organization_id,
             stage=body.stage,
             value=body.value,
@@ -184,50 +200,64 @@ def create_deal(body: DealIn, conn: DbConn):
             stage_changed_at=None,
             furthest_stage=rules.furthest("new", body.stage),
             created_at=now_naive(),
+            added_by=person,
+            changed_by=person,
         )
         .returning(deals.c.id)
     ).scalar_one()
-    place(conn, deal_id, body.stage, 0)
+    place(conn, deal_id, body.stage)
     if body.stage == "won":
-        _make_customer(conn, body.main_contact_id, body.name)
+        _make_customer(conn, body.main_contact_id, body.name, person)
     return get_deal(conn, deal_id)
 
 
 @router.put("/{deal_id}")
-def update_deal(deal_id: int, body: DealIn, conn: DbConn):
+def update_deal(deal_id: int, body: DealEdit, conn: DbConn, person: CurrentUser):
+    _lock(conn, body.stage, deal_id)
     deal = _row(conn, deal_id)
+    check_version(conn, deals, deal, body.version)
     _check(conn, body)
     kind = rules.move_kind(deal["stage"], body.stage)
-    if kind == "reopen":
-        raise ApiError(409, f"{deal['name']} is {rules.STAGE_LABELS[deal['stage']]}. Confirm to reopen it.", "stage")
-    if kind == "refused":
-        raise ApiError(409, rules.refused_message(deal["stage"], body.stage), "stage")
+    if kind not in ("same", "move"):
+        raise _refusal(deal, body.stage)
 
-    fields = body.model_dump(exclude={"stage", "probability", "actual_close_date"})
-    conn.execute(update(deals).where(deals.c.id == deal_id).values(**fields))
-    change_stage(conn, deal_id, body.stage)
-
+    edits = body.model_dump(exclude={"stage", "probability", "actual_close_date", "version"})
+    edits["name_key"] = rules.normalize_key(body.name)
     # A probability given in the form is kept; none means the stage's usual one
     # when the stage changed, or no change otherwise.
     if body.probability is not None:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(probability=body.probability))
-    if kind == "same" and not rules.is_open(body.stage) and body.actual_close_date is not None:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(actual_close_date=body.actual_close_date))
+        edits["probability"] = body.probability
+    if kind == "move":
+        _move(conn, deal, body.stage, person, edits=edits, version=body.version)
+    else:
+        if not rules.is_open(body.stage) and body.actual_close_date is not None:
+            edits["actual_close_date"] = body.actual_close_date
+        save_change(conn, deals, deal_id, person, edits, body.version)
     return get_deal(conn, deal_id)
 
 
 @router.post("/{deal_id}/move")
-def move_deal(deal_id: int, body: MoveIn, conn: DbConn):
+def move_deal(deal_id: int, body: MoveIn, conn: DbConn, person: CurrentUser):
     """Move from the pipeline or the card menu. Reopening needs /reopen."""
-    return get_deal(conn, change_stage(conn, deal_id, body.stage, body.index))
+    _lock(conn, body.stage, deal_id)
+    deal = _row(conn, deal_id)
+    kind = rules.move_kind(deal["stage"], body.stage)
+    if kind == "move":
+        _move(conn, deal, body.stage, person, body.index or 0)
+    elif kind != "same":
+        raise _refusal(deal, body.stage)
+    elif body.index is not None:
+        place(conn, deal_id, body.stage, body.index)
+    return get_deal(conn, deal_id)
 
 
 @router.post("/{deal_id}/reopen", status_code=201)
-def reopen_deal(deal_id: int, body: ReopenIn, conn: DbConn):
+def reopen_deal(deal_id: int, body: ReopenIn, conn: DbConn, person: CurrentUser):
+    _lock(conn, body.stage, deal_id)
     deal = _row(conn, deal_id)
     if rules.move_kind(deal["stage"], body.stage) != "reopen":
         raise ApiError(409, "Only a Won or Lost deal can be reopened, at an open stage.", "stage")
-    return get_deal(conn, change_stage(conn, deal_id, body.stage, values=body.values, confirmed_reopen=True))
+    return get_deal(conn, _reopen(conn, deal, body.stage, person, body.values))
 
 
 def _preview(conn: Connection, deal_id: int) -> dict:
@@ -246,8 +276,8 @@ def delete_preview(deal_id: int, conn: DbConn):
 
 
 @router.delete("/{deal_id}")
-def delete_deal(deal_id: int, conn: DbConn):
+def delete_deal(deal_id: int, conn: DbConn, person: CurrentUser):
     _row(conn, deal_id)
-    unlink_reopened(conn, deal_id)
+    unlink_reopened(conn, deal_id, person)
     conn.execute(delete(deals).where(deals.c.id == deal_id))
     return {"ok": True}

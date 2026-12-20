@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
 import type { Dashboard } from '../frontend/src/types'
-import { Api, money, textOf, todayIn, unique } from './helpers'
+import { Api, expect, money, test, textOf, todayIn, unique } from './helpers'
 
 test('key figures match the API', async ({ page, request }) => {
   const d = await new Api(request).get<Dashboard>('/dashboard')

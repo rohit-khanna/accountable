@@ -259,12 +259,19 @@ button {
 .nav-a.on .ic {
   color: var(--green);
 }
-.theme-toggle {
-  margin-top: auto;
+.content {
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  padding: 16px 32px 0 8px;
 }
 .main {
-  padding: 28px 32px 40px 8px;
-  min-width: 0;
+  padding: 24px 32px 40px 8px;
 }
 
 /* Page headers */
@@ -647,6 +654,21 @@ table.data td.row-actions .btn {
 .search input:focus {
   outline: none;
 }
+.conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--error-bg);
+  color: var(--rasp-t);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 14px;
+  font-weight: 500;
+}
+.conflict p {
+  flex: 1 1 100%;
+}
 .form-error {
   grid-column: 1 / -1;
   background: var(--error-bg);
@@ -665,7 +687,7 @@ table.data td.row-actions .btn {
 }
 .details {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 14px 20px;
 }
 .details dt {
@@ -973,7 +995,7 @@ table.data td.row-actions .btn {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 196px);
   min-height: 200px;
 }
 .col-h {
