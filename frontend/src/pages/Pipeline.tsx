@@ -19,6 +19,7 @@ import { api } from '../api'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { CardBody, DealFacts } from '../components/DealCard'
 import { CheckIcon, CrossIcon, PlusIcon } from '../components/Icons'
+import PageTitle from '../components/PageTitle'
 import { DealDialog } from '../components/RecordDialogs'
 import StageView from '../components/StageView'
 import { money, plural } from '../lib/format'
@@ -46,7 +47,7 @@ export default function Pipeline() {
   const client = useQueryClient()
   const narrow = useNarrow()
   const [params, setParams] = useSearchParams()
-  const { data } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
+  const { data, isFetching } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
   const deals = useMemo(() => new Map((data ?? []).map((d) => [d.id, d])), [data])
   const serverColumns = useMemo(() => toColumns(data ?? []), [data])
   // A local order while a card is dragged or a move is saving; the server's otherwise.
@@ -192,7 +193,7 @@ export default function Pipeline() {
   const desktopBoard = (
     <>
       <div className="ptop">
-        <h1>Pipeline</h1>
+        <PageTitle fetching={isFetching}>Pipeline</PageTitle>
         <div className="f">
           <span>Open pipeline</span>
           <b data-testid="board-value">{money(board.value)}</b>
@@ -258,6 +259,7 @@ export default function Pipeline() {
     <>
       {narrow ? (
         <StageView
+          fetching={isFetching}
           stage={chosen}
           deals={columns[chosen].map((id) => deals.get(id)).filter((d) => d !== undefined)}
           figures={figures}

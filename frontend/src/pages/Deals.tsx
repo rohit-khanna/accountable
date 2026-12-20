@@ -5,6 +5,7 @@ import { api } from '../api'
 import { LateChip, StageChip } from '../components/Chips'
 import DataTable, { type Column } from '../components/DataTable'
 import { closeText } from '../components/DealCard'
+import PageTitle from '../components/PageTitle'
 import { DealDialog, DeleteDialog } from '../components/RecordDialogs'
 import { formatDate, money } from '../lib/format'
 import { STAGES, stageLabel } from '../lib/stages'
@@ -96,13 +97,13 @@ const item = (d: Deal) => (
 )
 
 export default function Deals() {
-  const { data } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
+  const { data, isFetching } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
   const [dialog, setDialog] = useState<ReactNode>(null)
   const close = () => setDialog(null)
   return (
     <>
       <div className="page-h">
-        <h1>Deals</h1>
+        <PageTitle fetching={isFetching}>Deals</PageTitle>
       </div>
       {data ? (
         <DataTable

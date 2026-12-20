@@ -291,6 +291,31 @@ button {
   display: flex;
   gap: 8px;
 }
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.page-title h1 {
+  min-width: 0;
+}
+.refresh {
+  display: flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .refresh .ic {
+    animation: turn 1s linear infinite;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .record-title {
   display: flex;
   align-items: center;
