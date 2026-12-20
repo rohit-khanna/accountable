@@ -70,6 +70,10 @@
   --lost-header-text: #073b4c;
   --lost-pill: var(--pill-on-color);
   --topbar-height: 64px;
+  /* Corners: panels, then the links, cards and rows on them, then controls such as buttons and inputs. */
+  --r-panel: 16px;
+  --r-row: 10px;
+  --r-control: 8px;
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -234,7 +238,7 @@ button {
   gap: 7px;
   height: 40px;
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: var(--r-row);
   color: var(--muted);
   font-weight: 500;
   white-space: nowrap;
@@ -296,7 +300,7 @@ button {
 /* Panels */
 .panel {
   background: var(--panel);
-  border-radius: 20px;
+  border-radius: var(--r-panel);
   padding: 22px 24px;
 }
 .panel h2 {
@@ -325,7 +329,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: 12px;
+  border-radius: var(--r-control);
   padding: 9px 16px;
   font-weight: 600;
   background: var(--neutral);
@@ -346,7 +350,6 @@ button {
 .btn.small {
   padding: 5px 10px;
   font-size: 13px;
-  border-radius: 9px;
 }
 .btn:disabled {
   opacity: 0.6;
@@ -414,7 +417,7 @@ button {
   align-items: center;
   gap: 8px;
   background: var(--bg);
-  border-radius: 12px;
+  border-radius: var(--r-control);
   padding: 0 12px;
   width: 320px;
   color: var(--muted);
@@ -440,12 +443,12 @@ button {
   margin: 0;
   min-width: 0;
   background: var(--bg);
-  border-radius: 12px;
+  border-radius: var(--r-control);
   padding: 3px;
 }
 .segmented button {
   padding: 6px 12px;
-  border-radius: 9px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
@@ -546,7 +549,7 @@ table.data td.row-actions .btn {
   transform: translate(-50%, -50%);
   z-index: 51;
   background: var(--panel);
-  border-radius: 20px;
+  border-radius: var(--r-panel);
   padding: 24px;
   width: min(560px, calc(100vw - 40px));
   max-height: calc(100vh - 40px);
@@ -599,7 +602,7 @@ table.data td.row-actions .btn {
 .field select,
 .field textarea {
   border: 1.5px solid var(--faint);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
   background: var(--panel);
   width: 100%;
@@ -655,7 +658,7 @@ table.data td.row-actions .btn {
   gap: 8px;
   background: var(--error-bg);
   color: var(--rasp-t);
-  border-radius: 10px;
+  border-radius: var(--r-row);
   padding: 10px 12px;
   margin-top: 14px;
   font-weight: 500;
@@ -667,7 +670,7 @@ table.data td.row-actions .btn {
   grid-column: 1 / -1;
   background: var(--error-bg);
   color: var(--rasp-t);
-  border-radius: 10px;
+  border-radius: var(--r-row);
   padding: 8px 12px;
   font-weight: 500;
 }
@@ -873,7 +876,7 @@ table.data td.row-actions .btn {
 }
 .kpi {
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-row);
 }
 .kpi:first-child {
   background: var(--bg);
@@ -983,7 +986,7 @@ table.data td.row-actions .btn {
   align-items: start;
 }
 .col {
-  border-radius: 18px;
+  border-radius: var(--r-panel);
   background: var(--col-tint);
   padding: 12px 10px;
   display: flex;
@@ -996,7 +999,7 @@ table.data td.row-actions .btn {
   padding: 12px 12px 10px;
   background: var(--col-header);
   color: var(--col-header-text);
-  border-radius: 13px;
+  border-radius: var(--r-row);
   margin: -4px -2px 0;
 }
 /* Each column takes its tint, header and count pill from its stage. Stage chips use the header colors. */
@@ -1087,7 +1090,7 @@ table.data td.row-actions .btn {
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
   background: var(--add-bg);
 }
@@ -1108,7 +1111,7 @@ table.data td.row-actions .btn {
 .card {
   position: relative;
   background: var(--panel);
-  border-radius: 12px;
+  border-radius: var(--r-row);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1290,7 +1293,7 @@ table.data td.row-actions .btn {
   background: var(--inverse);
   color: var(--on-inverse);
   padding: 10px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-row);
   font-weight: 500;
   box-shadow: 0 12px 32px rgba(var(--shadow-rgb), 0.3);
 }

@@ -9,6 +9,7 @@ From the brand skill:
   - Light mode: page background `#F0F4F5`, white panels and cards.
   - Dark mode: page background `#04232E` (a deep Midnight), black panels and cards.
   - Floating panels (the card details panel, the search results and menus) sit above the cards. In dark mode they use a lighter Midnight `#0F2A33` with a thin edge `#4D6B74`, so they stand out from the black cards and the column tints.
+- **Corners:** 16 px for panels, dialogs and pipeline columns, 10 px for links, cards and column headers, and 8 px for buttons, inputs and other controls. Chips are fully round.
 - **Ink:** Midnight `#073B4C` for text in light mode. Sea Mist `#CDD8DB` in dark mode (14.4:1 on black, 11.2:1 on `#04232E`).
 - **Color tokens:** every color is defined once, as a named token with a light and a dark value. Screens, charts, dialogs and messages use the tokens, never their own colors. The tables below list both values.
 - **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
