@@ -1,5 +1,7 @@
 # Intent: stage chips that match the pipeline
 
+Status: Agreed by Rohit Khanna, 2026-12-20 (added later)
+
 ## Problem
 
 The color of a deal's stage chip does not match the color of that stage's column on the pipeline, so the same stage looks different from page to page.

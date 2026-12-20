@@ -1,5 +1,7 @@
 # Intent: sign-in, search and a user menu
 
+Status: Agreed by Rohit Khanna, 2026-12-20 (added later)
+
 ## Problem
 
 Accountable runs on one computer for one person. A team can't share it, nobody signs in, and there's no quick way to find a record.

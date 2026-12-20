@@ -1,5 +1,7 @@
 # Intent: dark mode
 
+Status: Agreed by Rohit Khanna, 2026-12-20 (added later)
+
 ## Problem
 
 Accountable only has a light mode, and some people prefer a dark screen.

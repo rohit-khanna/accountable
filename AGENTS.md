@@ -7,9 +7,26 @@
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: the coding standards. Follow them when writing code.
-- `docs/changes/<branch name>/`: one folder per change, named after its branch, with its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current branch's folder. If the branch collects several changes, such as `feat/further-changes`, read the folders that `git diff --stat master...HEAD` shows it added. Folders for other changes are history: don't read them.
+- `docs/changes/<change name>/`: one folder per change, named after the change, with its `intent.md` (what the change is for), `plan.md` (how it gets built) and, if it has any, `mockups/`. Read only the folders of the change you are working on, which `git diff --stat master...HEAD` shows once they are committed. Folders for other changes are history: don't read them.
 
-When a change affects what the spec says, update the area files it affects in the same change. Update `docs/spec.md` too if its summary or index is no longer right.
+## How a change is made
+
+Each phase is committed before the next one starts:
+
+1. **Intent:** write `intent.md` with `Status: Draft` under its title. Ask the `reviewer` agent for advice on it, then ask the person to agree it. Only when they say so, set `Status: Agreed by <name>, <YYYY-MM-DD>` and commit it.
+2. **Design:** update `docs/specs/` if the product changes, put mockups in `mockups/`, and write `plan.md`. Commit them once the person approves the plan.
+3. **Build:** the code and its tests.
+4. **Finish:** ask the `reviewer` agent to review the branch, fix what it finds, and follow `docs/IMPROVE.md`. Then ask the person before you push and open the pull request.
+
+End each `plan.md` with a "Corrections" section. Add a line to it as soon as the person corrects you or a check catches a mistake. Corrections from the Intent phase go in when you write the plan.
+
+If an agreed intent has to change, set it back to Draft and ask the person to agree it again.
+
+A small change, such as a typo, a dependency update or a small bug fix, needs no intent. Put a line `No-intent: <reason>` in the message of each commit that changes `frontend/` or `backend/`.
+
+`npm run check:changes` checks the order of the commits, as part of `npm run check`.
+
+When a change affects what the spec says, update the area files it affects in the same change, in its Design phase. Update `docs/spec.md` too if its summary or index is no longer right.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
@@ -17,9 +34,7 @@ When you add or change a color for text, or a color that text sits on, add the p
 
 In end-to-end tests, wait for what the next step needs before doing it: the data on the page, or the focus on the right item before pressing a key. Tests that didn't wait have been flaky in more than one change.
 
-Run `npm run check` before you say a piece of work is done. It runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
-
-At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
+Run `npm run check` before you say a piece of work is done. It checks the order of the commits, and runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
 
 -- ALWAYS show and confirm the commit message before committing the code.
 
