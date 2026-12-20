@@ -56,6 +56,8 @@
 
 - Mobile view built, following `docs/changes/mobile-view/plan.md`. The app works from 375 px wide, on phones and tablets. Below 1280 px, the header has two rows, lists replace the tables, and the pipeline shows one stage at a time, where deals move with "Move to". The rules for small screens are in `frontend/src/styles/narrow.css`, with the same widths in `frontend/src/lib/narrow.ts`. The desktop layout did not change.
 
+- Harness improved after the four requested changes (`docs/IMPROVE.md`). `AGENTS.md` and the `reviewer` agent now say which plans to read when one branch collects several changes, because they expected one folder per branch. `docs/IMPROVE.md` now says to list the known corrections when asking the person. Long text broke a record page for the second time (an email before, a very long name now), so `e2e/mobile.spec.ts` checks every page with long names on a phone and a tablet.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -121,7 +123,7 @@
 
 ## Next
 
-- Multi-user is built, reviewed and merged into `master`. The four changes on `feat/further-changes` are built and reviewed, with nothing blocking. Next: follow `docs/IMPROVE.md`, do the checks by hand under "Not done", merge into `master`, then create the service on Render.
+- Multi-user is built, reviewed and merged into `master`. The four changes on `feat/further-changes` are built and reviewed, with nothing blocking. Next: do the checks by hand under "Not done", merge into `master`, then create the service on Render.
 
 ## Requested changes
 
