@@ -58,6 +58,6 @@ The tests never touch Supabase and don't need `.env`. The end-to-end tests use t
 ## Docs
 
 - `docs/spec.md`: the whole product as it stands today
-- `docs/changes/<branch name>/`: the intent and plan for each change
+- `docs/changes/<change name>/`: the intent, plan and mockups for each change. `AGENTS.md` says how a change is made.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what is done so far

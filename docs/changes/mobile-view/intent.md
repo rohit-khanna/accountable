@@ -1,5 +1,7 @@
 # Intent: a layout for phones and tablets
 
+Status: Agreed by Rohit Khanna, 2026-12-20 (added later)
+
 ## Problem
 
 The app is built for screens from 1280 px wide. On a phone or a tablet, the page does not fit the screen, so people have to zoom and scroll sideways.
