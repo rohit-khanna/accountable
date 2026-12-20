@@ -58,7 +58,7 @@
 
 - Harness improved after the four requested changes (`docs/IMPROVE.md`). `AGENTS.md` and the `reviewer` agent now say which plans to read when one branch collects several changes, because they expected one folder per branch. `docs/IMPROVE.md` now says to list the known corrections when asking the person. Long text broke a record page for the second time (an email before, a very long name now), so `e2e/mobile.spec.ts` checks every page with long names on a phone and a tablet.
 
-- Change process enforced, following `docs/changes/change-process/plan.md`. Every change goes through an agreed intent, a plan and then the code, each committed before the next (see "How a change is made" in `AGENTS.md`). `scripts/check_changes.py` checks the order as part of `npm run check`, and CI now fetches the full history for it. The intents of the seven earlier changes got a status line.
+- Change process enforced, following `docs/changes/change-process/plan.md`. Every change goes through four phases, Intent, Design, Build and Finish, each committed before the next (see "How a change is made" in `AGENTS.md`). `scripts/check_changes.py` checks the order as part of `npm run check`, and CI now fetches the full history for it. Corrections are noted in each `plan.md` as they happen, and `docs/IMPROVE.md` starts from them in the Finish phase. The intents of the seven earlier changes got a status line.
 
 ## How to run
 

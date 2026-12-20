@@ -16,6 +16,9 @@ Each phase is committed before the next one starts:
 1. **Intent:** write `intent.md` with `Status: Draft` under its title. Ask the `reviewer` agent for advice on it, then ask the person to agree it. Only when they say so, set `Status: Agreed by <name>, <YYYY-MM-DD>` and commit it.
 2. **Design:** update `docs/specs/` if the product changes, put mockups in `mockups/`, and write `plan.md`. Commit them once the person approves the plan.
 3. **Build:** the code and its tests.
+4. **Finish:** ask the `reviewer` agent to review the branch, fix what it finds, and follow `docs/IMPROVE.md`. Then ask the person before you push and open the pull request.
+
+End each `plan.md` with a "Corrections" section. Add a line to it as soon as the person corrects you or a check catches a mistake.
 
 If an agreed intent has to change, set it back to Draft and ask the person to agree it again.
 
@@ -32,8 +35,6 @@ When you add or change a color for text, or a color that text sits on, add the p
 In end-to-end tests, wait for what the next step needs before doing it: the data on the page, or the focus on the right item before pressing a key. Tests that didn't wait have been flaky in more than one change.
 
 Run `npm run check` before you say a piece of work is done. It checks the order of the commits, and runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
-
-At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 
 -- ALWAYS show and confirm the commit message before committing the code.
 
