@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeContact, makeDealDetail, refuse, renderApp } from '../test-utils'
+import { fakeApi, makeContact, makeDealDetail, refuse, renderApp, setWidth } from '../test-utils'
 import type { SearchGroup, SearchResults } from '../types'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -103,4 +103,33 @@ test('a slow old answer never replaces a newer one', async () => {
   answerSlowly(nothing)
   await new Promise((resolve) => setTimeout(resolve, 20))
   expect(screen.getAllByRole('option')).toHaveLength(6)
+})
+
+test('shows the shortcut only while the box is empty, and tells screen readers', async () => {
+  const { user, box } = await searchFor('a', { 'GET /search?q=a': nothing })
+  expect(box).toHaveAttribute('aria-keyshortcuts', 'Control+K')
+  expect(screen.queryByText('Ctrl K')).not.toBeInTheDocument()
+  await user.clear(box)
+  expect(screen.getByText('Ctrl K')).toHaveAttribute('aria-hidden', 'true')
+})
+
+test("the shortcut moves to the box, selects its text and stops the browser's own action", async () => {
+  const { box } = await searchFor('acme', { 'GET /search?q=acme': acme })
+  box.blur()
+  // False means that the browser's own action was stopped.
+  expect(fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })).toBe(false)
+  expect(box).toHaveFocus()
+  expect((box as HTMLInputElement).selectionStart).toBe(0)
+  expect((box as HTMLInputElement).selectionEnd).toBe('acme'.length)
+  expect(fireEvent.keyDown(document.body, { key: 'f', ctrlKey: true })).toBe(true)
+})
+
+test('on a phone, the shortcut opens the box, which shows no hint', () => {
+  fakeApi({})
+  setWidth(375)
+  renderApp('/nowhere')
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+  expect(screen.getByRole('combobox')).toHaveFocus()
+  expect(screen.queryByText('Ctrl K')).not.toBeInTheDocument()
 })

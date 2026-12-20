@@ -62,6 +62,10 @@
 
 - Harness improved after the change process (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. Seen once: the secrets scan fails if it runs during the end-to-end tests, because it also reads the sign-in tokens in `test-results/`. If it happens again, leave that folder out of the scan.
 
+- Search shortcut built, following `docs/changes/search-shortcut/plan.md` (issue #8). `Command + K` on a Mac or iPad, or `Ctrl + K` elsewhere, puts the cursor in the search box in the top bar. The box shows the keys, and its placeholder is now "Search all records". The review found nothing blocking.
+
+- Harness checked after the search shortcut (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -76,9 +80,9 @@
 ## Test results
 
 - Backend and scripts (pytest): 242 passed.
-- Frontend (Vitest): 174 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
-- End-to-end (Playwright): 90 passed in Chrome, 16 of them from `e2e/mobile.spec.ts`, which runs at a phone and a tablet size. All are signed in through the stand-in. Edge was last used before dark mode.
-- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 90.
+- Frontend (Vitest): 183 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
+- End-to-end (Playwright): 99 passed in Chrome, 18 of them from `e2e/mobile.spec.ts`, which runs at a phone and a tablet size. All are signed in through the stand-in. Edge was last used before dark mode.
+- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 99.
 
 ## Checks by hand
 
@@ -106,6 +110,8 @@
 
 - Change process: run on `origin/feat/further-changes`, whose intents had no status line, the check named all six commits that change the app and all four intents.
 
+- Search shortcut, in the test app in Chrome on a Mac: the header was checked by eye at 768 px and 1280 px, in light and dark mode. The placeholder and the keys both fit, with no console errors.
+
 ## Not done
 
 - Change process, on GitHub: require the CI job `check` on `master`, turn off squash merging, and check by hand that a pull request with a failing check can't merge.
@@ -116,6 +122,8 @@
 - Before creating the Render service: check that the Supabase project is in the region that matches `virginia` in `render.yaml`, and that Render's Python service has Node for the build command. Record both results here.
 - Creating the Render service and entering its three settings.
 - Found by `ui-check`, older than this change and left as they are: the "Pipeline" title uses the serif font, and at 1280 px the "Late" chip can drop below "days in stage".
+
+- Search shortcut, still to check by a person: the keys and the hint on a Windows computer and on an iPad with a keyboard. Only unit tests cover Windows.
 
 - Firefox and Safari: skipped by choice.
 - B8 (5,000 records stay fast): skipped by choice.
@@ -131,7 +139,7 @@
 
 ## Next
 
-- Multi-user and the four changes on `feat/further-changes` are merged into `master`. The change process is built and reviewed on `change-process`, with nothing blocking. Next: merge it into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
+- Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. The search shortcut is built and reviewed on `search-shortcut`. Next: merge it into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
 
 ## Requested changes
 

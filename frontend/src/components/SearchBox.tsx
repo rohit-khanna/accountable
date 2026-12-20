@@ -1,15 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { plural } from '../lib/format'
 import { usePhone } from '../lib/narrow'
+import { isSearchShortcut, searchShortcut } from '../lib/shortcut'
 import type { SearchResult, SearchResults } from '../types'
 import { StageChip } from './Chips'
 import { CrossIcon, SearchIcon } from './Icons'
 import '../styles/search.css'
 
-const HINT = 'Search organizations, contacts and deals'
+const LABEL = 'Search organizations, contacts and deals'
+// Shorter than the label, to leave room for the shortcut.
+const PLACEHOLDER = 'Search all records'
 // Long enough that a word typed at a normal speed is one search.
 const WAIT_MS = 200
 
@@ -75,6 +79,7 @@ export default function SearchBox() {
   const [expanded, setExpanded] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
+  const shortcut = searchShortcut()
   const words = text.trim()
   const settled = useSettled(words)
   const settling = settled !== words
@@ -95,6 +100,21 @@ export default function SearchBox() {
   useEffect(() => {
     if (expanded) input.current?.focus()
   }, [expanded])
+
+  useEffect(() => {
+    function onShortcut(e: globalThis.KeyboardEvent) {
+      if (!isSearchShortcut(e)) return
+      e.preventDefault()
+      // An open dialog or card menu keeps the focus, and Radix hides the rest of the page from screen readers.
+      if ((input.current ?? opener.current)?.closest('[aria-hidden="true"]')) return
+      // On a phone, the box must be on the page before it can take the focus.
+      flushSync(() => setExpanded(true))
+      input.current?.focus()
+      input.current?.select()
+    }
+    document.addEventListener('keydown', onShortcut)
+    return () => document.removeEventListener('keydown', onShortcut)
+  }, [])
 
   function close() {
     setOpen(false)
@@ -129,7 +149,7 @@ export default function SearchBox() {
     <search className="finder" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && close()}>
       <label className="search">
         <SearchIcon size={16} />
-        <span className="sr-only">{HINT}</span>
+        <span className="sr-only">{LABEL}</span>
         <input
           ref={input}
           type="text"
@@ -139,7 +159,8 @@ export default function SearchBox() {
           aria-autocomplete="list"
           aria-activedescendant={current && optionId(current.path)}
           autoComplete="off"
-          placeholder={HINT}
+          placeholder={PLACEHOLDER}
+          aria-keyshortcuts={shortcut.ariaKeys}
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -149,6 +170,11 @@ export default function SearchBox() {
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
         />
+        {!phone && text === '' && (
+          <span className="finder-keys" aria-hidden="true">
+            {shortcut.hint}
+          </span>
+        )}
       </label>
       {phone && (
         <button type="button" className="icon-btn" aria-label="Close search" onClick={closeToButton}>
