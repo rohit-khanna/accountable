@@ -1,0 +1,63 @@
+# Spec: Layout, tables, forms and accessibility
+
+Part of the spec: see `docs/spec.md` for the summary and the index. This file holds what the screens share.
+
+## Layout and navigation
+
+- A left sidebar with the Accountable name and five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
+- A top bar across every page, with the search box (see `docs/specs/search.md`) and, at its right end, a button with the signed-in person's initials that opens the user menu.
+- Signed in, the app opens on the Dashboard. Signed out, it shows the sign-in screen (see `docs/specs/sign-in.md`).
+- Each record has its own page with its own address, so the browser's back button and refresh work as expected.
+- Names of linked records are links to their pages, everywhere.
+- Laptop and desktop screens only, from 1280 px wide.
+
+## User menu
+
+- The menu opens under the initials in the top bar, on every page. It holds the theme and "Sign out".
+- **Theme:** Light, Dark or System, with the current choice marked. System follows the device's setting, and changes with it while the app is open.
+- System is the default until someone chooses a theme. A light or dark choice already saved in the browser is kept.
+- The choice takes effect at once. It is saved in the browser, so it is kept after a refresh, a restart or signing out. It belongs to the browser, not to the person.
+- The theme is applied before the page draws, so a reload never shows the other mode first.
+- The sign-in screen follows the same choice, or the device's setting if nobody has chosen. It has no menu to change it.
+- Every section, dialog, message and chart follows the theme.
+
+## Tables (Organizations, Contacts, Deals)
+
+Every table has:
+
+- A search box that filters as you type, across the text columns, ignoring case.
+- Column headings that sort when clicked: ascending, then descending. The current sort shows an arrow.
+- An "Add" button that opens the form in a dialog.
+- Edit and Delete buttons on each row.
+- Clicking a row's name opens the record's page.
+- A friendly empty state when nothing matches the search.
+
+All rows load at once. Search and sort run in the browser, with up to about 5,000 records in total.
+
+Each table's columns are in its area file.
+
+## Record pages
+
+Each page has a header with the record's name, its key details and Edit and Delete buttons. Its details include who added the record (see `docs/specs/sign-in.md`).
+
+## Forms
+
+- Forms open in a dialog. Required fields are marked. Errors show beside the field, in plain words.
+- Saving an edit warns if someone else has changed the record since the form was opened (see "Working at the same time" in `docs/specs/sign-in.md`).
+- Duplicates are refused with a clear message, for example: "An organization called Acme Corp already exists."
+
+## Deletes
+
+Every delete asks for confirmation first. The dialog names the record and says what will happen to the records linked to it, with counts. The wording for each record is in its area file.
+
+## Accessibility and browsers
+
+- Everything can be done with the keyboard alone, with a visible focus outline.
+- Every control has a label that screen readers can read. Icons have text alternatives.
+- Dialogs trap focus, close on Escape, and return focus to where it was.
+- Text and controls meet WCAG AA color contrast, in light and dark mode.
+- The initials button has a label that says what it opens and whose it is, for example "Menu for jane.doe@acme.com".
+- The user menu works with the arrow keys and Enter, closes on Escape and returns focus to the initials button. Screen readers are told which theme is chosen.
+- Screen readers are told how many search results there are and which one is highlighted.
+- Sign-in errors are read out by screen readers.
+- Works in the latest Chrome, Edge, Firefox and Safari, with no errors in the browser console.
