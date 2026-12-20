@@ -44,6 +44,8 @@
 
 - Architecture blueprint written (`docs/Project_Architecture_Blueprint.md`): how the code is built, the layer rules, the decisions and how to extend it. No code changed.
 
+- Open items from `docs/INDEPENDENT_REVIEW.md` fixed: `README.md` now says to turn off sign-ups and use ES256 signing keys in Supabase, `docs/specs/layout.md` says the user menu shows the person's email, and `.vscode/settings.json` is no longer in git.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -82,11 +84,6 @@
 - Multi-user, still to check by a person, because it needs a real password or `.env`: signing in on Supabase with `npm run dev` and `npm start`, two browsers moving and editing the same deal, searching for accented names, and `npm run check` with `.env` moved away.
 - Before creating the Render service: check that the Supabase project is in the region that matches `virginia` in `render.yaml`, and that Render's Python service has Node for the build command. Record both results here.
 - Creating the Render service and entering its three settings.
-- Still open from `docs/INDEPENDENT_REVIEW.md`:
-  - `README.md` does not say to turn off new user sign-ups in Supabase. The backend accepts anyone with an account there, so a new project with sign-ups on would be open to strangers.
-  - `README.md` does not say that the Supabase project must use ES256 signing keys.
-  - `.vscode/settings.json` is a personal editor setting and is still committed.
-  - `docs/specs/layout.md` does not say that the user menu shows the person's email.
 - Found by `ui-check`, older than this change and left as they are: the "Pipeline" title uses the serif font, and at 1280 px the "Late" chip can drop below "days in stage".
 
 - Firefox and Safari: skipped by choice.
@@ -103,7 +100,7 @@
 
 ## Next
 
-- Multi-user is built, reviewed and merged into `master`. Next: the checks by hand and the open review items under "Not done", then create the service on Render.
+- Multi-user is built, reviewed and merged into `master`. Next: the checks by hand under "Not done", then create the service on Render.
 
 ## Requested changes
 

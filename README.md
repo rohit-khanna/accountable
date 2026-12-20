@@ -27,7 +27,12 @@ Then put three settings from your Supabase project in a file named `.env` in thi
 | `SUPABASE_URL` | Project Settings, then Data API |
 | `SUPABASE_PUBLISHABLE_KEY` | Project Settings, then API Keys |
 
-People can't sign up by themselves. Add each person in Supabase, under Authentication, then Users.
+Then check two settings in Supabase:
+
+- **Turn off new user sign-ups**, under Authentication, then Sign In / Providers. The app lets in anyone who has an account in the project, so leaving sign-ups on would open it to strangers.
+- **Use an ES256 (ECC P-256) signing key**, under Project Settings, then JWT Keys. The app refuses sign-ins signed any other way.
+
+Add each person in Supabase, under Authentication, then Users.
 
 ## Commands
 
