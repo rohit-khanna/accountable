@@ -121,6 +121,8 @@ export interface SearchResult {
   id: number
   name: string
   organization_name: string | null
+  /** Only deals have one. */
+  stage: Stage | null
 }
 
 export interface SearchGroup {

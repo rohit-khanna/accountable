@@ -10,10 +10,10 @@ const nothing: SearchResults = { organizations: NONE, contacts: NONE, deals: NON
 const acme: SearchResults = {
   organizations: {
     total: 12,
-    results: [1, 2, 3, 4, 5].map((id) => ({ id, name: `Acme ${id}`, organization_name: null })),
+    results: [1, 2, 3, 4, 5].map((id) => ({ id, name: `Acme ${id}`, organization_name: null, stage: null })),
   },
   contacts: NONE,
-  deals: { total: 1, results: [{ id: 10, name: 'Acme renewal', organization_name: 'Acme 1' }] },
+  deals: { total: 1, results: [{ id: 10, name: 'Acme renewal', organization_name: 'Acme 1', stage: 'won' }] },
 }
 const dealPage = { 'GET /deals/10': makeDealDetail(), 'GET /contacts/5': { ...makeContact(), deals: [], timeline: [] } }
 
@@ -31,7 +31,7 @@ test('shows the groups with results, and how to see more', async () => {
   expect(within(organizations).getAllByRole('option')).toHaveLength(5)
   expect(organizations).toHaveTextContent('Showing 5 of 12. Type more to narrow it down.')
   const deals = screen.getByRole('group', { name: 'Deals' })
-  expect(within(deals).getByRole('option')).toHaveTextContent('Acme renewal Acme 1')
+  expect(within(deals).getByRole('option')).toHaveTextContent('Acme renewal Acme 1 Won')
   expect(deals).not.toHaveTextContent('Showing')
   expect(screen.queryByRole('group', { name: 'Contacts' })).not.toBeInTheDocument()
   expect(screen.getByTestId('search-count')).toHaveTextContent('13 results')

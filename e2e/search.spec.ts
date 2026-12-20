@@ -19,6 +19,7 @@ test('finds each kind by part of a name, in any case, from any page', async ({ p
     await page.goto(from)
     await box.fill(` ${text} `)
     await expect(page.getByRole('option')).toHaveCount(3)
+    await expect(page.getByRole('group', { name: 'Deals' }).getByRole('option')).toContainText('New')
     await page.locator('.finder-name').getByText(record.name, { exact: true }).click()
     await expect(page.getByRole('heading', { name: record.name, level: 1 })).toBeVisible()
     await expect(box).toHaveValue('')
