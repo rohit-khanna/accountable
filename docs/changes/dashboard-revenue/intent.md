@@ -1,5 +1,7 @@
 # Intent: a dashboard that puts this month's revenue first
 
+Status: Agreed by Rohit Khanna, 2026-12-20 (added later)
+
 ## Problem
 
 The total revenue of the month is the figure that matters most, but it is hard to spot. It is the third of four key figures, all the same size, and the first one, open pipeline, is the only one highlighted.

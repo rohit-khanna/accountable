@@ -58,6 +58,8 @@
 
 - Harness improved after the four requested changes (`docs/IMPROVE.md`). `AGENTS.md` and the `reviewer` agent now say which plans to read when one branch collects several changes, because they expected one folder per branch. `docs/IMPROVE.md` now says to list the known corrections when asking the person. Long text broke a record page for the second time (an email before, a very long name now), so `e2e/mobile.spec.ts` checks every page with long names on a phone and a tablet.
 
+- Change process enforced, following `docs/changes/change-process/plan.md`. Every change goes through an agreed intent, a plan and then the code, each committed before the next (see "How a change is made" in `AGENTS.md`). `scripts/check_changes.py` checks the order as part of `npm run check`, and CI now fetches the full history for it. The intents of the seven earlier changes got a status line.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -71,7 +73,7 @@
 
 ## Test results
 
-- Backend (pytest): 223 passed.
+- Backend and scripts (pytest): 241 passed.
 - Frontend (Vitest): 174 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
 - End-to-end (Playwright): 90 passed in Chrome, 16 of them from `e2e/mobile.spec.ts`, which runs at a phone and a tablet size. All are signed in through the stand-in. Edge was last used before dark mode.
 - Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 90.
@@ -100,7 +102,11 @@
 - Mobile view, in the test app in Chrome: every page at 375 px, 768 px and 1024 px in light mode, and the main pages at 375 px and 768 px in dark mode, with no console errors and no sideways scrolling. Search, the user menu, a card's details, "Move to", a delete question and a tap on the chart were checked at 375 px.
 - Mobile view, desktop: every page, the sign-in screen and a form were compared with screenshots taken before the change, at 1280 px and 1440 px in both modes. They match, apart from a few faint pixels at text edges that differ between runs.
 
+- Change process: run on `origin/feat/further-changes`, whose intents had no status line, the check named all six commits that change the app and all four intents.
+
 ## Not done
+
+- Change process, on GitHub: require the CI job `check` on `master`, turn off squash merging, and check by hand that a pull request with a failing check can't merge.
 
 - Mobile view, still to check by a person on a real phone, ideally an iPhone: signing in, scrolling the pipeline, and adding a deal with the on-screen keyboard open.
 

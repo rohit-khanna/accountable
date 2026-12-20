@@ -1,5 +1,7 @@
 # Intent: navigation at the top
 
+Status: Agreed by Rohit Khanna, 2026-12-20 (added later)
+
 ## Problem
 
 The menu bar on the left looks odd, and the top bar has a lot of empty space on its right side. The menu also takes 90 px of width from every page.
