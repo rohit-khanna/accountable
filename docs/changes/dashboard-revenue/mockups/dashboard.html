@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Dashboard revenue</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Colors are copied from frontend/src/styles/brand.css. */
+body{--bg:#f0f4f5;--panel:#fff;--ink:#073b4c;--muted:#46656f;--line:#e3eaec;--green-t:#036b50;--raised:#fff;--ring:transparent;--inverse:#073b4c;--on-inverse:#fff;--midnight:#073b4c;--green:#06d6a0;--focus:#0e7597}
+body.dark{--bg:#04232e;--panel:#000;--ink:#cdd8db;--muted:#8fa6ad;--line:#173a45;--green-t:#06d6a0;--raised:#0f2a33;--ring:#4d6b74;--inverse:#cdd8db;--on-inverse:#073b4c;--focus:#5cc3e6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 'Instrument Sans',system-ui,sans-serif;min-width:1280px;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+
+/* The bar sits on the page. Corner sizes follow option H: panels 16, links 10, controls 8. */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;height:64px;padding:0 32px;background:var(--bg)}
+.go{display:flex;align-items:center}
+.mark{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-right:20px}
+.nav{display:flex;gap:2px}
+.nav button{position:relative;display:flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:10px;font-weight:500;color:var(--muted);white-space:nowrap}
+.nav button:hover{background:var(--panel);color:var(--ink)}
+.nav button.on{font-weight:600;background:var(--midnight);color:#fff}
+.nav .on svg{color:var(--green)}
+/* Holds the width of the bold label, so links do not move when the page changes. */
+.nav span::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:600}
+.go{flex:none}
+.right{flex:1;justify-content:flex-end;padding-left:14px;min-width:0;display:flex;align-items:center;gap:14px}
+.date{flex:none;font-size:15px;font-weight:600;white-space:nowrap}
+.search{position:relative;display:flex;align-items:center;gap:6px;flex:0 1 340px;min-width:0;padding:0 10px;border-radius:8px;background:var(--panel);color:var(--muted)}
+.search:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.search input{font:inherit;width:100%;padding:9px 0;border:0;outline:0;background:none;color:var(--ink)}
+.search input::placeholder{font-size:13px;color:var(--muted);opacity:1}
+.avatar{flex:none;width:36px;height:36px;border-radius:50%;font-size:13px;font-weight:600;background:var(--inverse);color:var(--on-inverse)}
+.finder{display:none;position:absolute;top:calc(100% + 8px);right:0;width:400px;padding:14px 16px;border-radius:14px;background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--ring),0 12px 32px rgba(0,0,0,.18)}
+.search:focus-within .finder{display:block}
+.finder b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.finder p{padding:5px 0;font-weight:500}
+.finder p+b{margin-top:8px}
+
+/* A simple stand-in for the dashboard, to show the bar in place */
+main{padding:24px 32px 40px}
+h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-bottom:18px}
+.panel{background:var(--panel);border-radius:16px;padding:20px 22px}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpis div{font-size:12.5px;color:var(--muted)}
+.kpis b{display:block;font:600 24px 'JetBrains Mono',monospace;color:var(--ink)}
+h2{font-size:16px;font-weight:600;margin-bottom:14px}
+.bars{display:flex;align-items:flex-end;gap:26px;height:230px}
+.bars i{flex:1;background:var(--green);border-radius:3px 3px 0 0}
+.item{padding:11px 0;border-top:1px solid var(--line)}
+.item small{display:block;color:var(--muted)}
+
+.strip{grid-template-columns:repeat(3,1fr)}
+.strip b{font-size:20px}
+.lead{font-size:15px;font-weight:600}
+.big{font:600 56px/1.15 'JetBrains Mono',monospace;letter-spacing:-.03em}
+.mono{font-family:'JetBrains Mono',monospace}
+.sub{font-size:13px;color:var(--muted)}
+.track{height:12px;margin:8px 0;border-radius:6px;background:var(--line);overflow:hidden}
+.track i{display:block;width:45%;height:100%;border-radius:6px;background:var(--green)}
+body{--lost:#7c949b;--so-far:#e6fbf5}
+body.dark{--lost:#5f7a82;--so-far:#023628}
+.chart-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.chart-h h2{margin:0}
+.keys{display:flex;gap:28px;font-size:13px;color:var(--muted)}
+.keys b{display:block;font:600 16px 'JetBrains Mono',monospace;color:var(--ink)}
+.won-key,.lost-key{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--green)}
+.lost-key{background:var(--lost)}
+.chart{position:relative}
+.chart svg{display:block;overflow:visible}
+.grid{stroke:var(--line)}
+.base{stroke:#9db0b6}
+.hit{fill:transparent}
+.col{outline:none}
+.col:hover .hit,.col:focus .hit{fill:var(--bg)}
+.col:focus-visible .hit{stroke:var(--focus);stroke-width:2}
+.tip{position:absolute;top:8px;z-index:2;display:grid;grid-template-columns:auto auto;gap:4px 18px;padding:12px 14px;border-radius:10px;background:var(--raised);font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 1px var(--ring),0 6px 18px rgba(0,0,0,.12)}
+.tip[hidden]{display:none}
+.tip b{grid-column:1/-1}
+.tip .mono{text-align:right;font-weight:600}
+.ph{display:flex;justify-content:space-between;align-items:baseline}
+svg text{font-size:12px;fill:var(--muted)}
+svg .tick{font:11px 'JetBrains Mono',monospace}
+svg .now{font-weight:700;fill:var(--ink)}
+svg .word{font:500 12px 'Instrument Sans',sans-serif}
+svg .strong{font:600 12px 'JetBrains Mono',monospace;fill:var(--ink)}
+/* This month's revenue, in a Midnight panel */
+.a{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center;background:#073b4c;color:#fff}
+.a .sub{color:#cdd8db}
+.a .track{background:#1c4d5d}
+.two{display:grid;grid-template-columns:1fr 1.35fr;gap:16px}
+.fun{display:grid;grid-template-columns:90px 1fr 84px;gap:12px;align-items:center;padding:6px 0;font-weight:600}
+.fun i{height:18px;border-radius:3px}
+.fun .mono{text-align:right;font-size:13px}
+
+/* Mockup controls, not part of the design */
+.pick{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:#bf3959;color:#fff;white-space:nowrap}
+.pick button{font-weight:600;padding:6px 14px;border-radius:999px}
+.pick button[aria-pressed=true]{background:#fff;color:#073b4c}
+.pick span{padding:0 12px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="go"><div class="mark">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13" width="4.5" height="9" rx="2" fill="#06D6A0"/><rect x="7.2" y="9" width="4.5" height="13" rx="2" fill="#FFC145"/><rect x="12.4" y="5" width="4.5" height="17" rx="2" fill="#F78C6B"/><rect x="17.6" y="2" width="4.5" height="20" rx="2" fill="#118AB2"/></svg>
+    Accountable
+  </div>
+  <nav class="nav" aria-label="Main" id="nav"></nav></div>
+  <div class="right">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input aria-label="Search" placeholder="Search organizations, contacts and deals">
+      <div class="finder"><b>Organizations</b><p>Brightline Foods</p><b>Deals</b><p>Brightline Foods renewal</p></div>
+    </div>
+    <time class="date" datetime="2026-12-19">December 19, 2026</time>
+    <button class="avatar" aria-label="Menu for jane.doe@acme.com">JD</button>
+  </div>
+</header>
+<main>
+  <h1 id="title">Dashboard</h1>
+  <div class="dash">
+    <div class="stack" id="left"></div>
+    <section class="panel"><h2>Follow-ups</h2><div id="items"></div></section>
+  </div>
+</main>
+<div class="pick" role="group" aria-label="Mockup controls">
+  <button id="mode" aria-pressed="false">Dark mode</button>
+</div>
+<script>
+const LINKS = [
+  ['Dashboard', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'],
+  ['Organizations', '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4"/>'],
+  ['Contacts', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+  ['Deals', '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'],
+  ['Pipeline', '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'],
+]
+const $ = (id) => document.getElementById(id)
+$('nav').innerHTML = LINKS.map(
+  ([name, path]) =>
+    `<button><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg><span data-t="${name}">${name}</span></button>`,
+).join('')
+const links = [...$('nav').children]
+function open(link) {
+  for (const l of links) l.classList.toggle('on', l === link)
+}
+open(links[0])
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const REVENUE = [24000, 51500, 18750, 46200, 32000, 58400, 27500, 82300, 49900, 91600, 63800, 28400]
+const LOST = [0, 18000, 0, 22000, 15000, 0, 12000, 31000, 0, 28000, 20000, 0]
+const money = (n) => `$${n.toLocaleString('en-US')}`
+
+// A column part with square feet and a rounded top.
+const block = (x, top, bottom, w, r) =>
+  `M${x} ${bottom} V${top + r} q0 -${r} ${r} -${r} h${w - 2 * r} q${r} 0 ${r} ${r} V${bottom}Z`
+
+function chart(width, height) {
+  const left = 48
+  const base = height - 30
+  const step = (width - left) / 12
+  const bar = Math.round(Math.min(36, step * 0.4))
+  const y = (n) => base - (n / 125000) * (base - 4)
+  const grid = [0, 50, 100]
+    .map((k) => `<line x1="${left}" x2="${width}" y1="${y(k * 1000)}" y2="${y(k * 1000)}" class="${k ? 'grid' : 'base'}"/><text class="tick" x="0" y="${y(k * 1000) + 4}">$${k ? `${k}K` : 0}</text>`)
+    .join('')
+  const columns = REVENUE.map((won, i) => {
+    const lost = LOST[i]
+    const now = i === 11
+    const slot = left + i * step
+    const x = slot + (step - bar) / 2
+    const mid = slot + step / 2
+    const top = y(won + lost)
+    const label = now ? `${money(won)}` : i === 9 ? `${money(won)}<tspan class="word"> won</tspan>` : ''
+    return `<g class="col" tabindex="0" data-i="${i}" aria-label="${MONTHS[i]}: ${money(won)} won, ${money(lost)} lost${now ? ', so far' : ''}">
+      <rect class="hit" x="${slot + 3}" y="0" width="${step - 6}" height="${base}" rx="8"/>
+      <path d="${block(x, y(won), base, bar, lost ? 0 : 4)}" fill="${now ? 'url(#soFar)' : 'var(--green)'}"/>
+      ${lost ? `<path d="${block(x, top, y(won) - 2, bar, 4)}" fill="var(--lost)"/>` : ''}
+      ${label ? `<text class="strong" x="${mid}" y="${top - (now ? 24 : 9)}" text-anchor="middle">${label}</text>` : ''}
+      ${now ? `<text x="${mid}" y="${top - 9}" text-anchor="middle">so far</text>` : ''}
+      <text class="${now ? 'month now' : 'month'}" x="${mid}" y="${height - 8}" text-anchor="middle">${MONTHS[i]}</text></g>`
+  }).join('')
+  return `<div class="chart"><svg width="${width}" height="${height}" role="group" aria-label="Value of deals won and lost by month: $574,350 won and $146,000 lost"><defs><pattern id="soFar" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--so-far)"/><rect width="3" height="6" fill="#06d6a0"/></pattern></defs>${grid}${columns}</svg><div class="tip" id="tip" hidden></div></div>`
+}
+
+function showTip(col) {
+  const i = Number(col.dataset.i)
+  const tip = $('tip')
+  tip.innerHTML = `<b>${MONTHS[i]} 2026${i === 11 ? ' so far' : ''}</b><span><i class="won-key"></i>Won</span><span class="mono">${money(REVENUE[i])}</span><span><i class="lost-key"></i>Lost</span><span class="mono">${money(LOST[i])}</span>`
+  tip.hidden = false
+  const box = tip.parentElement.getBoundingClientRect()
+  const at = col.querySelector('.hit').getBoundingClientRect()
+  // Beside the column, on the side that has room.
+  const right = at.right - box.left + 4
+  tip.style.left = `${i > 7 ? at.left - box.left - tip.offsetWidth - 4 : right}px`
+}
+
+const figure = '<div><div class="lead">Revenue won in December so far</div><div class="big">$28,400</div></div>'
+const compare = `<div class="track"><i></i></div><div class="sub">45% of November's total, <span class="mono">$63,800</span></div>`
+const strip = '<section class="panel kpis strip"><div>Deals won this month<b>3</b>November: 2</div><div>Open pipeline<b>$424,000</b>14 open deals</div><div>Expected revenue<b>$136,550</b>Value times probability</div></section>'
+const chartPanel = `<section class="panel"><div class="chart-h"><div><h2>Won and lost by month</h2><span class="sub">Value of deals closed, last 12 months</span></div><div class="keys"><div><i class="won-key"></i>Won<b>$574,350</b></div><div><i class="lost-key"></i>Lost<b>$146,000</b></div></div></div><div id="chart"></div></section>`
+const funnel = [['New', 1144350, '#06d6a0'], ['Qualified', 1026350, '#ffc145'], ['Proposal', 849850, '#f78c6b'], ['Negotiation', 677850, '#118ab2'], ['Won', 574350, 'var(--inverse)']]
+  .map(([name, value, color]) => `<div class="fun">${name}<i style="width:${(value / 1144350) * 100}%;background:${color}"></i><span class="mono">${money(value)}</span></div>`)
+  .join('')
+const rest = `<div class="two"><section class="panel"><h2>Deals won and lost</h2><p class="sub">No change to this chart.</p></section><section class="panel"><h2>Sales funnel</h2>${funnel}</section></div>`
+$('left').innerHTML = `<section class="panel a">${figure}<div>${compare}</div></section>${strip}${chartPanel}${rest}`
+// Drawn at the panel's real width, so text and columns keep their size on every screen.
+function draw() {
+  $('chart').innerHTML = chart($('chart').clientWidth, 280)
+  for (const col of document.querySelectorAll('.col')) {
+    col.onmouseenter = col.onfocus = () => showTip(col)
+    col.onmouseleave = col.onblur = () => { $('tip').hidden = true }
+  }
+}
+addEventListener('resize', draw)
+draw()
+$('items').innerHTML = ['Send the revised quote', 'Call back about budget sign-off', 'Share the contract draft', 'Book the onsite demo', 'Check in after the holiday', 'Send the training dates']
+  .map((t) => `<div class="item">${t}<small>Dec 21, 2026 EST</small></div>`)
+  .join('')
+
+$('mode').onclick = () => $('mode').setAttribute('aria-pressed', document.body.classList.toggle('dark'))
+</script>
+</body>
+</html>

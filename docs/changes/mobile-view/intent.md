@@ -8,9 +8,9 @@ The app is built for screens from 1280 px wide. On a phone or a tablet, the page
 
 People can do everything in Accountable on a phone or a tablet, at any width from 375 px up, with nothing cut off and no sideways scrolling of the page.
 
-- The navigation, search and user menu fit a small screen.
+- The navigation, search and user menu fit a small screen. The links move to a second row of the header. On a phone they are icons, and the current one shows its name.
 - Tables, record pages, forms, the dashboard and the sign-in screen fit the width.
-- On a phone, the pipeline shows one stage at a time, with a stage picker at the top and that stage's cards below. Deals change stage with the "Move to" menu.
+- Under 1280 px, the pipeline shows one stage at a time. A grid of buttons at the top shows all six stages with their number of deals, and the chosen stage's cards are below. Deals change stage with the "Move to" menu.
 - What the card details panel shows on hover can also be reached by touch.
 
 ## Constraints
@@ -22,7 +22,7 @@ People can do everything in Accountable on a phone or a tablet, at any width fro
 
 ## Not in this change
 
-- Dragging cards by touch on a phone.
+- Dragging cards by touch.
 - An app for the App Store or Google Play.
 - Working offline, or notifications.
 

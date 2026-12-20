@@ -9,6 +9,7 @@ The total revenue of the month is the figure that matters most, but it is hard t
 This month's total revenue is the first and largest thing on the dashboard, and it can be read at a glance.
 
 - It shows the revenue won so far this month, compared with the whole of last month.
+- The chart of revenue by month also shows the value of the deals lost each month, stacked on the revenue won.
 - The other key figures stay, but are clearly secondary.
 
 ## Constraints
@@ -27,5 +28,5 @@ This month's total revenue is the first and largest thing on the dashboard, and 
 
 1. `npm run check` passes.
 2. This month's revenue is the most prominent figure on the page, in light and dark mode.
-3. It matches the current month in the "Revenue won by month" chart.
+3. It matches the amount won in the current month on the chart, and the chart shows won and lost value for each of the last 12 months.
 4. `docs/specs/dashboard.md` describes the new layout.
