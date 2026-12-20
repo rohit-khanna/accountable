@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatDate, formatDateTime, longDate, money, moneyShort, monthName, toLocalInput, zoneName } from './format'
+import { formatDate, formatDateTime, fullDate, money, moneyShort, monthName, toLocalInput, zoneName } from './format'
 
 describe('money', () => {
   test('in full, with "$" and commas', () => {
@@ -38,8 +38,12 @@ describe('dates and times include a zone name', () => {
   })
 })
 
-test('long dates, months and input values', () => {
-  expect(longDate('2026-12-10')).toBe('Thursday, December 10, 2026')
+test('a full date is the day in the zone, even when it is already tomorrow in UTC', () => {
+  expect(fullDate(new Date('2026-12-20T02:00:00Z'), 'America/New_York')).toBe('December 19, 2026')
+  expect(fullDate(new Date('2026-12-20T12:00:00Z'), 'America/New_York')).toBe('December 20, 2026')
+})
+
+test('months and input values', () => {
   expect(monthName('2026-12')).toBe('Dec')
   expect(monthName('2026-11', 'long')).toBe('November')
   expect(toLocalInput('2026-12-10T15:00:00Z', 'America/New_York')).toBe('2026-12-10T10:00')

@@ -32,6 +32,9 @@
   /* Fixed brand colors, the same in both modes. */
   --midnight: #073b4c;
   --white: #fff;
+  /* On the Midnight headline panel: softer text, and the track of its bar. */
+  --on-midnight-soft: #cdd8db;
+  --midnight-track: #1c4d5d;
   /* Surfaces and effects. */
   --panel-soft: #f7f9fa;
   --raised: #fff;
@@ -46,21 +49,16 @@
   --add-bg: rgba(255, 255, 255, 0.6);
   --so-far: #e6fbf5;
   --tooltip-line: #ccc;
-  --tooltip-text: #000;
   /* Count pills on pipeline headers: light pill for dark text, dark pill for light text. */
   --pill-on-color: rgba(255, 255, 255, 0.7);
   --pill-on-dark: rgba(7, 59, 76, 0.35);
-  /* Stage colors, chip tints and pipeline column tints. */
+  /* Stage colors and pipeline column tints. */
   --stage-new: #06d6a0;
   --stage-qualified: #ffc145;
   --stage-proposal: #f78c6b;
   --stage-negotiation: #118ab2;
   --stage-won: #073b4c;
   --stage-lost: #9db0b6;
-  --tint-new: #cdf7ec;
-  --tint-qualified: #fff3da;
-  --tint-proposal: #fde8e1;
-  --tint-negotiation: #cfe8f0;
   --col-tint-new: #cdf7ec;
   --col-tint-qualified: #fff3da;
   --col-tint-proposal: #fde8e1;
@@ -73,6 +71,11 @@
   --lost-header: #9db0b6;
   --lost-header-text: #073b4c;
   --lost-pill: var(--pill-on-color);
+  --topbar-height: 64px;
+  /* Corners: panels, then the links, cards and rows on them, then controls such as buttons and inputs. */
+  --r-panel: 16px;
+  --r-row: 10px;
+  --r-control: 8px;
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -106,12 +109,7 @@
   --add-bg: rgba(0, 0, 0, 0.35);
   --so-far: #023628;
   --tooltip-line: #173a45;
-  --tooltip-text: #cdd8db;
   --stage-won: #cdd8db;
-  --tint-new: #023628;
-  --tint-qualified: #403011;
-  --tint-proposal: #3e231b;
-  --tint-negotiation: #06303e;
   --col-tint-new: #044745;
   --col-tint-qualified: #3d3417;
   --col-tint-proposal: #3f2a23;
@@ -132,7 +130,8 @@
   padding: 0;
 }
 html {
-  min-width: 1280px;
+  /* Keeps a focused item clear of the top bar when the page scrolls to it. */
+  scroll-padding-top: calc(var(--topbar-height) + 12px);
 }
 body {
   font-family: var(--sans);
@@ -202,54 +201,51 @@ button {
   font-style: italic;
 }
 
-/* Shell and menu bar */
-.shell {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  min-height: 100vh;
-}
-.rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 20px 6px;
+/* Top bar and page */
+.topbar {
   position: sticky;
   top: 0;
-  height: 100vh;
-}
-.rail .mark {
+  /* Above the pipeline's card details, below dialogs and menus. */
+  z-index: 40;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 18px;
+  gap: 14px;
+  height: var(--topbar-height);
+  padding: 0 32px;
+  background: var(--bg);
 }
-.rail .wm {
-  font-size: 12.5px;
+.topbar .mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+}
+.topbar .mark svg {
+  width: 26px;
+  height: 26px;
 }
 .nav {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex: none;
+  gap: 2px;
 }
 .nav-a {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 74px;
-  padding: 10px 2px 8px;
-  border-radius: 12px;
+  gap: 7px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--r-row);
   color: var(--muted);
-  font-size: 11px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .nav-a:hover {
   background: var(--panel);
+  color: var(--ink);
 }
 .nav-a.on {
   background: var(--midnight);
@@ -259,19 +255,23 @@ button {
 .nav-a.on .ic {
   color: var(--green);
 }
-.content {
-  min-width: 0;
+/* Holds the width of the bold label, so the links do not move when the page changes. */
+.nav-a span::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 60px;
-  padding: 16px 32px 0 8px;
+.today {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .main {
-  padding: 24px 32px 40px 8px;
+  padding: 24px 32px 40px;
 }
 
 /* Page headers */
@@ -287,15 +287,14 @@ button {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.page-h .sub-t {
-  font-family: var(--serif);
-  font-size: 19px;
-  color: var(--muted);
-  margin-left: 12px;
-}
 .page-h .actions {
   display: flex;
   gap: 8px;
+}
+.record-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .crumb {
   font-size: 13px;
@@ -306,7 +305,7 @@ button {
 /* Panels */
 .panel {
   background: var(--panel);
-  border-radius: 20px;
+  border-radius: var(--r-panel);
   padding: 22px 24px;
 }
 .panel h2 {
@@ -335,7 +334,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: 12px;
+  border-radius: var(--r-control);
   padding: 9px 16px;
   font-weight: 600;
   background: var(--neutral);
@@ -356,7 +355,6 @@ button {
 .btn.small {
   padding: 5px 10px;
   font-size: 13px;
-  border-radius: 9px;
 }
 .btn:disabled {
   opacity: 0.6;
@@ -378,6 +376,10 @@ button {
 .chip.neutral {
   background: var(--neutral);
   color: var(--ink);
+}
+.chip.stage {
+  background: var(--col-header);
+  color: var(--col-header-text);
 }
 .chip.alert {
   background: var(--rasp-d);
@@ -420,7 +422,7 @@ button {
   align-items: center;
   gap: 8px;
   background: var(--bg);
-  border-radius: 12px;
+  border-radius: var(--r-control);
   padding: 0 12px;
   width: 320px;
   color: var(--muted);
@@ -446,12 +448,12 @@ button {
   margin: 0;
   min-width: 0;
   background: var(--bg);
-  border-radius: 12px;
+  border-radius: var(--r-control);
   padding: 3px;
 }
 .segmented button {
   padding: 6px 12px;
-  border-radius: 9px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
@@ -552,7 +554,7 @@ table.data td.row-actions .btn {
   transform: translate(-50%, -50%);
   z-index: 51;
   background: var(--panel);
-  border-radius: 20px;
+  border-radius: var(--r-panel);
   padding: 24px;
   width: min(560px, calc(100vw - 40px));
   max-height: calc(100vh - 40px);
@@ -605,7 +607,7 @@ table.data td.row-actions .btn {
 .field select,
 .field textarea {
   border: 1.5px solid var(--faint);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
   background: var(--panel);
   width: 100%;
@@ -661,7 +663,7 @@ table.data td.row-actions .btn {
   gap: 8px;
   background: var(--error-bg);
   color: var(--rasp-t);
-  border-radius: 10px;
+  border-radius: var(--r-row);
   padding: 10px 12px;
   margin-top: 14px;
   font-weight: 500;
@@ -673,7 +675,7 @@ table.data td.row-actions .btn {
   grid-column: 1 / -1;
   background: var(--error-bg);
   color: var(--rasp-t);
-  border-radius: 10px;
+  border-radius: var(--r-row);
   padding: 8px 12px;
   font-weight: 500;
 }
@@ -871,18 +873,50 @@ table.data td.row-actions .btn {
   gap: 16px;
   align-items: start;
 }
+/* This month's revenue: the first and largest thing on the page, the same in both modes. */
+.headline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  background: var(--midnight);
+  color: var(--white);
+}
+.headline h2 {
+  font-size: 15px;
+}
+.headline .amount {
+  font-family: var(--mono);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.headline .sub {
+  color: var(--on-midnight-soft);
+}
+.headline .track {
+  height: 12px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: var(--midnight-track);
+  overflow: hidden;
+}
+.headline .track div {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--green);
+}
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 10px;
 }
 .kpi {
   padding: 12px 14px;
-  border-radius: 12px;
-}
-.kpi:first-child {
-  background: var(--bg);
+  border-radius: var(--r-row);
 }
 .kpi .l {
   font-size: 12.5px;
@@ -891,7 +925,7 @@ table.data td.row-actions .btn {
 }
 .kpi .v {
   font-family: var(--mono);
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 600;
   margin-top: 2px;
 }
@@ -949,9 +983,60 @@ table.data td.row-actions .btn {
 .chart-wrap {
   width: 100%;
 }
-.recharts-wrapper svg:focus,
-.recharts-surface:focus {
+.recharts-wrapper svg:focus:not(:focus-visible),
+.recharts-surface:focus:not(:focus-visible) {
   outline: none;
+}
+.chart-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.chart-keys {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-keys b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--green);
+}
+.key.lost {
+  background: var(--faint);
+}
+.chart-tip {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 18px;
+  padding: 12px 14px;
+  border-radius: var(--r-row);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px var(--raised-ring),
+    0 6px 18px rgba(var(--shadow-rgb), 0.18);
+}
+.chart-tip b {
+  grid-column: 1 / -1;
+}
+.chart-tip .mono {
+  text-align: right;
+  font-weight: 600;
 }
 
 /* Pipeline */
@@ -989,54 +1074,60 @@ table.data td.row-actions .btn {
   align-items: start;
 }
 .col {
-  border-radius: 18px;
+  border-radius: var(--r-panel);
   background: var(--col-tint);
   padding: 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: calc(100vh - 196px);
+  max-height: calc(100vh - 200px);
   min-height: 200px;
 }
 .col-h {
   padding: 12px 12px 10px;
   background: var(--col-header);
   color: var(--col-header-text);
-  border-radius: 13px;
+  border-radius: var(--r-row);
   margin: -4px -2px 0;
 }
-/* Each column takes its tint, header and count pill from its stage. */
-.col-new {
+/* Each column takes its tint, header and count pill from its stage. Stage chips use the header colors. */
+.col-new,
+.chip-new {
   --col-tint: var(--col-tint-new);
   --col-header: var(--stage-new);
   --col-header-text: var(--midnight);
   --col-pill: var(--pill-on-color);
 }
-.col-qualified {
+.col-qualified,
+.chip-qualified {
   --col-tint: var(--col-tint-qualified);
   --col-header: var(--stage-qualified);
   --col-header-text: var(--midnight);
   --col-pill: var(--pill-on-color);
 }
-.col-proposal {
+.col-proposal,
+.chip-proposal {
   --col-tint: var(--col-tint-proposal);
   --col-header: var(--stage-proposal);
   --col-header-text: var(--midnight);
   --col-pill: var(--pill-on-color);
 }
-.col-negotiation {
+.col-negotiation,
+.chip-negotiation {
   --col-tint: var(--col-tint-negotiation);
   --col-header: var(--cer-d);
   --col-header-text: var(--white);
   --col-pill: var(--pill-on-dark);
 }
-.col-won {
+.col-won,
+.chip-won {
   --col-tint: var(--col-tint-won);
   --col-header: var(--won-header);
   --col-header-text: var(--won-header-text);
   --col-pill: var(--won-pill);
 }
-.col-lost {
+.col-lost,
+.chip-lost {
   --col-tint: var(--col-tint-lost);
   --col-header: var(--lost-header);
   --col-header-text: var(--lost-header-text);
@@ -1087,7 +1178,7 @@ table.data td.row-actions .btn {
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
   background: var(--add-bg);
 }
@@ -1108,7 +1199,7 @@ table.data td.row-actions .btn {
 .card {
   position: relative;
   background: var(--panel);
-  border-radius: 12px;
+  border-radius: var(--r-row);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1290,7 +1381,7 @@ table.data td.row-actions .btn {
   background: var(--inverse);
   color: var(--on-inverse);
   padding: 10px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-row);
   font-weight: 500;
   box-shadow: 0 12px 32px rgba(var(--shadow-rgb), 0.3);
 }

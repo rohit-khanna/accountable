@@ -3,9 +3,10 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { plural } from '../lib/format'
+import { usePhone } from '../lib/narrow'
 import type { SearchResult, SearchResults } from '../types'
 import { StageChip } from './Chips'
-import { SearchIcon } from './Icons'
+import { CrossIcon, SearchIcon } from './Icons'
 import '../styles/search.css'
 
 const HINT = 'Search organizations, contacts and deals'
@@ -63,12 +64,17 @@ function toGroups(data: SearchResults | undefined): Group[] {
   })).filter((g) => g.options.length > 0)
 }
 
-/** Finds any organization, contact or deal by part of its name. Focus stays in the box; the arrow keys move a highlight. */
+/** Finds any organization, contact or deal by part of its name. Focus stays in the box; the arrow keys move a highlight.
+ *  On a phone, a button opens the box across the header. */
 export default function SearchBox() {
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
   const [highlighted, setHighlighted] = useState(-1)
+  const phone = usePhone()
+  const [expanded, setExpanded] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
   const words = text.trim()
   const settled = useSettled(words)
   const settling = settled !== words
@@ -86,14 +92,28 @@ export default function SearchBox() {
   const options = showing && !settling ? groups.flatMap((g) => g.options) : []
   const current: Option | undefined = options[highlighted]
 
+  useEffect(() => {
+    if (expanded) input.current?.focus()
+  }, [expanded])
+
+  function close() {
+    setOpen(false)
+    setExpanded(false)
+  }
+
+  function closeToButton() {
+    opener.current?.focus()
+    close()
+  }
+
   function choose(option: Option) {
     setText('')
-    setOpen(false)
+    close()
     navigate(option.path)
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    if (e.key === 'Escape') return setOpen(false)
+    if (e.key === 'Escape') return closeToButton()
     if (e.key === 'Enter' && current) return choose(current)
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
@@ -105,12 +125,13 @@ export default function SearchBox() {
   const note = showing ? searchNote(words, settling || (!data && !isError), isError, options.length) : null
   const total = groups.reduce((sum, g) => sum + g.total, 0)
 
-  return (
-    <search className="finder" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+  const box = (
+    <search className="finder" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && close()}>
       <label className="search">
         <SearchIcon size={16} />
         <span className="sr-only">{HINT}</span>
         <input
+          ref={input}
           type="text"
           role="combobox"
           aria-expanded={showing}
@@ -129,11 +150,32 @@ export default function SearchBox() {
           onKeyDown={onKeyDown}
         />
       </label>
+      {phone && (
+        <button type="button" className="icon-btn" aria-label="Close search" onClick={closeToButton}>
+          <CrossIcon size={20} />
+        </button>
+      )}
       <p className="sr-only" aria-live="polite" data-testid="search-count">
         {showing && (note ?? plural(total, 'result'))}
       </p>
       {showing && <ResultsPanel note={note} groups={groups} current={current} onChoose={choose} />}
     </search>
+  )
+  if (!phone) return box
+  return (
+    <>
+      <button
+        type="button"
+        ref={opener}
+        className="icon-btn"
+        aria-label="Search"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(true)}
+      >
+        <SearchIcon size={22} />
+      </button>
+      {expanded && box}
+    </>
   )
 }
 

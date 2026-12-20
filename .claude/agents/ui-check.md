@@ -24,10 +24,10 @@ Check each page in light and dark mode, using the theme choices in the user menu
 
 1. Wait for the data to load, then take a screenshot.
 2. Look at the screenshot and compare it with the brand skill and with the spec's area files for that page: fonts, colors, surfaces, chips, money, dates with time zones, wording and layout.
-3. Look for anything broken: missing or wrong content, overlapping or cut-off text, poor contrast, and sideways scrolling. Check the page once at 1280 px wide too, the narrowest width the spec supports.
+3. Look for anything broken: missing or wrong content, overlapping or cut-off text, poor contrast, and sideways scrolling. Check the page once at 1280 px wide too, the narrowest width of the desktop layout, and once each at 375 px (a phone) and 768 px (a tablet).
 4. Read the console errors and look for failed network requests.
 
-Also open one form dialog, one card's details panel on the pipeline, the user menu, and the search results for a word that finds something and for one that doesn't.
+Also open one form dialog (at 375 px too), one card's details panel on the pipeline, "Details" on a card at 375 px, the user menu, and the search results for a word that finds something and for one that doesn't.
 
 When you are not sure about a color, font or size, read the computed style with `browser_evaluate`. Use it only to read.
 

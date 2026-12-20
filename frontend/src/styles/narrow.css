@@ -1,0 +1,465 @@
+/* Phones, tablets and small windows. The desktop layout, from 1280 px, is in the other files.
+   The two widths are also in lib/narrow.ts: keep them in step. */
+
+@media (max-width: 1279.98px) {
+  :root {
+    --topbar-height: 112px;
+    /* The least height for a control that people tap. */
+    --tap: 44px;
+  }
+  body {
+    /* Also lets flex and grid items get narrower than a long name. */
+    overflow-wrap: anywhere;
+  }
+  .btn,
+  .btn.small,
+  .menu-item,
+  .finder-option,
+  .segmented button {
+    min-height: var(--tap);
+  }
+  .btn {
+    justify-content: center;
+  }
+
+  /* Header: the links move to a second row. */
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0 14px;
+    align-content: flex-start;
+  }
+  .topbar > * {
+    flex-shrink: 0;
+  }
+  .topbar .mark {
+    height: 60px;
+  }
+  .topbar .finder {
+    flex: 0 1 340px;
+  }
+  .nav {
+    order: 1;
+    width: 100%;
+  }
+  .nav-a {
+    height: var(--tap);
+    padding: 0 12px;
+  }
+  .icon-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: var(--r-row);
+  }
+  /* The circle stays 36 px, and the space around it can be tapped too. */
+  .initials {
+    width: var(--tap);
+    height: var(--tap);
+    padding: 4px;
+    background-clip: content-box;
+  }
+
+  /* Tables become lists, on the page itself. */
+  .panel:has(> .table-tools) {
+    padding: 0;
+    background: none;
+  }
+  .table-tools {
+    flex-wrap: wrap;
+  }
+  .table-tools .search {
+    flex: 1 1 280px;
+    width: auto;
+    height: var(--tap);
+    background: var(--panel);
+  }
+  .table-tools .segmented {
+    background: var(--panel);
+  }
+  .segmented button[aria-pressed="true"] {
+    background: var(--neutral);
+  }
+  .tools-end {
+    order: 1;
+  }
+  .sort {
+    display: flex;
+    gap: 8px;
+  }
+  .sort select {
+    width: 200px;
+    height: var(--tap);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-control);
+    background: var(--panel);
+  }
+  .sort .btn {
+    width: var(--tap);
+    padding: 0;
+  }
+  .records {
+    padding: 4px 20px;
+    border-radius: var(--r-panel);
+    background: var(--panel);
+  }
+  .records li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: baseline;
+    padding: 13px 0;
+  }
+  .records li + li {
+    border-top: 1px solid var(--line);
+  }
+  .records li > :nth-child(even) {
+    justify-self: end;
+    max-width: 45vw;
+    text-align: right;
+  }
+  .records a {
+    font-weight: 600;
+  }
+  /* The whole item opens the record. */
+  .records a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Record pages and the dashboard, in one column */
+  .page-h {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .page-h > :first-child {
+    min-width: 0;
+  }
+  .record-title {
+    flex-wrap: wrap;
+  }
+  .record-grid,
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tl-fu label {
+    min-height: var(--tap);
+  }
+  .fu input[type="checkbox"],
+  .tl-fu input[type="checkbox"],
+  .check-field input {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Pipeline: one stage at a time */
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    border: 0;
+  }
+  .stages button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    height: var(--tap);
+    padding: 0 14px;
+    border-radius: var(--r-row);
+    background: var(--panel);
+    font-weight: 600;
+  }
+  .stages button > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stages button[aria-pressed="true"] {
+    background: var(--col-header);
+    color: var(--col-header-text);
+  }
+  .stage-total {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    align-items: baseline;
+    margin: 14px 2px;
+  }
+  .stage-total .mono {
+    text-align: right;
+  }
+  .stage-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+  /* Nothing is dragged here, so touching a card scrolls the page. */
+  .stage-cards .card {
+    padding: 14px;
+    touch-action: auto;
+    cursor: auto;
+  }
+  .c-acts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 12px;
+  }
+  .c-acts summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding-right: 16px;
+    color: var(--cer-t);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .c-acts details[open] {
+    flex-basis: 100%;
+  }
+  .c-acts .btn {
+    margin-left: auto;
+  }
+  .c-acts dl {
+    display: grid;
+    gap: 8px;
+    padding-bottom: 12px;
+    font-size: 13px;
+  }
+  .toast {
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Safari on iPhones zooms in on smaller text when someone starts typing. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Header: the links are icons, and only the current one shows its name. */
+  .topbar {
+    gap: 0 4px;
+    padding: 0 12px 0 16px;
+  }
+  .topbar .mark {
+    margin-right: auto;
+  }
+  .nav {
+    justify-content: space-between;
+    padding-right: 4px;
+  }
+  .nav-a {
+    justify-content: center;
+    min-width: 48px;
+  }
+  .nav-a:not(.on) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  /* The open search box covers the first row. */
+  .topbar .finder {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    height: 60px;
+    padding: 0 12px 0 16px;
+    background: var(--bg);
+  }
+  .finder .search {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: var(--tap);
+  }
+  .finder-panel {
+    top: 100%;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .main {
+    position: relative;
+    padding: 6px 16px 32px;
+  }
+  .page-h {
+    min-height: var(--tap);
+    margin-bottom: 10px;
+  }
+  .page-h h1 {
+    font-size: 22px;
+  }
+  .page-h .today {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .page-h .actions {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .stack,
+  .dash,
+  .record-grid,
+  .two {
+    gap: 12px;
+  }
+
+  /* Lists: the Add button sits beside the page's title. */
+  .tools-end {
+    position: absolute;
+    top: 6px;
+    right: 16px;
+  }
+  .table-tools .segmented {
+    flex: 1 1 100%;
+  }
+  .segmented button {
+    flex: 1;
+    padding: 6px 4px;
+  }
+  .sort {
+    flex: 1 1 100%;
+  }
+  .sort select {
+    flex: 1;
+    width: auto;
+  }
+  .records {
+    padding: 4px 16px;
+  }
+
+  /* Record pages: each detail on one line, its label on the left */
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .details > div:not(.notes) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .details dt {
+    flex: none;
+  }
+  .details > div:not(.notes) dd {
+    min-width: 0;
+    text-align: right;
+  }
+  .list li {
+    flex-wrap: wrap;
+  }
+  .ph {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .tl {
+    flex-wrap: wrap;
+  }
+  .tl-b {
+    flex-basis: calc(100% - 40px);
+  }
+  .tl-actions {
+    flex-basis: 100%;
+    padding-left: 40px;
+  }
+
+  /* Forms fill the screen. Questions such as "Delete this deal?" stay small. */
+  .dialog:not(.narrow) {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    padding: 20px 16px;
+    border-radius: 0;
+    transform: none;
+  }
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form > div:empty {
+    display: none;
+  }
+  .field {
+    min-width: 0;
+  }
+  .field input:not([type="checkbox"]),
+  .field select {
+    min-height: var(--tap);
+  }
+  .dialog-actions .btn {
+    flex: 1;
+    white-space: normal;
+  }
+  .sign-in .panel {
+    padding: 24px;
+  }
+
+  /* Dashboard */
+  .headline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .headline .amount {
+    font-size: 42px;
+  }
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 6px 16px;
+  }
+  .kpi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 9px 0;
+    border-radius: 0;
+  }
+  .kpi + .kpi {
+    border-top: 1px solid var(--line);
+  }
+  .kpi .v {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    margin: 0;
+    font-size: 17px;
+  }
+  .chart-h {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf-row {
+    grid-template-columns: 86px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .lf-step {
+    padding-left: 94px;
+    margin-right: 88px;
+  }
+
+  .stages button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}

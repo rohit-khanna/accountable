@@ -2,14 +2,34 @@
 
 Part of the spec: see `docs/spec.md` for the summary and the index. This file holds what the screens share.
 
+## Screen sizes
+
+The app works at any width from 375 px, at the same addresses, and no page scrolls sideways. There are three layouts:
+
+| Width | Header | Tables | Pipeline |
+|---|---|---|---|
+| 1280 px and up: desktop | One row | Table | Six columns, with dragging |
+| 768 to 1279 px: tablets and small windows | Two rows, with the links in the second | List | One stage at a time, with the cards side by side |
+| Under 768 px: phones | Two rows. The links are icons, and only the current one shows its name. | List | One stage at a time, with one card per row |
+
+Below 1280 px:
+
+- Record pages and the dashboard are in one column.
+- Buttons, header links and the pipeline's stage buttons are at least 44 px high, so they are easy to tap.
+- Everything can be done by touch. Nothing needs hovering or dragging.
+
+On phones, forms are in one column and fill the screen, and text in inputs is 16 px, so that iPhones do not zoom in.
+
 ## Layout and navigation
 
-- A left sidebar with the Accountable name and five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
-- A top bar across every page, with the search box (see `docs/specs/search.md`) and, at its right end, a button with the signed-in person's initials that opens the user menu.
+- One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
+- On its left are the logo and the Accountable name, then five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
+- On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
+- Everything in the bar fits on one line from 1280 px wide.
+- On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
 - Signed in, the app opens on the Dashboard. Signed out, it shows the sign-in screen (see `docs/specs/sign-in.md`).
 - Each record has its own page with its own address, so the browser's back button and refresh work as expected.
 - Names of linked records are links to their pages, everywhere.
-- Laptop and desktop screens only, from 1280 px wide.
 
 ## User menu
 
@@ -32,6 +52,11 @@ Every table has:
 - Clicking a row's name opens the record's page.
 - A friendly empty state when nothing matches the search.
 
+Below 1280 px, a list takes the place of the table:
+
+- Each item shows the record's main details, and tapping it opens the record's page. Edit and Delete are there.
+- A "Sort by" box and a direction button take the place of the column headings.
+
 All rows load at once. Search and sort run in the browser, with up to about 5,000 records in total.
 
 Each table's columns are in its area file.
@@ -42,7 +67,7 @@ Each page has a header with the record's name, its key details and Edit and Dele
 
 ## Forms
 
-- Forms open in a dialog. Required fields are marked. Errors show beside the field, in plain words.
+- Forms open in a dialog, which fills the screen on phones. Required fields are marked. Errors show beside the field, in plain words.
 - Saving an edit warns if someone else has changed the record since the form was opened (see "Working at the same time" in `docs/specs/sign-in.md`).
 - Duplicates are refused with a clear message, for example: "An organization called Acme Corp already exists."
 

@@ -9,16 +9,17 @@ From the brand skill:
   - Light mode: page background `#F0F4F5`, white panels and cards.
   - Dark mode: page background `#04232E` (a deep Midnight), black panels and cards.
   - Floating panels (the card details panel, the search results and menus) sit above the cards. In dark mode they use a lighter Midnight `#0F2A33` with a thin edge `#4D6B74`, so they stand out from the black cards and the column tints.
+- **Corners:** 16 px for panels, dialogs and pipeline columns, 10 px for links, cards and column headers, and 8 px for buttons, inputs and other controls. Chips are fully round.
 - **Ink:** Midnight `#073B4C` for text in light mode. Sea Mist `#CDD8DB` in dark mode (14.4:1 on black, 11.2:1 on `#04232E`).
 - **Color tokens:** every color is defined once, as a named token with a light and a dark value. Screens, charts, dialogs and messages use the tokens, never their own colors. The tables below list both values.
 - **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
 - **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: Won uses Midnight (Sea Mist in dark mode) with a check icon and Lost uses grey with a cross icon. Lost cards are slightly muted.
-- **Menu bar:** a narrow bar on the left, with the logo and the "Accountable" name at the top, then an icon above a label for each link. The current page has a Midnight background, a white label and a Sea Green icon, in both modes.
-- **Top bar:** sits on the page background, with no fill and no line under it. The search box is on the left. The initials button is a circle on the right: Midnight with white initials in light mode (12.1:1), Sea Mist with Midnight initials in dark mode (8.3:1).
+- **Top bar:** sits on the page background, with no line under it, and the page scrolls behind it. Each link has its icon beside its label, at 14 px. The current page has a Midnight background, a white label and a Sea Green icon, in both modes. The date is in bold at 15 px, in the ink color. The initials button is a circle on the right: Midnight with white initials in light mode (12.1:1), Sea Mist with Midnight initials in dark mode (8.3:1).
+- **Headline panel** (this month's revenue on the dashboard): Midnight `#073B4C` with white text (12.1:1), the same in both modes. The amount is 56 px (42 px on phones), the largest text in the app. Softer text is Sea Mist `#CDD8DB` (8.3:1). Its bar is Sea Green on a `#1C4D5D` track.
 - **Sign-in screen:** one panel in the middle of the page background, with the logo and the "Accountable" name above the fields. "Sign in" is a primary button: Sea Green with Midnight text.
-- **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers" below).
+- **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers and stage chips" below).
 - Sea Green and Marigold are darkened for any small text on light backgrounds. In dark mode, colored text uses the lighter text colors in the table below.
-- **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode.
+- **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode. Where a lost part is stacked on a won part, the lost part is a darker grey (`#7C949B`, `#5F7A82` in dark mode) with a 2 px gap between them, so color-blind people can tell them apart.
 - **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K".
 - **Tone:** plain business English, short labels, no jargon, no exclamation marks.
 
@@ -26,15 +27,11 @@ From the brand skill:
 
 The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:1). Both fail WCAG AA for small text, which needs 4.5:1. Chips have small text, so they use the colors below instead. Every pair was checked in both modes, and the contrast ratio is shown.
 
-**Tints with ink text** (for chips that show a category). Midnight text in light mode, Sea Mist text in dark mode:
+**Neutral chip with ink text** (for contact status and days in stage). Midnight text in light mode, Sea Mist text in dark mode:
 
 | Use | Light background | Contrast | Dark background | Contrast |
 |---|---|---|---|---|
-| New | Sea Green tint `#CDF7EC` | 10.4:1 | `#023628` | 9.3:1 |
-| Qualified (stage) | Marigold tint `#FFF3DA` | 11.0:1 | `#403011` | 8.8:1 |
-| Proposal | Coral tint `#FDE8E1` | 10.2:1 | `#3E231B` | 9.9:1 |
-| Negotiation | Cerulean tint `#CFE8F0` | 9.5:1 | `#06303E` | 9.6:1 |
-| Won, Lost, contact status | Neutral `#E3EAEC` | 9.9:1 | `#173A45` | 8.4:1 |
+| Contact status, days in stage | Neutral `#E3EAEC` | 9.9:1 | `#173A45` | 8.4:1 |
 
 **Solid fills with white text** (for alerts and information). The same in both modes:
 
@@ -53,7 +50,7 @@ The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:
 | Cerulean | `#0C617D` | 7.0:1 | 6.3:1 | `#5CC3E6` | 10.4:1 | 8.1:1 |
 | Raspberry | `#A7324E` | 6.5:1 | 5.9:1 | `#F7849F` | 8.8:1 | 6.8:1 |
 
-**Pipeline headers** (full stage color, large text; the stage name is always written, so the color is extra help). The four open stages use the same header in both modes. In dark mode, Won and Lost change so they still stand out from the dark page:
+**Pipeline headers and stage chips** (full stage color; the stage name is always written, so the color is extra help). A stage's chip uses the same fill and text color as its column header. Chip text is small, so every pair meets 4.5:1. The four open stages use the same header in both modes. In dark mode, Won and Lost change so they still stand out from the dark page:
 
 | Column | Header | Text | Contrast | Light column tint | Dark column tint |
 |---|---|---|---|---|---|
@@ -80,7 +77,7 @@ App entries are stage changes, reopened deals and contacts that became customers
 
 **Which chip goes where:**
 
-- **Deal stage** (Deals table, deal page, timelines): the stage tint with a small dot in the full stage color. Won and Lost use the neutral chip with a check or cross icon.
+- **Deal stage** (Deals table, deal, contact and organization pages, search results): the same fill and text color as the stage's pipeline column header, with no dot. Won and Lost also have a check or cross icon.
 - **Days in stage** (pipeline cards): the neutral chip with ink text.
 - **Contact status** (Contacts table, contact page): the neutral chip, with one, two or three filled dots for Lead, Qualified and Customer. This stops the status colors clashing with the stage colors.
 - **Late and Overdue:** the dark Raspberry chip with white text. Raspberry is used only for alerts and delete actions.

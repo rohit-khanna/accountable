@@ -1,21 +1,13 @@
-import { STATUSES, stageInfo, statusLabel } from '../lib/stages'
+import { STATUSES, stageLabel, statusLabel } from '../lib/stages'
 import type { Stage, Status } from '../types'
 import { CheckIcon, CrossIcon } from './Icons'
 
 export function StageChip({ stage }: { stage: Stage }) {
-  const info = stageInfo(stage)
-  if (stage === 'won' || stage === 'lost') {
-    return (
-      <span className="chip neutral">
-        {stage === 'won' ? <CheckIcon size={13} /> : <CrossIcon size={13} />}
-        {info.label}
-      </span>
-    )
-  }
   return (
-    <span className="chip" style={{ background: info.tint, color: 'var(--ink)' }}>
-      <span className="dot" style={{ background: info.color }} aria-hidden="true" />
-      {info.label}
+    <span className={`chip stage chip-${stage}`}>
+      {stage === 'won' && <CheckIcon size={13} />}
+      {stage === 'lost' && <CrossIcon size={13} />}
+      {stageLabel(stage)}
     </span>
   )
 }

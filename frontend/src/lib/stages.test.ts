@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { allowedStatuses, formStageOptions, moveKind, moveOptions, STAGES, stageInfo, usualProbability } from './stages'
+import { allowedStatuses, formStageOptions, moveKind, moveOptions, STAGES, usualProbability } from './stages'
 
 describe('move options', () => {
   test('an open deal can move to any other stage', () => {
@@ -38,11 +38,8 @@ test('statuses only move forward', () => {
   expect(allowedStatuses('customer')).toEqual(['customer'])
 })
 
-test('stage colors and tints are token references', () => {
+test('stage colors are token references', () => {
   for (const stage of STAGES) {
     expect(stage.color).toBe(`var(--stage-${stage.id})`)
-    expect(stage.tint).toMatch(/^var\(--[\w-]+\)$/)
   }
-  expect(stageInfo('new').tint).toBe('var(--tint-new)')
-  expect(stageInfo('won').tint).toBe('var(--neutral)')
 })

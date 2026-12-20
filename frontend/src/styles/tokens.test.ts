@@ -51,12 +51,7 @@ const TEXT_PAIRS: [string, string][] = [
   ['--muted', '--bg'],
   ['--ink', '--raised'],
   ['--muted', '--raised'],
-  ['--tooltip-text', '--panel'],
   ['--ink', '--neutral'],
-  ['--ink', '--tint-new'],
-  ['--ink', '--tint-qualified'],
-  ['--ink', '--tint-proposal'],
-  ['--ink', '--tint-negotiation'],
   ['--white', '--rasp-d'],
   ['--white', '--cer-d'],
   ['--green-t', '--panel'],
@@ -74,7 +69,14 @@ const TEXT_PAIRS: [string, string][] = [
   ['--midnight', '--green'],
   ['--midnight', '--mari'],
   ['--white', '--midnight'],
+  ['--on-midnight-soft', '--midnight'],
   ['--on-inverse', '--inverse'],
+  // Stage chips: the pipeline header colors, as small text.
+  ['--midnight', '--stage-new'],
+  ['--midnight', '--stage-qualified'],
+  ['--midnight', '--stage-proposal'],
+  ['--won-header-text', '--won-header'],
+  ['--lost-header-text', '--lost-header'],
 ]
 
 /** Pipeline header text on header fill, as large text. */

@@ -44,6 +44,15 @@ const columns: Column<Contact>[] = [
   { id: 'phone', header: 'Phone', value: (c) => c.phone },
 ]
 
+const item = (c: Contact) => (
+  <>
+    <Link to={`/contacts/${c.id}`}>{c.name}</Link>
+    <StatusChip status={c.status} />
+    <span className="sub">{c.organization_name}</span>
+    <span className="sub">{c.job_title}</span>
+  </>
+)
+
 export default function Contacts() {
   const { data } = useQuery({ queryKey: ['contacts'], queryFn: api.contacts })
   const [status, setStatus] = useState<Status | 'all'>('all')
@@ -71,6 +80,7 @@ export default function Contacts() {
           label="Contacts"
           rows={rows}
           columns={columns}
+          item={item}
           tools={filter}
           addLabel="Add contact"
           rowName={(c) => c.name}

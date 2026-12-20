@@ -4,7 +4,17 @@ import { Link } from 'react-router'
 import { api } from '../api'
 import DataTable, { type Column } from '../components/DataTable'
 import { DeleteDialog, OrganizationDialog, useLookups } from '../components/RecordDialogs'
+import { plural } from '../lib/format'
 import type { Organization } from '../types'
+
+const item = (o: Organization) => (
+  <>
+    <Link to={`/organizations/${o.id}`}>{o.name}</Link>
+    <span>{plural(o.open_deal_count, 'open deal')}</span>
+    <span className="sub">{o.industry}</span>
+    <span className="sub">{plural(o.contact_count, 'contact')}</span>
+  </>
+)
 
 export default function Organizations() {
   const { data } = useQuery({ queryKey: ['organizations'], queryFn: api.organizations })
@@ -43,6 +53,7 @@ export default function Organizations() {
           label="Organizations"
           rows={data}
           columns={columns}
+          item={item}
           addLabel="Add organization"
           rowName={(o) => o.name}
           onAdd={() => setDialog(<OrganizationDialog onClose={close} />)}

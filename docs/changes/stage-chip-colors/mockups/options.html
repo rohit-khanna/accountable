@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Stage chips: three options</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Colors are copied from frontend/src/styles/brand.css. */
+.mode{--bg:#f0f4f5;--panel:#fff;--ink:#073b4c;--muted:#46656f;--line:#e3eaec;--cer-t:#0c617d;--raised:#fff;--ring:transparent;
+--won:#073b4c;--won-x:#fff;--lost:#9db0b6;--lost-x:#073b4c;
+--t-new:#cdf7ec;--t-qualified:#fff3da;--t-proposal:#fde8e1;--t-negotiation:#cfe8f0;--t-won:#d5e0e3;--t-lost:#e9eeef}
+.mode.dark{--bg:#04232e;--panel:#000;--ink:#cdd8db;--muted:#8fa6ad;--line:#173a45;--cer-t:#5cc3e6;--raised:#0f2a33;--ring:#4d6b74;
+--won:#cdd8db;--won-x:#073b4c;--lost:#3e555c;--lost-x:#cdd8db;
+--t-new:#044745;--t-qualified:#3d3417;--t-proposal:#3f2a23;--t-negotiation:#073848;--t-won:#2c4751;--t-lost:#102d37}
+.s-new{--fill:#06d6a0;--text:#073b4c;--tint:var(--t-new)}
+.s-qualified{--fill:#ffc145;--text:#073b4c;--tint:var(--t-qualified)}
+.s-proposal{--fill:#f78c6b;--text:#073b4c;--tint:var(--t-proposal)}
+.s-negotiation{--fill:#0e7597;--text:#fff;--tint:var(--t-negotiation)}
+.s-won{--fill:var(--won);--text:var(--won-x);--tint:var(--t-won)}
+.s-lost{--fill:var(--lost);--text:var(--lost-x);--tint:var(--t-lost)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 'Instrument Sans',system-ui,sans-serif;min-width:1280px;-webkit-font-smoothing:antialiased}
+.num{font-family:'JetBrains Mono',monospace}
+.bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:14px 32px;background:#073b4c;color:#fff}
+.bar p{margin-left:12px;color:#cdd8db}
+.bar button{font:inherit;font-weight:600;color:#cdd8db;background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.bar button[aria-pressed=true]{background:#06d6a0;color:#073b4c}
+:focus-visible{outline:2px solid #5cc3e6;outline-offset:2px}
+.mode{background:var(--bg);color:var(--ink);padding:22px 32px 28px}
+.cap{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.col{background:var(--tint);border-radius:18px;padding:8px}
+.head{display:flex;align-items:center;gap:6px;background:var(--fill);color:var(--text);border-radius:13px;padding:10px 12px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.panel{background:var(--panel);border-radius:20px;padding:16px 20px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;color:var(--muted);padding:6px 10px}
+td{padding:9px 10px;border-top:1px solid var(--line)}
+td.num,th.right{text-align:right}
+.rec{color:var(--cer-t);font-weight:500}
+.side{display:flex;flex-direction:column;gap:16px}
+.deal{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600}
+.find{background:var(--raised);border-radius:14px;padding:14px 16px;box-shadow:0 0 0 1px var(--ring),0 12px 32px rgba(0,0,0,.14)}
+.find div{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-weight:500}
+.find small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.late{background:#bf3959;color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;margin-left:8px}
+
+/* Option A: today's pill, filled with the column header color. */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;background:var(--fill);color:var(--text);padding:2px 9px;border-radius:999px}
+/* Option B: a small copy of the column header, all the same width. */
+[data-opt=B] .chip{border-radius:7px;width:100px;padding:3px 10px}
+/* Option C: the pill, with the step the deal has reached. */
+[data-opt=C] .chip:has(.step){padding-right:4px}
+.step{font:500 11px/1.5 'JetBrains Mono',monospace;border-radius:999px;padding:0 6px;background:rgba(255,255,255,.7)}
+.s-negotiation .step{background:rgba(7,59,76,.35)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-o="A">Option A</button>
+  <button data-o="B">Option B</button>
+  <button data-o="C">Option C</button>
+  <p id="about"></p>
+</div>
+<main id="out"></main>
+<script>
+const ABOUT = {
+  A: "Pill. Today's shape, filled with the column header color.",
+  B: 'Block. A small copy of the column header, all the same width so they line up in tables.',
+  C: 'Pill with step. The filled pill, plus how far the deal has got: 1/4 to 4/4.',
+}
+const STAGES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost']
+const DEALS = [
+  ['Fleet tracking upgrade', 'Bluewater Shipping', 'New', 32000, 5, 'Mar 15, 2027 EDT'],
+  ['Payroll integration', 'Brightline Foods', 'Qualified', 42000, 20, 'Jan 15, 2027 EST'],
+  ['Reporting add-on', 'Kestrel Analytics', 'Proposal', 18000, 40, 'Dec 1, 2026 GMT', true],
+  ['Inventory platform', 'Pinecrest Retail', 'Negotiation', 45000, 70, 'Dec 31, 2026 PST'],
+  ['Analytics dashboard', 'Cedar Health Partners', 'Won', 28400, 100, 'Dec 4, 2026 MST'],
+  ['Office fit-out', 'Lindqvist Design', 'Lost', 22000, 0, 'Aug 19, 2026 GMT+2'],
+]
+const svg = (d) =>
+  `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`
+const ICONS = { Won: svg('m5 12 5 5 9-10'), Lost: svg('M6 6l12 12M18 6 6 18') }
+const cls = (stage) => `s-${stage.toLowerCase()}`
+
+function chip(stage, option) {
+  const step = option === 'C' && !ICONS[stage] ? `<span class="step">${STAGES.indexOf(stage) + 1}/4</span>` : ''
+  return `<span class="chip ${cls(stage)}">${ICONS[stage] || ''}${stage}${step}</span>`
+}
+
+function view(option, mode) {
+  const columns = STAGES.map(
+    (s) => `<div class="col ${cls(s)}"><div class="head">${ICONS[s] || ''}${s}</div></div>`,
+  ).join('')
+  const rows = DEALS.map(
+    ([name, org, stage, value, probability, date, late]) => `<tr>
+      <td class="rec">${name}</td><td class="rec">${org}</td><td>${chip(stage, option)}</td>
+      <td class="num">$${value.toLocaleString('en-US')}</td><td class="num">${probability}%</td>
+      <td>${date}${late ? '<span class="late">Late</span>' : ''}</td></tr>`,
+  ).join('')
+  const results = [1, 2, 4]
+    .map((i) => `<div><span>${DEALS[i][0]}<small>${DEALS[i][1]}</small></span>${chip(DEALS[i][2], option)}</div>`)
+    .join('')
+  return `<section class="mode ${mode}">
+    <div class="cap">${mode === 'dark' ? 'Dark' : 'Light'} mode. Pipeline column headers, for comparison:</div>
+    <div class="cols">${columns}</div>
+    <div class="row">
+      <div class="panel"><table>
+        <thead><tr><th>Name</th><th>Organization</th><th>Stage</th><th class="right">Value</th><th class="right">Probability</th><th>Planned close date</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <div class="side">
+        <div><div class="cap">Deal page</div><div class="deal">Inventory platform ${chip('Negotiation', option)}</div></div>
+        <div><div class="cap">Search results</div><div class="find">${results}</div></div>
+      </div>
+    </div></section>`
+}
+
+const buttons = document.querySelectorAll('[data-o]')
+function show() {
+  const hash = location.hash.slice(1)
+  const option = ABOUT[hash] ? hash : 'A'
+  document.body.dataset.opt = option
+  document.getElementById('about').textContent = ABOUT[option]
+  document.getElementById('out').innerHTML = view(option, 'light') + view(option, 'dark')
+  for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.o === option)
+}
+for (const b of buttons) b.onclick = () => { location.hash = b.dataset.o }
+addEventListener('hashchange', show)
+show()
+</script>
+</body>
+</html>
