@@ -40,6 +40,8 @@
 
 - Harness improved after the multi-user change (`docs/IMPROVE.md`). `AGENTS.md` now says that end-to-end tests must wait for what the next step needs, because this has caused flaky tests twice. `docs/IMPROVE.md` now names the `main` branch and the `ui-check` report. `ui-check` uses the test app and signs in as a test person.
 
+- Harness improved again after the review of the multi-user change (`docs/IMPROVE.md`). The base branch is `master`, not `main`, so the `reviewer` agent and `docs/IMPROVE.md` now say so. `docs/REVIEW.md` has a new pass for settings outside the repo, because two were assumed and not checked: the Supabase region in `render.yaml`, which was wrong, and sign-ups being turned off in Supabase. `docs/IMPROVE.md` now says what to do when it has already been run for a change.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -71,6 +73,7 @@
 
 - Multi-user, on Supabase: the first start created the tables and loaded the sample data. The publishable key alone was refused on every table. The security advisor shows no errors: it notes that the tables have row level security with no policies, which is on purpose, and it suggests turning on leaked password protection. `npm run seed` named the right project, and a wrong answer and no keyboard both changed nothing. `npm run build` and `npm start` served the pages and refused the API without a sign-in.
 - Multi-user, in the test app: the `ui-check` agent checked every page and the sign-in screen in both modes, with no unexpected console errors. An email that wrapped in the record details was fixed.
+- Multi-user, sign-ups: Rohit confirmed on 2026-12-19 that they are turned off in the Supabase project. They must stay off: the backend accepts anyone with an account there.
 
 ## Not done
 
@@ -92,4 +95,4 @@
 
 ## Next
 
-- Multi-user is built. Next: the checks by hand under "Not done", commit, then create the service on Render.
+- Multi-user is built and reviewed. Next: the checks by hand under "Not done", merge, then create the service on Render.

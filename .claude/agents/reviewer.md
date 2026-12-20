@@ -15,7 +15,7 @@ You review the changes on a branch of Accountable and report what you find. You 
 
 ## Find the changes
 
-1. Use the branch and base you are given. Otherwise, review the current branch against `main`, or against `origin/main` if there is no local `main`.
+1. Review the branch you are given, or the current branch. The base is `master`, or `origin/master` if there is no local `master`. Never use `origin/main`: it is the course's own history, not this project's. If you are given `main` as the base, use `master` and say so in the report.
 2. Run `git status --short`, `git log --oneline <base>..<branch>` and `git diff --stat <base>...<branch>`.
 3. Read the full patch with `git diff -p <base>...<branch>`, one file or folder at a time if it is long. Always pass `-p`, as plain `git diff` may show only a summary on this machine.
 4. If you are reviewing the current branch, include uncommitted changes (`git diff -p HEAD`) and new untracked files, and say that you did.
