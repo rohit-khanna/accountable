@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "architecture-blueprint-generator": {
+      "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
+      "computedHash": "c18a34455f2903858f25dd633049dd019fee0bafb7e5a4c431d7cdb9bbc9f32a",
+      "skillPath": "skills/architecture-blueprint-generator/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

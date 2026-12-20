@@ -42,6 +42,8 @@
 
 - Harness improved again after the review of the multi-user change (`docs/IMPROVE.md`). The base branch is `master`, not `main`, so the `reviewer` agent and `docs/IMPROVE.md` now say so. `docs/REVIEW.md` has a new pass for settings outside the repo, because two were assumed and not checked: the Supabase region in `render.yaml`, which was wrong, and sign-ups being turned off in Supabase. `docs/IMPROVE.md` now says what to do when it has already been run for a change.
 
+- Architecture blueprint written (`docs/Project_Architecture_Blueprint.md`): how the code is built, the layer rules, the decisions and how to extend it. No code changed.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
