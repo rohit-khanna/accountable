@@ -52,16 +52,9 @@ export function formatDateTime(iso: string, zone: string): string {
   }).format(new Date(iso))
 }
 
-/** "Thursday, December 10, 2026" for a date only. */
-export function longDate(day: string): string {
-  const [y, m, d] = day.split('-').map(Number)
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC',
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(Date.UTC(y, m - 1, d, 12)))
+/** The full date at a moment in a zone, without the weekday: "December 19, 2026". */
+export function fullDate(at: Date, zone: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: zone, dateStyle: 'long' }).format(at)
 }
 
 /** Month name from a key such as "2026-12". */

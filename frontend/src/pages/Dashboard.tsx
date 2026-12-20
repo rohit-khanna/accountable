@@ -16,7 +16,7 @@ import { api } from '../api'
 import { OverdueChip } from '../components/Chips'
 import { KindIcon } from '../components/Icons'
 import { EntrySource } from '../components/Timeline'
-import { formatDate, formatDateTime, longDate, money, moneyShort, monthName, plural } from '../lib/format'
+import { formatDate, formatDateTime, money, moneyShort, monthName, plural } from '../lib/format'
 import { stageInfo } from '../lib/stages'
 import { readToken, useTheme } from '../lib/theme'
 import type { Entry, Dashboard as Figures } from '../types'
@@ -46,9 +46,8 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="page-h" style={{ justifyContent: 'flex-start', alignItems: 'baseline' }}>
+      <div className="page-h">
         <h1>Dashboard</h1>
-        <span className="sub-t">{longDate(data.today)}</span>
       </div>
       <div className="dash">
         <div className="stack">

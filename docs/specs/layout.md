@@ -4,8 +4,10 @@ Part of the spec: see `docs/spec.md` for the summary and the index. This file ho
 
 ## Layout and navigation
 
-- A left sidebar with the Accountable name and five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
-- A top bar across every page, with the search box (see `docs/specs/search.md`) and, at its right end, a button with the signed-in person's initials that opens the user menu.
+- One bar across the top of every page. It stays in view while the page scrolls.
+- On its left are the logo and the Accountable name, then five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
+- On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
+- Everything in the bar fits on one line from 1280 px wide.
 - Signed in, the app opens on the Dashboard. Signed out, it shows the sign-in screen (see `docs/specs/sign-in.md`).
 - Each record has its own page with its own address, so the browser's back button and refresh work as expected.
 - Names of linked records are links to their pages, everywhere.

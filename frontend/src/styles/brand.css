@@ -69,6 +69,7 @@
   --lost-header: #9db0b6;
   --lost-header-text: #073b4c;
   --lost-pill: var(--pill-on-color);
+  --topbar-height: 64px;
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -125,6 +126,8 @@
 }
 html {
   min-width: 1280px;
+  /* Keeps a focused item clear of the top bar when the page scrolls to it. */
+  scroll-padding-top: calc(var(--topbar-height) + 12px);
 }
 body {
   font-family: var(--sans);
@@ -194,54 +197,51 @@ button {
   font-style: italic;
 }
 
-/* Shell and menu bar */
-.shell {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
-  min-height: 100vh;
-}
-.rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 20px 6px;
+/* Top bar and page */
+.topbar {
   position: sticky;
   top: 0;
-  height: 100vh;
-}
-.rail .mark {
+  /* Above the pipeline's card details, below dialogs and menus. */
+  z-index: 40;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 18px;
+  gap: 14px;
+  height: var(--topbar-height);
+  padding: 0 32px;
+  background: var(--bg);
 }
-.rail .wm {
-  font-size: 12.5px;
+.topbar .mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+}
+.topbar .mark svg {
+  width: 26px;
+  height: 26px;
 }
 .nav {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex: none;
+  gap: 2px;
 }
 .nav-a {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 74px;
-  padding: 10px 2px 8px;
-  border-radius: 12px;
+  gap: 7px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
   color: var(--muted);
-  font-size: 11px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .nav-a:hover {
   background: var(--panel);
+  color: var(--ink);
 }
 .nav-a.on {
   background: var(--midnight);
@@ -251,19 +251,23 @@ button {
 .nav-a.on .ic {
   color: var(--green);
 }
-.content {
-  min-width: 0;
+/* Holds the width of the bold label, so the links do not move when the page changes. */
+.nav-a span::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 60px;
-  padding: 16px 32px 0 8px;
+.today {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .main {
-  padding: 24px 32px 40px 8px;
+  padding: 24px 32px 40px;
 }
 
 /* Page headers */
@@ -278,12 +282,6 @@ button {
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-.page-h .sub-t {
-  font-family: var(--serif);
-  font-size: 19px;
-  color: var(--muted);
-  margin-left: 12px;
 }
 .page-h .actions {
   display: flex;
@@ -991,7 +989,7 @@ table.data td.row-actions .btn {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: calc(100vh - 196px);
+  max-height: calc(100vh - 200px);
   min-height: 200px;
 }
 .col-h {

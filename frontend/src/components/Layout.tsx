@@ -1,4 +1,7 @@
-import { NavLink, Outlet } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { api } from '../api'
+import { fullDate, toLocalInput } from '../lib/format'
 import { DashboardIcon, DealIcon, Logo, OrganizationIcon, PersonIcon, PipelineIcon } from './Icons'
 import SearchBox from './SearchBox'
 import UserMenu from './UserMenu'
@@ -13,30 +16,42 @@ const LINKS = [
 
 export default function Layout({ email }: { email: string }) {
   return (
-    <div className="shell">
-      <aside className="rail">
+    <>
+      <header className="topbar">
         <NavLink to="/" className="mark" aria-label="Accountable, go to the dashboard">
           <Logo />
-          <span className="wm">Accountable</span>
+          <span>Accountable</span>
         </NavLink>
         <nav aria-label="Main" className="nav">
           {LINKS.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-a${isActive ? ' on' : ''}`}>
-              <Icon size={20} />
-              <span>{label}</span>
+              <Icon size={18} />
+              <span data-label={label}>{label}</span>
             </NavLink>
           ))}
         </nav>
-      </aside>
-      <div className="content">
-        <header className="topbar">
-          <SearchBox />
-          <UserMenu email={email} />
-        </header>
-        <main className="main">
-          <Outlet />
-        </main>
-      </div>
-    </div>
+        <SearchBox />
+        <Today />
+        <UserMenu email={email} />
+      </header>
+      <main className="main">
+        <Outlet />
+      </main>
+    </>
+  )
+}
+
+/** Today's date in the app's own time zone, US Eastern. */
+function Today() {
+  // Draws again on each change of page, so the date is right after midnight.
+  useLocation()
+  const { data } = useQuery({ queryKey: ['time-zones'], queryFn: api.timeZones })
+  if (!data) return null
+  const now = new Date()
+  const [day] = toLocalInput(now, data.default).split('T')
+  return (
+    <time className="today" dateTime={day}>
+      {fullDate(now, data.default)}
+    </time>
   )
 }
