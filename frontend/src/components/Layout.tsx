@@ -1,9 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
-import { NavLink, Outlet, useLocation } from 'react-router'
-import { api } from '../api'
-import { fullDate, toLocalInput } from '../lib/format'
+import { NavLink, Outlet } from 'react-router'
+import { usePhone } from '../lib/narrow'
 import { DashboardIcon, DealIcon, Logo, OrganizationIcon, PersonIcon, PipelineIcon } from './Icons'
 import SearchBox from './SearchBox'
+import Today from './Today'
 import UserMenu from './UserMenu'
 
 const LINKS = [
@@ -15,6 +14,7 @@ const LINKS = [
 ]
 
 export default function Layout({ email }: { email: string }) {
+  const phone = usePhone()
   return (
     <>
       <header className="topbar">
@@ -31,27 +31,13 @@ export default function Layout({ email }: { email: string }) {
           ))}
         </nav>
         <SearchBox />
-        <Today />
+        {/* A phone has no room for the date here, so the Dashboard shows it. */}
+        {!phone && <Today />}
         <UserMenu email={email} />
       </header>
       <main className="main">
         <Outlet />
       </main>
     </>
-  )
-}
-
-/** Today's date in the app's own time zone, US Eastern. */
-function Today() {
-  // Draws again on each change of page, so the date is right after midnight.
-  useLocation()
-  const { data } = useQuery({ queryKey: ['time-zones'], queryFn: api.timeZones })
-  if (!data) return null
-  const now = new Date()
-  const [day] = toLocalInput(now, data.default).split('T')
-  return (
-    <time className="today" dateTime={day}>
-      {fullDate(now, data.default)}
-    </time>
   )
 }

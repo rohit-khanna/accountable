@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
+import { setWidth } from '../test-utils'
 import DataTable, { type Column } from './DataTable'
+
+afterEach(() => vi.unstubAllGlobals())
 
 interface Row {
   id: number
@@ -27,6 +30,7 @@ function setup(data = rows) {
       label="Organizations"
       rows={data}
       columns={columns}
+      item={(r) => <a href={`/${r.id}`}>{r.name}</a>}
       addLabel="Add organization"
       onAdd={vi.fn()}
       onEdit={vi.fn()}
@@ -85,4 +89,28 @@ test('each row has Edit and Delete', () => {
   setup()
   expect(screen.getByRole('button', { name: 'Edit Acme Corp' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Delete Acme Corp' })).toBeInTheDocument()
+})
+
+const listed = () => screen.getAllByRole('listitem').map((r) => r.textContent)
+
+test('on small screens, a list is searched and sorted like the table', async () => {
+  setWidth(375)
+  const user = setup()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(listed()).toEqual(['Acme Corp', 'globex', 'Initech'])
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'Sort by value')
+  expect(listed()).toEqual(['Initech', 'Acme Corp', 'globex'])
+  await user.click(screen.getByRole('button', { name: 'Sort descending' }))
+  expect(listed()).toEqual(['globex', 'Acme Corp', 'Initech'])
+  await user.click(screen.getByRole('button', { name: 'Sort ascending' }))
+  expect(listed()).toEqual(['Initech', 'Acme Corp', 'globex'])
+  await user.type(screen.getByRole('searchbox'), 'GLOB')
+  expect(listed()).toEqual(['globex'])
+})
+
+test('on small screens, the direction button works before a sort is chosen', async () => {
+  setWidth(375)
+  const user = setup()
+  await user.click(screen.getByRole('button', { name: 'Sort descending' }))
+  expect(listed()).toEqual(['Initech', 'globex', 'Acme Corp'])
 })

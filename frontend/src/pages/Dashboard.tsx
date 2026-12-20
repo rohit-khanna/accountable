@@ -15,7 +15,9 @@ import { api } from '../api'
 import { OverdueChip } from '../components/Chips'
 import { KindIcon } from '../components/Icons'
 import { EntrySource } from '../components/Timeline'
+import Today from '../components/Today'
 import { formatDate, formatDateTime, money, moneyShort, monthName, plural } from '../lib/format'
+import { usePhone } from '../lib/narrow'
 import { stageInfo } from '../lib/stages'
 import { readToken, useTheme } from '../lib/theme'
 import type { Entry, Dashboard as Figures } from '../types'
@@ -40,6 +42,7 @@ function useChartColors() {
 
 export default function Dashboard() {
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
+  const phone = usePhone()
   if (!data) return <p className="loading">Loading the dashboard...</p>
   const last = monthName(data.months[10].month, 'long')
 
@@ -47,6 +50,7 @@ export default function Dashboard() {
     <>
       <div className="page-h">
         <h1>Dashboard</h1>
+        {phone && <Today />}
       </div>
       <div className="dash">
         <div className="stack">
@@ -195,8 +199,12 @@ function MonthTip({ month, current }: { month?: MonthRow; current: string }) {
 
 function RevenueChart({ data }: { data: Figures }) {
   const c = useChartColors()
+  const phone = usePhone()
   const current = data.months[data.months.length - 1].month
-  const rows: MonthRow[] = data.months.map((m) => ({ ...m, label: monthName(m.month) }))
+  const rows: MonthRow[] = data.months.map((m) => ({
+    ...m,
+    label: monthName(m.month, phone ? 'narrow' : 'short'),
+  }))
   const summary =
     `Value of deals won and lost by month over the last 12 months, ${money(data.revenue_total)} won and ${money(data.lost_value_total)} lost.` +
     (data.best_month
@@ -233,8 +241,8 @@ function RevenueChart({ data }: { data: Figures }) {
         <ResponsiveContainer width="100%" height={280}>
           <BarChart
             data={rows}
-            margin={{ top: 36, right: 8, left: 0, bottom: 0 }}
-            barCategoryGap="30%"
+            margin={{ top: phone ? 8 : 36, right: phone ? 0 : 8, left: 0, bottom: 0 }}
+            barCategoryGap={phone ? '20%' : '30%'}
             aria-label="Press the left and right arrow keys to read each month"
           >
             <defs>
@@ -306,39 +314,42 @@ function RevenueChart({ data }: { data: Figures }) {
                 return <ColumnPart {...box} height={box.height - gap} fill={c.faint} rounded />
               }}
             >
-              <LabelList
-                dataKey="lost_value"
-                content={(props) => {
-                  const { x, y, width, index } = props as Box & { index: number }
-                  const m = rows[index]
-                  const isCurrent = m.month === current
-                  if (!isCurrent && m.month !== data.best_month) return null
-                  const mid = x + width / 2
-                  return (
-                    <g textAnchor="middle" fontSize={12}>
-                      <text
-                        x={mid}
-                        y={y - (isCurrent ? 24 : 9)}
-                        fontFamily="JetBrains Mono"
-                        fontWeight={600}
-                        fill={c.ink}
-                      >
-                        {money(m.revenue)}
-                        {!isCurrent && (
-                          <tspan fontFamily="Instrument Sans" fontWeight={500}>
-                            {' won'}
-                          </tspan>
-                        )}
-                      </text>
-                      {isCurrent && (
-                        <text x={mid} y={y - 9} fill={c.muted}>
-                          so far
+              {/* A phone has no room for amounts on the columns. Tapping a month shows them. */}
+              {!phone && (
+                <LabelList
+                  dataKey="lost_value"
+                  content={(props) => {
+                    const { x, y, width, index } = props as Box & { index: number }
+                    const m = rows[index]
+                    const isCurrent = m.month === current
+                    if (!isCurrent && m.month !== data.best_month) return null
+                    const mid = x + width / 2
+                    return (
+                      <g textAnchor="middle" fontSize={12}>
+                        <text
+                          x={mid}
+                          y={y - (isCurrent ? 24 : 9)}
+                          fontFamily="JetBrains Mono"
+                          fontWeight={600}
+                          fill={c.ink}
+                        >
+                          {money(m.revenue)}
+                          {!isCurrent && (
+                            <tspan fontFamily="Instrument Sans" fontWeight={500}>
+                              {' won'}
+                            </tspan>
+                          )}
                         </text>
-                      )}
-                    </g>
-                  )
-                }}
-              />
+                        {isCurrent && (
+                          <text x={mid} y={y - 9} fill={c.muted}>
+                            so far
+                          </text>
+                        )}
+                      </g>
+                    )
+                  }}
+                />
+              )}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

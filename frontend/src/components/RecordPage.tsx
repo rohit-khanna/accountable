@@ -23,7 +23,7 @@ export function RecordHeader({
     <div className="page-h">
       <div>
         <div className="crumb">{crumb}</div>
-        <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <h1 className="record-title">
           {title}
           {children}
         </h1>

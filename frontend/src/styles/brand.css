@@ -132,7 +132,6 @@
   padding: 0;
 }
 html {
-  min-width: 1280px;
   /* Keeps a focused item clear of the top bar when the page scrolls to it. */
   scroll-padding-top: calc(var(--topbar-height) + 12px);
 }
@@ -293,6 +292,11 @@ button {
 .page-h .actions {
   display: flex;
   gap: 8px;
+}
+.record-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .crumb {
   font-size: 13px;

@@ -12,7 +12,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM that a small team shares on the web. It does the everyday CRM essentials well, and it is sharp, modern, professional and a pleasure to use.
 
-**Users:** a small sales team, each using it on their own computer every day. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
+**Users:** a small sales team, each using it every day on their own computer, tablet or phone. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
 
 **Five sections:** Dashboard (the landing page), Organizations, Contacts, Deals and Pipeline.
 
@@ -22,12 +22,12 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Records:** organizations, contacts, deals and activities. A contact can belong to one organization, a deal always belongs to one, and an activity belongs to one contact or one deal.
 - **Deals** move through the stages New, Qualified, Proposal, Negotiation, Won and Lost. Winning a deal makes its main contact a customer. A closed deal is reopened as a new deal.
 - **Timelines** show what happened on a record: the activities people logged and the entries the app adds itself.
-- **Pipeline** is a board with one column per stage, where deals are dragged from stage to stage.
+- **Pipeline** is a board with one column per stage, where deals are dragged from stage to stage. On smaller screens it shows one stage at a time, and deals move with a menu.
 - **Dashboard** shows the key figures, charts, follow-ups and recent activity.
 - **Search** in the top bar finds any organization, contact or deal by part of its name.
 - **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System) and signing out.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
-- **Screens** are for laptops and desktops, in light and dark mode, and meet WCAG AA color contrast.
+- **Screens** fit desktops, laptops, tablets and phones, from 375 px wide, in light and dark mode, and meet WCAG AA color contrast.
 - **Data** is kept in a Postgres database on Supabase, and the app needs an internet connection.
 
 ## Index
@@ -42,14 +42,14 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | `docs/specs/activities.md` | Activities, follow-ups, timelines and the entries the app adds itself |
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
-| `docs/specs/layout.md` | What the screens share: navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |
+| `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |
 | `docs/specs/dates.md` | Dates and time zones |
 | `docs/specs/look-and-feel.md` | Fonts, colors, chips, charts, money and tone. Code comments call this "spec section 11". |
 | `docs/specs/data.md` | Where data is kept, settings, commands, tests, deployment and sample data |
 
 ## Not built yet
 
-Roles and permissions; a sign-up page; signing in with Google or magic links; password reset; moving data from an earlier local SQLite file to Supabase; showing other people's changes without loading the data again; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
+Roles and permissions; a sign-up page; signing in with Google or magic links; password reset; moving data from an earlier local SQLite file to Supabase; showing other people's changes without loading the data again; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
 
 ## Quality bar
 

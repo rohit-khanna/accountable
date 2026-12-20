@@ -18,4 +18,8 @@ The layout has a wide left column and a 380 px right column. It started from moc
 - **Right column, top to bottom:**
   - **Follow-ups:** two lists, Overdue (follow-up date before today) and Next 10 days (today or in the next 10 days), each with a count, in the record's time zone and only for follow-ups not yet done. Each item shows the description, the related record as a link, and the date with time zone, with a checkbox to mark it done. Overdue items also have an "Overdue" chip.
   - **Recent activity:** the 10 newest timeline entries across all records, both logged activities and entries the app adds itself, each with its type icon in a colored circle (see `docs/specs/look-and-feel.md`), a link to its record and who added it.
+- **Smaller screens:** below 1280 px there is one column: the left column's panels, then the right column's. On phones:
+  - Today's date is beside the Dashboard title.
+  - Each key figure is on its own row, and the headline amount is 42 px.
+  - The chart of won and lost value uses one-letter month names and has no amounts on its columns. Tapping a month shows them.
 - Each won or lost deal falls in a month by its actual close date, in its organization's time zone.

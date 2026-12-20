@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { TEST_EMAIL } from '../test-session'
-import { fakeApi, renderApp } from '../test-utils'
+import { fakeApi, renderApp, setWidth } from '../test-utils'
 
 beforeEach(() => {
   // Already December 20 in UTC, and still December 19 in US Eastern.
@@ -32,4 +32,25 @@ test('the link of the current page is marked, and the date is right after midnig
   expect(screen.getByRole('link', { name: 'Deals' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('link', { name: 'Contacts' })).not.toHaveAttribute('aria-current')
   expect(screen.getByText('December 20, 2026')).toBeInTheDocument()
+})
+
+test('on a phone, every link keeps its name, and a button opens and closes the search box', async () => {
+  setWidth(375)
+  fakeApi({})
+  const { user } = renderApp('/nowhere')
+  for (const name of ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline']) {
+    expect(screen.getByRole('link', { name })).toBeInTheDocument()
+  }
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  const opener = screen.getByRole('button', { name: 'Search' })
+  await user.click(opener)
+  expect(screen.getByRole('combobox')).toHaveFocus()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  expect(opener).toHaveFocus()
+
+  await user.click(opener)
+  await user.click(screen.getByRole('button', { name: 'Close search' }))
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  expect(opener).toHaveFocus()
 })

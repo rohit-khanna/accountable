@@ -11,5 +11,6 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The top bar 
 - If nothing matches, the panel says so, for example: "Nothing matches "acme"."
 - If the search fails, the panel says: "Could not search. Try again."
 - **Keyboard:** the up and down arrows move through the results, Enter opens the highlighted one and Escape closes the panel.
+- **On phones** the box is closed at first. The search button in the header opens it across the header, ready to type in. It closes after a choice, on Escape, with its "Close search" button, or when someone taps elsewhere.
 
 The search box on each table is separate. It filters that table only (see `docs/specs/layout.md`).

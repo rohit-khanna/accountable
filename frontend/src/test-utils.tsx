@@ -139,6 +139,18 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
   }
 }
 
+const media = new Set<() => void>()
+
+/** Gives the window a width, for the hooks in lib/narrow.ts. Use it inside `act` to change the width of a drawn page. */
+export function setWidth(width: number) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: width <= Number(query.match(/max-width: ([\d.]+)px/)?.[1] ?? 0),
+    addEventListener: (_type: string, listener: () => void) => media.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => media.delete(listener),
+  }))
+  for (const listener of media) listener()
+}
+
 /** A reply other than 200, such as a refused save. */
 export class Reply {
   constructor(

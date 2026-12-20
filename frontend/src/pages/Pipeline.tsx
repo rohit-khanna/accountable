@@ -12,17 +12,18 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import * as Menu from '@radix-ui/react-dropdown-menu'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { api } from '../api'
-import { DaysInStageChip, LateChip, OverdueChip } from '../components/Chips'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { CheckIcon, CrossIcon, kindLabel, MoreIcon, PersonIcon, PlusIcon } from '../components/Icons'
+import { CardBody, DealFacts } from '../components/DealCard'
+import { CheckIcon, CrossIcon, PlusIcon } from '../components/Icons'
 import { DealDialog } from '../components/RecordDialogs'
-import { formatDate, money, plural, toLocalInput } from '../lib/format'
-import { isOpen, moveKind, moveOptions, STAGES, stageInfo, stageLabel, usualProbability } from '../lib/stages'
+import StageView from '../components/StageView'
+import { money, plural } from '../lib/format'
+import { useNarrow } from '../lib/narrow'
+import { isOpen, moveKind, STAGES, stageInfo, stageLabel, usualProbability } from '../lib/stages'
 import type { Deal, Stage } from '../types'
 
 type Columns = Record<Stage, number[]>
@@ -43,6 +44,8 @@ interface Reopen {
 
 export default function Pipeline() {
   const client = useQueryClient()
+  const narrow = useNarrow()
+  const [params, setParams] = useSearchParams()
   const { data } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
   const deals = useMemo(() => new Map((data ?? []).map((d) => [d.id, d])), [data])
   const serverColumns = useMemo(() => toColumns(data ?? []), [data])
@@ -95,6 +98,8 @@ export default function Pipeline() {
   async function move(deal: Deal, stage: Stage, index?: number) {
     try {
       await api.moveDeal(deal.id, stage, index)
+      // With one stage on screen, the card is gone after a move, so say where it went.
+      if (narrow) setMessage(`${deal.name} moved to ${stageLabel(stage)}.`)
     } catch (e) {
       restore()
       setMessage((e as Error).message)
@@ -184,7 +189,7 @@ export default function Pipeline() {
   )
   const draggedDeal = dragging !== null ? deals.get(dragging) : undefined
 
-  return (
+  const desktopBoard = (
     <>
       <div className="ptop">
         <h1>Pipeline</h1>
@@ -244,6 +249,25 @@ export default function Pipeline() {
         <DragOverlay>{draggedDeal && <CardBody deal={draggedDeal} overlay />}</DragOverlay>
       </DndContext>
       {hovered && dragging === null && <DetailsPanel {...hovered} />}
+    </>
+  )
+  // The chosen stage is in the address, so going back from a deal returns to it.
+  const chosen = STAGES.find((s) => s.id === params.get('stage'))?.id ?? STAGES[0].id
+
+  return (
+    <>
+      {narrow ? (
+        <StageView
+          stage={chosen}
+          deals={columns[chosen].map((id) => deals.get(id)).filter((d) => d !== undefined)}
+          figures={figures}
+          onChoose={(stage) => setParams({ stage }, { replace: true })}
+          onAdd={() => setDialog(<DealDialog stage={chosen} onClose={() => setDialog(null)} />)}
+          onMove={request}
+        />
+      ) : (
+        desktopBoard
+      )}
       {reopen && (
         <ConfirmDialog
           open
@@ -254,6 +278,7 @@ export default function Pipeline() {
           onConfirm={async () => {
             await api.reopenDeal(reopen.deal.id, reopen.stage)
             setReopen(null)
+            if (narrow) setMessage(`${reopen.deal.name} reopened as a new deal at ${stageLabel(reopen.stage)}.`)
             await refresh()
           }}
         />
@@ -362,78 +387,6 @@ function Card({
   )
 }
 
-function CardBody({
-  deal,
-  overlay,
-  onMove,
-}: {
-  deal: Deal
-  overlay?: boolean
-  onMove?: (deal: Deal, stage: Stage) => void
-}) {
-  const open = isOpen(deal.stage)
-  const body = (
-    <>
-      <div className="c-top">
-        <Link to={`/deals/${deal.id}`} className="c-name">
-          {deal.name}
-        </Link>
-        {onMove && (
-          <Menu.Root>
-            <Menu.Trigger className="c-menu" aria-label={`Move ${deal.name} to another stage`}>
-              <MoreIcon size={18} />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content className="menu" align="end" sideOffset={4}>
-                <Menu.Label className="menu-label">Move to</Menu.Label>
-                {moveOptions(deal.stage).map((s) => (
-                  <Menu.Item key={s} className="menu-item" onSelect={() => onMove(deal, s)}>
-                    {stageLabel(s)}
-                  </Menu.Item>
-                ))}
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
-        )}
-      </div>
-      <Link to={`/organizations/${deal.organization_id}`} className="c-org">
-        {deal.organization_name}
-      </Link>
-      <div className="c-figs">
-        <span className="c-val">{money(deal.value)}</span>
-        <span className="c-prob">{deal.probability}%</span>
-      </div>
-      <div className="c-date">
-        {open
-          ? deal.planned_close_date
-            ? `Close ${formatDate(deal.planned_close_date, deal.time_zone)}`
-            : 'No close date'
-          : `Closed ${formatDate(deal.actual_close_date, deal.time_zone)}`}
-      </div>
-      {open && (
-        <div className="c-row">
-          {deal.days_in_stage !== null && <DaysInStageChip days={deal.days_in_stage} />}
-          {deal.late && <LateChip />}
-        </div>
-      )}
-      <div className="c-who">
-        <PersonIcon size={14} />
-        {deal.main_contact_id ? (
-          <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
-        ) : (
-          <span className="none">No main contact</span>
-        )}
-      </div>
-      {deal.reopened_from_id && (
-        <div className="c-re">
-          Reopened from <Link to={`/deals/${deal.reopened_from_id}`}>{deal.reopened_from_name}</Link>
-        </div>
-      )}
-    </>
-  )
-  return overlay ? <div className="card overlay-card">{body}</div> : body
-}
-
 function DetailsPanel({ deal, rect, left }: { deal: Deal; rect: DOMRect; left: boolean }) {
   const style = left
     ? { position: 'fixed' as const, top: rect.top - 6, left: rect.left - 280 }
@@ -447,61 +400,7 @@ function DetailsPanel({ deal, rect, left }: { deal: Deal; rect: DOMRect; left: b
       data-side={left ? 'left' : 'right'}
     >
       <div className="pop-h">{deal.name}</div>
-      <dl>
-        <div className="pr">
-          <dt>Expected revenue</dt>
-          <dd>
-            <span className="mono">{money(deal.expected_revenue)}</span>
-            <span className="pm">
-              {money(deal.value)} at {deal.probability}%
-            </span>
-          </dd>
-        </div>
-        <div className="pr">
-          <dt>Main contact</dt>
-          <dd>
-            {deal.main_contact_name ?? <span className="pm">None</span>}
-            {deal.main_contact_job_title && <span className="pm">{deal.main_contact_job_title}</span>}
-          </dd>
-        </div>
-        <div className="pr">
-          <dt>Last activity</dt>
-          <dd>
-            {deal.last_activity ? (
-              `${kindLabel(deal.last_activity.kind)}, ${formatDate(toLocalInput(deal.last_activity.happened_at, deal.time_zone).slice(0, 10), deal.time_zone)}`
-            ) : (
-              <span className="pm">None yet</span>
-            )}
-          </dd>
-        </div>
-        {isOpen(deal.stage) ? (
-          <div className="pr">
-            <dt>Next follow-up</dt>
-            <dd>
-              {deal.next_follow_up ? (
-                <>
-                  {deal.next_follow_up.description}
-                  <span className="pm">{formatDate(deal.next_follow_up.date, deal.time_zone)}</span>
-                  {deal.next_follow_up.overdue && (
-                    <span style={{ display: 'block', marginTop: 4 }}>
-                      <OverdueChip />
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span className="pm">None set</span>
-              )}
-            </dd>
-          </div>
-        ) : (
-          <div className="pr">
-            <dt>Time to close</dt>
-            <dd>
-              {deal.days_to_close !== null ? plural(deal.days_to_close, 'day') : <span className="pm">Not known</span>}
-            </dd>
-          </div>
-        )}
-      </dl>
+      <DealFacts deal={deal} />
     </div>
   )
 }

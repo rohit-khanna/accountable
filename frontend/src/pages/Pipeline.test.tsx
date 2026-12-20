@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeDeal, refuse, renderApp } from '../test-utils'
+import { fakeApi, makeDeal, refuse, renderApp, setWidth } from '../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -128,4 +128,53 @@ test('adding a deal from a column starts at that stage', async () => {
   expect(within(dialog).getByLabelText(/stage/i)).toHaveValue('negotiation')
   await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('on small screens, one stage shows at a time, and the address picks it', async () => {
+  setWidth(375)
+  fakeApi({ 'GET /deals': [proposal, fresh, won] })
+  const { user } = renderApp('/pipeline?stage=proposal')
+  expect(await screen.findByRole('button', { name: 'Proposal 1 deals' })).toHaveAttribute('aria-pressed', 'true')
+  const stages = within(screen.getByRole('group', { name: 'Stage' })).getAllByRole('button')
+  expect(stages.map((b) => b.textContent)).toEqual([
+    'New 1 deals',
+    'Qualified 0 deals',
+    'Proposal 1 deals',
+    'Negotiation 0 deals',
+    'Won 1 deals',
+    'Lost 0 deals',
+  ])
+  expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['Acme renewal'])
+  expect(screen.getByTestId('total-proposal')).toHaveTextContent('$12,000')
+
+  await user.click(screen.getByRole('button', { name: 'New 1 deals' }))
+  expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['Pilot'])
+  await user.click(screen.getByRole('button', { name: 'Lost 0 deals' }))
+  expect(screen.getByText('No deals in Lost.')).toBeInTheDocument()
+})
+
+test('on small screens, Details holds the same facts as the desktop panel', async () => {
+  fakeApi({ 'GET /deals': [proposal] })
+  renderApp('/pipeline')
+  fireEvent.mouseEnter(await screen.findByRole('article', { name: 'Acme renewal' }))
+  const facts = screen.getByRole('tooltip').querySelector('dl')?.textContent
+  cleanup()
+
+  setWidth(375)
+  renderApp('/pipeline?stage=proposal')
+  const details = (await screen.findByText('Details')).closest('details')
+  expect(facts).toContain('Send the quote')
+  expect(details?.querySelector('dl')?.textContent).toBe(facts)
+})
+
+test('on small screens, a message says where a moved deal went', async () => {
+  setWidth(375)
+  const api = fakeApi({ 'GET /deals': [proposal], 'POST /deals/10/move': proposal })
+  const { user } = renderApp('/pipeline?stage=proposal')
+  const trigger = await screen.findByRole('button', { name: 'Move to another stage: Acme renewal' })
+  trigger.focus()
+  await user.keyboard('{Enter}')
+  await user.click(await screen.findByRole('menuitem', { name: 'Won' }))
+  expect(await screen.findByText('Acme renewal moved to Won.')).toHaveClass('toast')
+  expect(api.sent('POST', '/deals/10/move')[0].body).toEqual({ stage: 'won', index: null })
 })
