@@ -6,6 +6,8 @@ import App from './App'
 import { onSignedOut, startSession } from './lib/session'
 import { startTheme } from './lib/theme'
 import './styles/brand.css'
+// Last, so its rules win over the desktop ones.
+import './styles/narrow.css'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false } },

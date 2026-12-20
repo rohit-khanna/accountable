@@ -3,6 +3,13 @@ import { SIGNED_IN } from './helpers'
 
 const WEB_PORT = 5183
 const STARTUP_TIMEOUT_MS = 60_000
+const SMALL_SCREENS = 'mobile.spec.ts'
+const small = (width: number, height: number) => ({
+  storageState: SIGNED_IN,
+  viewport: { width, height },
+  hasTouch: true,
+  isMobile: true,
+})
 
 export default defineConfig({
   testDir: '.',
@@ -22,7 +29,9 @@ export default defineConfig({
   // Sign in once, and start every other test signed in.
   projects: [
     { name: 'sign in', testMatch: 'auth.setup.ts' },
-    { name: 'tests', use: { storageState: SIGNED_IN }, dependencies: ['sign in'] },
+    { name: 'tests', testIgnore: SMALL_SCREENS, use: { storageState: SIGNED_IN }, dependencies: ['sign in'] },
+    { name: 'phone', testMatch: SMALL_SCREENS, use: small(375, 667), dependencies: ['sign in'] },
+    { name: 'tablet', testMatch: SMALL_SCREENS, use: small(768, 1024), dependencies: ['sign in'] },
   ],
   webServer: {
     command: 'npm run dev:test',

@@ -7,7 +7,7 @@
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: the coding standards. Follow them when writing code.
-- `docs/changes/<branch name>/`: one folder per change, named after its branch, with its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current branch's folder. Folders for other changes are history: don't read them.
+- `docs/changes/<branch name>/`: one folder per change, named after its branch, with its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current branch's folder. If the branch collects several changes, such as `feat/further-changes`, read the folders that `git diff --stat master...HEAD` shows it added. Folders for other changes are history: don't read them.
 
 When a change affects what the spec says, update the area files it affects in the same change. Update `docs/spec.md` too if its summary or index is no longer right.
 

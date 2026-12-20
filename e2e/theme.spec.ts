@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test'
-import { expect, openUserMenu, signInAs, signOut, TEST_EMAIL, test, watchConsole } from './helpers'
+import type { Locator, Page } from '@playwright/test'
+import { column, expect, openUserMenu, signInAs, signOut, TEST_EMAIL, test, watchConsole } from './helpers'
 
 const LIGHT_PAGE = 'rgb(240, 244, 245)'
 const DARK_PAGE = 'rgb(4, 35, 46)'
@@ -101,4 +101,38 @@ test('the pipeline follows the mode', async ({ page }) => {
   await page.goto('/pipeline')
   await goDark(page)
   await expect(page.getByRole('region', { name: 'Won' }).locator('.col-h')).toHaveCSS('background-color', SEA_MIST)
+})
+
+const STAGE_NAMES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost']
+
+/** The fill and text color of each stage's element, once it is on the page. */
+async function stageColors(find: (stage: string) => Locator) {
+  const colors: Record<string, string[]> = {}
+  for (const stage of STAGE_NAMES) {
+    await expect(find(stage)).toBeVisible()
+    colors[stage] = await find(stage).evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.backgroundColor, style.color]
+    })
+  }
+  return colors
+}
+
+test('stage chips have the colors of their pipeline column header, in both modes', async ({ page }) => {
+  const chip = (stage: string) =>
+    page
+      .getByRole('table')
+      .locator('.chip')
+      .filter({ hasText: new RegExp(`^${stage}$`) })
+      .first()
+  const header = (stage: string) => column(page, stage).locator('.col-h')
+  await page.goto('/deals')
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') await goDark(page)
+    await expect(html(page)).toHaveAttribute('data-theme', theme)
+    await page.goto('/deals')
+    const chips = await stageColors(chip)
+    await page.goto('/pipeline')
+    expect(chips, theme).toEqual(await stageColors(header))
+  }
 })

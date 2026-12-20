@@ -9,6 +9,7 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { type ReactNode, useMemo, useState } from 'react'
+import { useNarrow } from '../lib/narrow'
 import { PlusIcon, SearchIcon } from './Icons'
 
 export interface Column<T> {
@@ -29,6 +30,8 @@ interface Props<T extends { id: number }> {
   label: string
   rows: T[]
   columns: Column<T>[]
+  /** What a record shows in the list that replaces the table on small screens. Its first link opens the record. */
+  item: (row: T) => ReactNode
   addLabel: string
   onAdd: () => void
   onEdit: (row: T) => void
@@ -44,10 +47,11 @@ const features = tableFeatures({
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text, basic: sortFn_basic },
 })
 
-/** Shared table: search, sort, add, edit, delete and an empty state. */
+/** Shared table: search, sort, add, edit, delete and an empty state. On small screens it is a list. */
 export default function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { label, rows, columns, addLabel, onAdd, onEdit, onDelete, rowName, tools } = props
+  const { label, rows, columns, item, addLabel, onAdd, onEdit, onDelete, rowName, tools } = props
   const [search, setSearch] = useState('')
+  const narrow = useNarrow()
 
   const defs = useMemo(
     () =>
@@ -88,6 +92,8 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
   })
 
   const visible = table.getRowModel().rows
+  // Records come from the server in name order, which is the first column.
+  const sortedBy = columns.find((c) => table.getColumn(c.id)?.getIsSorted())?.id ?? columns[0].id
 
   return (
     <section className="panel" aria-label={label}>
@@ -109,56 +115,74 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
             {addLabel}
           </button>
         </div>
+        {narrow && (
+          <SortControls
+            columns={columns}
+            sortedBy={sortedBy}
+            descending={table.getColumn(sortedBy)?.getIsSorted() === 'desc'}
+            onSort={(id, descending) => table.getColumn(id)?.toggleSorting(descending)}
+          />
+        )}
       </div>
-      <table className="data">
-        <thead>
-          {table.getHeaderGroups().map((group) => (
-            <tr key={group.id}>
-              {group.headers.map((header) => (
-                <SortableHeader
-                  key={header.id}
-                  label={String(header.column.columnDef.header)}
-                  sorted={header.column.getIsSorted()}
-                  numeric={numeric.has(header.column.id)}
-                  onSort={header.column.getToggleSortingHandler()}
-                />
-              ))}
-              <th>
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {visible.map((row) => (
-            <tr key={row.id}>
-              {row.getAllCells().map((cell) => (
-                <td key={cell.id} className={numeric.has(cell.column.id) ? 'num' : undefined}>
-                  <table.FlexRender cell={cell} />
+      {narrow ? (
+        visible.length > 0 && (
+          <ul className="records" aria-label={`List of ${label.toLowerCase()}`}>
+            {visible.map((row) => (
+              <li key={row.id}>{item(row.original)}</li>
+            ))}
+          </ul>
+        )
+      ) : (
+        <table className="data">
+          <thead>
+            {table.getHeaderGroups().map((group) => (
+              <tr key={group.id}>
+                {group.headers.map((header) => (
+                  <SortableHeader
+                    key={header.id}
+                    label={String(header.column.columnDef.header)}
+                    sorted={header.column.getIsSorted()}
+                    numeric={numeric.has(header.column.id)}
+                    onSort={header.column.getToggleSortingHandler()}
+                  />
+                ))}
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {visible.map((row) => (
+              <tr key={row.id}>
+                {row.getAllCells().map((cell) => (
+                  <td key={cell.id} className={numeric.has(cell.column.id) ? 'num' : undefined}>
+                    <table.FlexRender cell={cell} />
+                  </td>
+                ))}
+                <td className="row-actions">
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => onEdit(row.original)}
+                    aria-label={`Edit ${rowName(row.original)}`}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn small danger"
+                    onClick={() => onDelete(row.original)}
+                    aria-label={`Delete ${rowName(row.original)}`}
+                  >
+                    Delete
+                  </button>
                 </td>
-              ))}
-              <td className="row-actions">
-                <button
-                  type="button"
-                  className="btn small"
-                  onClick={() => onEdit(row.original)}
-                  aria-label={`Edit ${rowName(row.original)}`}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="btn small danger"
-                  onClick={() => onDelete(row.original)}
-                  aria-label={`Delete ${rowName(row.original)}`}
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {visible.length === 0 && (
         <div className="empty" role="status">
           <strong>{rows.length === 0 ? `No ${label.toLowerCase()} yet` : 'Nothing matches your search'}</strong>
@@ -171,6 +195,39 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
         </p>
       )}
     </section>
+  )
+}
+
+/** Stands in for the column headings when the table is a list. */
+function SortControls({
+  columns,
+  sortedBy,
+  descending,
+  onSort,
+}: {
+  columns: { id: string; header: string }[]
+  sortedBy: string
+  descending: boolean
+  onSort: (id: string, descending: boolean) => void
+}) {
+  return (
+    <div className="sort">
+      <select aria-label="Sort by" value={sortedBy} onChange={(e) => onSort(e.target.value, false)}>
+        {columns.map((c) => (
+          <option key={c.id} value={c.id}>
+            Sort by {c.header.toLowerCase()}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        className="btn"
+        aria-label={descending ? 'Sort ascending' : 'Sort descending'}
+        onClick={() => onSort(sortedBy, !descending)}
+      >
+        {descending ? SORT_ARROW.desc : SORT_ARROW.asc}
+      </button>
+    </div>
   )
 }
 

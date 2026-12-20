@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { api } from '../api'
 import { LateChip, StageChip } from '../components/Chips'
 import DataTable, { type Column } from '../components/DataTable'
+import { closeText } from '../components/DealCard'
 import { DealDialog, DeleteDialog } from '../components/RecordDialogs'
 import { formatDate, money } from '../lib/format'
 import { STAGES, stageLabel } from '../lib/stages'
@@ -83,6 +84,17 @@ const columns: Column<Deal>[] = [
   },
 ]
 
+const item = (d: Deal) => (
+  <>
+    <Link to={`/deals/${d.id}`}>{d.name}</Link>
+    <b className="mono">{money(d.value)}</b>
+    <span className="sub">{d.organization_name}</span>
+    <StageChip stage={d.stage} />
+    <span className="sub">{closeText(d)}</span>
+    {d.late && <LateChip />}
+  </>
+)
+
 export default function Deals() {
   const { data } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
   const [dialog, setDialog] = useState<ReactNode>(null)
@@ -97,6 +109,7 @@ export default function Deals() {
           label="Deals"
           rows={data}
           columns={columns}
+          item={item}
           addLabel="Add deal"
           rowName={(d) => d.name}
           onAdd={() => setDialog(<DealDialog onClose={close} />)}

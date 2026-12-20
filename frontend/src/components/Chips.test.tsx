@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { DaysInStageChip, LateChip, OverdueChip, StageChip, StatusChip } from './Chips'
 
-test('stage chips say the stage name', () => {
+test('stage chips say the stage name in the stage colors, with an icon for Won and Lost only', () => {
   for (const [stage, label] of [
     ['new', 'New'],
     ['qualified', 'Qualified'],
@@ -11,8 +11,10 @@ test('stage chips say the stage name', () => {
     ['won', 'Won'],
     ['lost', 'Lost'],
   ] as const) {
-    render(<StageChip stage={stage} />)
-    expect(screen.getByText(label)).toBeInTheDocument()
+    const { container } = render(<StageChip stage={stage} />)
+    expect(screen.getByText(label)).toHaveClass('chip', 'stage', `chip-${stage}`)
+    expect(container.querySelector('.dot')).toBeNull()
+    expect(container.querySelectorAll('svg')).toHaveLength(stage === 'won' || stage === 'lost' ? 1 : 0)
   }
 })
 

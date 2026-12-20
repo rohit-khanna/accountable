@@ -40,7 +40,9 @@ def dashboard(conn: DbConn):
 
     # Months are counted back from each deal's own "this month", in its organization's zone.
     # The labels are US Eastern months, so near a month's end a deal can count one month ahead of them.
-    month_list: list[dict[str, Any]] = [{"month": k, "revenue": 0, "won": 0, "lost": 0} for k in month_keys]
+    month_list: list[dict[str, Any]] = [
+        {"month": k, "revenue": 0, "lost_value": 0, "won": 0, "lost": 0} for k in month_keys
+    ]
     won_last = {"revenue": 0, "count": 0}
     open_value = open_expected = open_count = 0
     funnel: dict[str, dict[str, Any]] = {s: {"stage": s, "count": 0, "value": 0} for s in rules.FUNNEL_STAGES}
@@ -56,8 +58,7 @@ def dashboard(conn: DbConn):
             if 0 <= back < len(month_list):
                 month = month_list[-1 - back]
                 month[d["stage"]] += 1
-                if d["stage"] == "won":
-                    month["revenue"] += d["value"]
+                month["revenue" if d["stage"] == "won" else "lost_value"] += d["value"]
             if back == 1 and d["stage"] == "won":
                 won_last["revenue"] += d["value"]
                 won_last["count"] += 1
@@ -87,6 +88,7 @@ def dashboard(conn: DbConn):
         "won_last_month": won_last,
         "months": month_list,
         "revenue_total": sum(m["revenue"] for m in month_list),
+        "lost_value_total": sum(m["lost_value"] for m in month_list),
         "won_total": sum(m["won"] for m in month_list),
         "lost_total": sum(m["lost"] for m in month_list),
         "best_month": best["month"] if best["revenue"] > 0 else None,

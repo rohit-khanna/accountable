@@ -2,6 +2,8 @@
 
 Part of the spec: see `docs/spec.md` for the summary and the index.
 
+This describes the board from 1280 px wide. "Smaller screens" at the end says what differs below that.
+
 - One column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost. The board fits the screen width and each column scrolls on its own.
 - A bar above the board shows the total value and expected revenue of all open deals. Won and Lost deals don't count toward it.
 - Each column header shows the stage name, the number of deals, their total value and their expected revenue. Won and Lost show their own totals, which don't count toward the board's totals.
@@ -16,3 +18,14 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 - **Card menu:** a "Move to" menu lists the stages the deal can move to. A deal moved this way goes to the top of the new column.
 - **Add in a column:** each column has an "Add deal" button that opens the deal form with that stage set. The new deal goes to the top of the column.
 - **Keyboard:** cards are reachable with Tab. The menu gives a way to change stage without a mouse. If the drag library supports it, moving cards with the keyboard is a bonus.
+
+## Smaller screens
+
+Below 1280 px, the pipeline shows one stage at a time, and cards are not dragged.
+
+- Six buttons, three per row, show every stage with its number of deals. The chosen one takes its stage color. It is New at first.
+- The choice is kept in the address, for example `/pipeline?stage=proposal`, so going back from a deal returns to the same stage.
+- Below the buttons are the stage's total value and expected revenue, then its cards. The totals of the whole board are not shown.
+- "Add deal", beside the title, opens the deal form with the chosen stage set.
+- Each card has a "Details" control, which opens the same facts as the details panel, and a "Move to" button, which opens the same menu as on a desktop.
+- After a move, a message says where the deal went, for example "Acme renewal moved to Won.", because its card leaves the screen.

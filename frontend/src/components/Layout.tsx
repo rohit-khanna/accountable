@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from 'react-router'
+import { usePhone } from '../lib/narrow'
 import { DashboardIcon, DealIcon, Logo, OrganizationIcon, PersonIcon, PipelineIcon } from './Icons'
 import SearchBox from './SearchBox'
+import Today from './Today'
 import UserMenu from './UserMenu'
 
 const LINKS = [
@@ -12,31 +14,30 @@ const LINKS = [
 ]
 
 export default function Layout({ email }: { email: string }) {
+  const phone = usePhone()
   return (
-    <div className="shell">
-      <aside className="rail">
+    <>
+      <header className="topbar">
         <NavLink to="/" className="mark" aria-label="Accountable, go to the dashboard">
           <Logo />
-          <span className="wm">Accountable</span>
+          <span>Accountable</span>
         </NavLink>
         <nav aria-label="Main" className="nav">
           {LINKS.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-a${isActive ? ' on' : ''}`}>
-              <Icon size={20} />
-              <span>{label}</span>
+              <Icon size={18} />
+              <span data-label={label}>{label}</span>
             </NavLink>
           ))}
         </nav>
-      </aside>
-      <div className="content">
-        <header className="topbar">
-          <SearchBox />
-          <UserMenu email={email} />
-        </header>
-        <main className="main">
-          <Outlet />
-        </main>
-      </div>
-    </div>
+        <SearchBox />
+        {/* A phone has no room for the date here, so the Dashboard shows it. */}
+        {!phone && <Today />}
+        <UserMenu email={email} />
+      </header>
+      <main className="main">
+        <Outlet />
+      </main>
+    </>
   )
 }

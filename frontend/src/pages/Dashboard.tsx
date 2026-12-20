@@ -4,7 +4,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   LabelList,
   ReferenceLine,
   ResponsiveContainer,
@@ -16,10 +15,16 @@ import { api } from '../api'
 import { OverdueChip } from '../components/Chips'
 import { KindIcon } from '../components/Icons'
 import { EntrySource } from '../components/Timeline'
-import { formatDate, formatDateTime, longDate, money, moneyShort, monthName, plural } from '../lib/format'
+import Today from '../components/Today'
+import { formatDate, formatDateTime, money, moneyShort, monthName, plural } from '../lib/format'
+import { usePhone } from '../lib/narrow'
 import { stageInfo } from '../lib/stages'
 import { readToken, useTheme } from '../lib/theme'
 import type { Entry, Dashboard as Figures } from '../types'
+
+/** Places in the dashboard's list of 12 months, which ends with this one. */
+const THIS_MONTH = 11
+const LAST_MONTH = THIS_MONTH - 1
 
 /** Chart colors from the tokens. Recharts draws SVG attributes, where var() is not reliable, so it needs the values. */
 function useChartColors() {
@@ -30,29 +35,37 @@ function useChartColors() {
     muted: readToken('--muted'),
     green: readToken('--green'),
     grey: readToken('--grey'),
+    faint: readToken('--faint'),
     line: readToken('--line'),
     cursor: readToken('--bg'),
     soFar: readToken('--so-far'),
     panel: readToken('--panel'),
     tooltipLine: readToken('--tooltip-line'),
-    tooltipText: readToken('--tooltip-text'),
   }
 }
 
 export default function Dashboard() {
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
+  const phone = usePhone()
   if (!data) return <p className="loading">Loading the dashboard...</p>
-  const last = monthName(data.months[10].month, 'long')
+  const last = monthName(data.months[LAST_MONTH].month, 'long')
 
   return (
     <>
-      <div className="page-h" style={{ justifyContent: 'flex-start', alignItems: 'baseline' }}>
+      <div className="page-h">
         <h1>Dashboard</h1>
-        <span className="sub-t">{longDate(data.today)}</span>
+        {phone && <Today />}
       </div>
       <div className="dash">
         <div className="stack">
+          <RevenueHeadline data={data} />
           <section className="panel kpis" aria-label="Key figures">
+            <Kpi
+              label="Deals won this month"
+              value={String(data.won_this_month.count)}
+              note={`${last}: ${data.won_last_month.count}`}
+              testid="kpi-won-count"
+            />
             <Kpi
               label="Open pipeline"
               value={money(data.open_value)}
@@ -64,18 +77,6 @@ export default function Dashboard() {
               value={money(data.open_expected)}
               note="Value times probability"
               testid="kpi-expected"
-            />
-            <Kpi
-              label="Revenue won this month"
-              value={money(data.won_this_month.revenue)}
-              note={`${last}: ${money(data.won_last_month.revenue)}`}
-              testid="kpi-won-revenue"
-            />
-            <Kpi
-              label="Deals won this month"
-              value={String(data.won_this_month.count)}
-              note={`${last}: ${data.won_last_month.count}`}
-              testid="kpi-won-count"
             />
           </section>
           <RevenueChart data={data} />
@@ -130,42 +131,134 @@ function Kpi({ label, value, note, testid }: { label: string; value: string; not
   )
 }
 
+/** This month's revenue, compared with the whole of last month. */
+function RevenueHeadline({ data }: { data: Figures }) {
+  const last = monthName(data.months[LAST_MONTH].month, 'long')
+  const won = data.won_this_month.revenue
+  const wonLast = data.won_last_month.revenue
+  const share = Math.round((won / wonLast) * 100)
+  return (
+    <section className="panel headline" aria-labelledby="headline-h">
+      <div>
+        <h2 id="headline-h">Revenue won in {monthName(data.months[THIS_MONTH].month, 'long')} so far</h2>
+        <div className="amount" data-testid="kpi-won-revenue">
+          {money(won)}
+        </div>
+      </div>
+      {wonLast === 0 ? (
+        <div className="sub">Nothing was won in {last}</div>
+      ) : (
+        <div>
+          <div className="track" aria-hidden="true" data-testid="headline-bar">
+            <div style={{ width: `${Math.min(share, 100)}%` }} />
+          </div>
+          <div className="sub">
+            {share}% of {last}'s total, <span className="mono">{money(wonLast)}</span>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+type MonthRow = Figures['months'][number] & { label: string }
+type Box = { x: number; y: number; width: number; height: number }
+
+/** The space between the won and lost parts of a column. */
+const PART_GAP = 2
+
+/** One part of a column: a flat base, and a rounded top if nothing sits on it. */
+function ColumnPart({ x, y, width, height, fill, rounded }: Box & { fill: string; rounded: boolean }) {
+  if (height <= 0) return null
+  const r = rounded ? Math.min(4, height) : 0
+  return (
+    <path
+      d={`M${x} ${y + height}V${y + r}q0 ${-r} ${r} ${-r}h${width - 2 * r}q${r} 0 ${r} ${r}V${y + height}Z`}
+      fill={fill}
+    />
+  )
+}
+
+function MonthTip({ month, current }: { month?: MonthRow; current: string }) {
+  if (!month) return null
+  return (
+    <div className="chart-tip" role="status" data-testid="month-tip">
+      <b>
+        {monthName(month.month, 'long')} {month.month.slice(0, 4)}
+        {month.month === current && ' so far'}
+      </b>
+      <span>
+        <i className="key" />
+        Won
+      </span>
+      <span className="mono">{money(month.revenue)}</span>
+      <span>
+        <i className="key lost" />
+        Lost
+      </span>
+      <span className="mono">{money(month.lost_value)}</span>
+    </div>
+  )
+}
+
 function RevenueChart({ data }: { data: Figures }) {
   const c = useChartColors()
-  const current = data.months[data.months.length - 1].month
-  const rows = data.months.map((m) => ({ ...m, label: monthName(m.month) }))
-  const year = current.slice(0, 4)
+  const phone = usePhone()
+  const current = data.months[THIS_MONTH].month
+  const rows: MonthRow[] = data.months.map((m) => ({
+    ...m,
+    label: monthName(m.month, phone ? 'narrow' : 'short'),
+  }))
   const summary =
-    `Revenue won by month over the last 12 months, ${money(data.revenue_total)} in total.` +
+    `Value of deals won and lost by month over the last 12 months, ${money(data.revenue_total)} won and ${money(data.lost_value_total)} lost.` +
     (data.best_month
-      ? ` Best month ${monthName(data.best_month, 'long')}, ${money(data.months.find((m) => m.month === data.best_month)?.revenue ?? 0)}.`
+      ? ` Best month ${monthName(data.best_month, 'long')}, ${money(data.months.find((m) => m.month === data.best_month)?.revenue ?? 0)} won.`
       : '') +
-    ` ${monthName(current, 'long')} so far ${money(data.months[data.months.length - 1].revenue)}.`
+    ` ${monthName(current, 'long')} so far ${money(data.months[THIS_MONTH].revenue)} won.`
 
   return (
     <section className="panel" aria-labelledby="revenue-h">
-      <div className="ph">
-        <h2 id="revenue-h">Revenue won by month</h2>
-        <span className="sub">
-          Last 12 months to {monthName(current)} {year},{' '}
-          <span className="mono" data-testid="revenue-total">
-            {money(data.revenue_total)}
-          </span>{' '}
-          in total
-        </span>
+      <div className="chart-h">
+        <div>
+          <h2 id="revenue-h">Won and lost by month</h2>
+          <span className="sub">Value of deals closed, last 12 months</span>
+        </div>
+        <div className="chart-keys">
+          <div>
+            <i className="key" />
+            Won
+            <b className="mono" data-testid="revenue-total">
+              {money(data.revenue_total)}
+            </b>
+          </div>
+          <div>
+            <i className="key lost" />
+            Lost
+            <b className="mono" data-testid="lost-value-total">
+              {money(data.lost_value_total)}
+            </b>
+          </div>
+        </div>
       </div>
-      <div className="chart-wrap" role="img" aria-label={summary} data-testid="revenue-chart">
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={rows} margin={{ top: 24, right: 70, left: 0, bottom: 0 }} accessibilityLayer={false}>
+      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls, and this is a chart. */}
+      <div className="chart-wrap" role="group" aria-label={summary} data-testid="revenue-chart">
+        <ResponsiveContainer width="100%" height={280}>
+          <BarChart
+            data={rows}
+            margin={{ top: phone ? 8 : 36, right: phone ? 0 : 8, left: 0, bottom: 0 }}
+            barCategoryGap={phone ? '20%' : '30%'}
+            aria-label="Press the left and right arrow keys to read each month"
+          >
             <defs>
-              <pattern id="soFar" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="7" height="7" fill={c.soFar} />
-                <rect width="2.5" height="7" fill={c.green} />
+              <pattern id="soFar" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill={c.soFar} />
+                <rect width="3" height="6" fill={c.green} />
               </pattern>
             </defs>
             <CartesianGrid vertical={false} stroke={c.line} />
             <XAxis
               dataKey="label"
+              interval={0}
               tickLine={false}
               axisLine={{ stroke: c.grey }}
               tick={({ x, y, payload }) => (
@@ -174,8 +267,8 @@ function RevenueChart({ data }: { data: Figures }) {
                   y={Number(y) + 12}
                   textAnchor="middle"
                   fontSize={12}
-                  fill={payload.index === 11 ? c.ink : c.muted}
-                  fontWeight={payload.index === 11 ? 700 : 400}
+                  fill={payload.index === THIS_MONTH ? c.ink : c.muted}
+                  fontWeight={payload.index === THIS_MONTH ? 700 : 400}
                 >
                   {payload.value}
                 </text>
@@ -183,74 +276,84 @@ function RevenueChart({ data }: { data: Figures }) {
             />
             <YAxis
               tickFormatter={moneyShort}
+              tickCount={3}
               tickLine={false}
               axisLine={false}
-              width={56}
+              width={48}
               tick={{ fontFamily: 'JetBrains Mono', fontSize: 11, fill: c.muted }}
             />
             <Tooltip
-              cursor={{ fill: c.cursor }}
-              contentStyle={{ background: c.panel, borderColor: c.tooltipLine }}
-              itemStyle={{ color: c.tooltipText }}
-              formatter={(v) => [money(Number(v)), 'Revenue won']}
-              labelFormatter={(_l, p) => (p?.[0] ? monthName(p[0].payload.month, 'long') : '')}
+              cursor={{ fill: c.cursor, stroke: 'none', radius: 8 }}
+              // Clear of the highlighted column, which is up to about 90 px wide.
+              offset={40}
+              isAnimationActive={false}
+              content={({ active, payload }) => (
+                <MonthTip month={active ? payload?.[0]?.payload : undefined} current={current} />
+              )}
             />
-            <Bar dataKey="revenue" radius={[3, 3, 0, 0]} maxBarSize={40} isAnimationActive={false}>
-              {rows.map((m) => (
-                <Cell
-                  key={m.month}
-                  fill={m.month === current ? 'url(#soFar)' : c.green}
-                  stroke={m.month === current ? c.green : undefined}
-                  strokeWidth={m.month === current ? 1.5 : 0}
-                />
-              ))}
-              <LabelList
-                dataKey="revenue"
-                content={(props) => {
-                  const { x, y, width, index } = props as {
-                    x: number
-                    y: number
-                    width: number
-                    index: number
-                  }
-                  const m = rows[index]
-                  if (m.month === current) {
+            <Bar
+              dataKey="revenue"
+              stackId="value"
+              maxBarSize={36}
+              isAnimationActive={false}
+              shape={(props: unknown) => {
+                const { payload: m, ...box } = props as Box & { payload: MonthRow }
+                return (
+                  <ColumnPart
+                    {...box}
+                    fill={m.month === current ? 'url(#soFar)' : c.green}
+                    rounded={m.lost_value === 0}
+                  />
+                )
+              }}
+            />
+            <Bar
+              dataKey="lost_value"
+              stackId="value"
+              maxBarSize={36}
+              isAnimationActive={false}
+              shape={(props: unknown) => {
+                const { payload: m, ...box } = props as Box & { payload: MonthRow }
+                const gap = m.revenue > 0 ? PART_GAP : 0
+                return <ColumnPart {...box} height={box.height - gap} fill={c.faint} rounded />
+              }}
+            >
+              {/* A phone has no room for amounts on the columns. Tapping a month shows them. */}
+              {!phone && (
+                <LabelList
+                  dataKey="lost_value"
+                  content={(props) => {
+                    const { x, y, width, index } = props as Box & { index: number }
+                    const m = rows[index]
+                    const isCurrent = m.month === current
+                    if (!isCurrent && m.month !== data.best_month) return null
+                    const mid = x + width / 2
                     return (
-                      <g>
+                      <g textAnchor="middle" fontSize={12}>
                         <text
-                          x={x + width + 8}
-                          y={Math.min(y, 200) + 4}
+                          x={mid}
+                          y={y - (isCurrent ? 24 : 9)}
                           fontFamily="JetBrains Mono"
-                          fontSize={12}
                           fontWeight={600}
                           fill={c.ink}
                         >
                           {money(m.revenue)}
+                          {!isCurrent && (
+                            <tspan fontFamily="Instrument Sans" fontWeight={500}>
+                              {' won'}
+                            </tspan>
+                          )}
                         </text>
-                        <text x={x + width + 8} y={Math.min(y, 200) + 19} fontSize={12} fill={c.muted}>
-                          so far
-                        </text>
+                        {isCurrent && (
+                          <text x={mid} y={y - 9} fill={c.muted}>
+                            so far
+                          </text>
+                        )}
                       </g>
                     )
-                  }
-                  if (m.month === data.best_month) {
-                    return (
-                      <text
-                        x={x + width / 2}
-                        y={y - 8}
-                        textAnchor="middle"
-                        fontFamily="JetBrains Mono"
-                        fontSize={12}
-                        fontWeight={600}
-                        fill={c.ink}
-                      >
-                        {money(m.revenue)}
-                      </text>
-                    )
-                  }
-                  return null
-                }}
-              />
+                  }}
+                />
+              )}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

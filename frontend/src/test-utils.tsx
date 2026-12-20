@@ -107,6 +107,7 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
   const months = Array.from({ length: 12 }, (_, i) => ({
     month: `2026-${String(i + 1).padStart(2, '0')}`,
     revenue: (i + 1) * 1000,
+    lost_value: (i % 2) * 500,
     won: i % 3,
     lost: i % 2,
   }))
@@ -120,6 +121,7 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
     won_last_month: { revenue: 11000, count: 1 },
     months,
     revenue_total: 78000,
+    lost_value_total: 3000,
     won_total: 12,
     lost_total: 6,
     best_month: '2026-12',
@@ -135,6 +137,18 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
     recent: [],
     ...fields,
   }
+}
+
+const media = new Set<() => void>()
+
+/** Gives the window a width, for the hooks in lib/narrow.ts. Use it inside `act` to change the width of a drawn page. */
+export function setWidth(width: number) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: width <= Number(query.match(/max-width: ([\d.]+)px/)?.[1] ?? 0),
+    addEventListener: (_type: string, listener: () => void) => media.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => media.delete(listener),
+  }))
+  for (const listener of media) listener()
 }
 
 /** A reply other than 200, such as a refused save. */

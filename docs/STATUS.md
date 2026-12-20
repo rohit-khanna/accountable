@@ -46,6 +46,18 @@
 
 - Open items from `docs/INDEPENDENT_REVIEW.md` fixed: `README.md` now says to turn off sign-ups and use ES256 signing keys in Supabase, `docs/specs/layout.md` says the user menu shows the person's email, and `.vscode/settings.json` is no longer in git.
 
+- Intents, mockups and plans written for the four requested changes: `stage-chip-colors`, `top-nav`, `dashboard-revenue` and `mobile-view`, each in `docs/changes/<name>/`. All four are built (see below).
+
+- Stage chips match the pipeline, following `docs/changes/stage-chip-colors/plan.md`. A stage's chip now has the same fill and text color as its pipeline column header, in both modes, and both take their colors from one block per stage in `brand.css`. The dot is gone, and Won and Lost keep their icons.
+
+- Navigation moved to the top, following `docs/changes/top-nav/plan.md`. One bar replaces the left menu bar and the old top bar: the logo, the five links, the search box, today's full date and the initials button. It stays in view while the page scrolls, and the pages use the full width. The date moved there from the Dashboard title. Corners are slightly tighter across the app, from three tokens in `brand.css`.
+
+- Dashboard puts this month's revenue first, following `docs/changes/dashboard-revenue/plan.md`. A Midnight panel at the top shows the revenue won so far this month at 56 px, compared with the whole of last month. The other three key figures are in a smaller strip. The revenue chart is now "Won and lost by month", with the value of lost deals stacked on the revenue; `/dashboard` returns that value per month and in total. The arrow keys move between the months of the chart.
+
+- Mobile view built, following `docs/changes/mobile-view/plan.md`. The app works from 375 px wide, on phones and tablets. Below 1280 px, the header has two rows, lists replace the tables, and the pipeline shows one stage at a time, where deals move with "Move to". The rules for small screens are in `frontend/src/styles/narrow.css`, with the same widths in `frontend/src/lib/narrow.ts`. The desktop layout did not change.
+
+- Harness improved after the four requested changes (`docs/IMPROVE.md`). `AGENTS.md` and the `reviewer` agent now say which plans to read when one branch collects several changes, because they expected one folder per branch. `docs/IMPROVE.md` now says to list the known corrections when asking the person. Long text broke a record page for the second time (an email before, a very long name now), so `e2e/mobile.spec.ts` checks every page with long names on a phone and a tablet.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -59,10 +71,10 @@
 
 ## Test results
 
-- Backend (pytest): 222 passed.
-- Frontend (Vitest): 155 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 89% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
-- End-to-end (Playwright): 65 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
-- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 65.
+- Backend (pytest): 223 passed.
+- Frontend (Vitest): 174 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
+- End-to-end (Playwright): 90 passed in Chrome, 16 of them from `e2e/mobile.spec.ts`, which runs at a phone and a tablet size. All are signed in through the stand-in. Edge was last used before dark mode.
+- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 90.
 
 ## Checks by hand
 
@@ -79,7 +91,18 @@
 - Multi-user, in the test app: the `ui-check` agent checked every page and the sign-in screen in both modes, with no unexpected console errors. An email that wrapped in the record details was fixed.
 - Multi-user, sign-ups: Rohit confirmed on 2026-12-19 that they are turned off in the Supabase project. They must stay off: the backend accepts anyone with an account there.
 
+- Stage chips, in the test app at 1280 px: the Deals table, a deal, a contact and an organization page, the search results and the pipeline were checked by eye in both modes, with no console errors. Late chips still stand out beside the stage chips.
+
+- Top bar, in the test app at 1280 px and 1440 px, with each page seen in at least one mode and the dashboard and pipeline in both: the bar, the search results, the user menu, a dialog, the card details panel and the scrolled dashboard were checked by eye. There were no console errors, apart from two refused requests from a sign-in left over from an earlier run of the test app.
+
+- Dashboard revenue, in the test app: checked by eye in light mode at 1280 px and in dark mode at 1280 px and 1440 px, with a seven-digit amount and the chart used by keyboard. The only console error was a refused request from a sign-in left over from an earlier run of the test app.
+
+- Mobile view, in the test app in Chrome: every page at 375 px, 768 px and 1024 px in light mode, and the main pages at 375 px and 768 px in dark mode, with no console errors and no sideways scrolling. Search, the user menu, a card's details, "Move to", a delete question and a tap on the chart were checked at 375 px.
+- Mobile view, desktop: every page, the sign-in screen and a form were compared with screenshots taken before the change, at 1280 px and 1440 px in both modes. They match, apart from a few faint pixels at text edges that differ between runs.
+
 ## Not done
+
+- Mobile view, still to check by a person on a real phone, ideally an iPhone: signing in, scrolling the pipeline, and adding a deal with the on-screen keyboard open.
 
 - Multi-user, still to check by a person, because it needs a real password or `.env`: signing in on Supabase with `npm run dev` and `npm start`, two browsers moving and editing the same deal, searching for accented names, and `npm run check` with `.env` moved away.
 - Before creating the Render service: check that the Supabase project is in the region that matches `virginia` in `render.yaml`, and that Render's Python service has Node for the build command. Record both results here.
@@ -100,13 +123,10 @@
 
 ## Next
 
-- Multi-user is built, reviewed and merged into `master`. Next: the checks by hand under "Not done", then create the service on Render.
+- Multi-user is built, reviewed and merged into `master`. The four changes on `feat/further-changes` are built and reviewed, with nothing blocking. Next: do the checks by hand under "Not done", merge into `master`, then create the service on Render.
 
 ## Requested changes
 
-- The App has no Mobile View
-- The deal status pill/chips color donot match the deal status swimlanes in pipelines route
-- The nav bar on left looks odd and that shows a lot of Whitespace on top right of the screen. We should move the nav to top and search to right
-- Dashboard should focus MORE on Total Revenue of the month
+None.
 
 
