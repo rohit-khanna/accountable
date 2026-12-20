@@ -30,20 +30,34 @@
 
 - A third project subagent, `session-stats`, on Haiku. It runs `.claude/scripts/session_stats.py` and shows the token savings from snip and caveman, the tokens used and their cost for the current session. Model prices are in a table in the script, so update it when they change.
 
+- Spec split by product area: `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. The rules did not change, only where they live. `AGENTS.md`, `docs/REVIEW.md` and the `reviewer` and `ui-check` subagents now cover the area files.
+
+- Spec updated for the multi-user change (`docs/changes/multi-user/intent.md`), ahead of the code: sign-in, who added each record, search, the user menu, Supabase and Render. New area files: `docs/specs/sign-in.md` and `docs/specs/search.md`.
+
+- Plan written for the multi-user change (see `docs/changes/multi-user/plan.md`): files grouped in eight parts, three phases, risks and proof.
+
+- Multi-user change built, all three phases of the plan. Everyone signs in with Supabase Auth and works on the same records in Supabase Postgres. Each record and entry shows who added it, and saving over someone else's change gives a warning with "Load the latest" and "Save anyway". Search in the top bar finds records by part of a name. A user menu holds the theme (now with System, the default) and signing out. Migrations run at start, `render.yaml` describes the Render service, and `npm run dev:test` runs the app with test data and a stand-in for Supabase Auth.
+
+- Harness improved after the multi-user change (`docs/IMPROVE.md`). `AGENTS.md` now says that end-to-end tests must wait for what the next step needs, because this has caused flaky tests twice. `docs/IMPROVE.md` now names the `main` branch and the `ui-check` report. `ui-check` uses the test app and signs in as a test person.
+
+- Harness improved again after the review of the multi-user change (`docs/IMPROVE.md`). The base branch is `master`, not `main`, so the `reviewer` agent and `docs/IMPROVE.md` now say so. `docs/REVIEW.md` has a new pass for settings outside the repo, because two were assumed and not checked: the Supabase region in `render.yaml`, which was wrong, and sign-ups being turned off in Supabase. `docs/IMPROVE.md` now says what to do when it has already been run for a change.
+
 ## How to run
 
-- `npm install` and `uv sync` once.
+- `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
 - `npm run dev` starts the backend (port 8000) and the frontend at http://localhost:5173. The first start loads sample data.
-- `npm run seed` loads fresh sample data into `data/accountable.db`.
+- `npm run seed` wipes the shared Supabase database and loads fresh sample data, after you type the project ref.
+- `npm run build`, then `npm start`, runs the built app at http://localhost:8000, the way Render does.
+- `npm run dev:test` runs the app with test data at http://localhost:5183, without Supabase.
 - `npm run check` runs every check and test; `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting.
 - `npm test` runs every test. Or run one set: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
-- The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and ports 8010 and 5183, so they can run while `npm run dev` is running.
+- The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and ports 5183, 8010 and 8020, so they can run while `npm run dev` is running.
 
 ## Test results
 
-- Backend (pytest): 128 passed.
-- Frontend (Vitest): 109 passed. Unit test coverage is about 89% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
-- End-to-end (Playwright): 53 passed in Chrome (46 before dark mode, plus 7 in `e2e/theme.spec.ts`). The earlier 46 also passed in Edge.
+- Backend (pytest): 222 passed.
+- Frontend (Vitest): 155 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 89% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
+- End-to-end (Playwright): 65 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
 - Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests.
 
 ## Checks by hand
@@ -57,7 +71,15 @@
 
 - Dark mode: light mode compared pixel by pixel with screenshots taken before the change, on every section and an open dialog. The only differences are the new toggle, and activity times that depend on when the data was loaded. Every section, dialog, menu, form error, date input, drag overlay, focus outline, details panel and chart tooltip was checked by eye in dark mode in Chrome, with no console errors.
 
+- Multi-user, on Supabase: the first start created the tables and loaded the sample data. The publishable key alone was refused on every table. The security advisor shows no errors: it notes that the tables have row level security with no policies, which is on purpose, and it suggests turning on leaked password protection. `npm run seed` named the right project, and a wrong answer and no keyboard both changed nothing. `npm run build` and `npm start` served the pages and refused the API without a sign-in.
+- Multi-user, in the test app: the `ui-check` agent checked every page and the sign-in screen in both modes, with no unexpected console errors. An email that wrapped in the record details was fixed.
+- Multi-user, sign-ups: Rohit confirmed on 2026-12-19 that they are turned off in the Supabase project. They must stay off: the backend accepts anyone with an account there.
+
 ## Not done
+
+- Multi-user, still to check by a person, because it needs a real password or `.env`: signing in on Supabase with `npm run dev` and `npm start`, two browsers moving and editing the same deal, searching for accented names, and `npm run check` with `.env` moved away.
+- Creating the Render service and entering its three settings.
+- Found by `ui-check`, older than this change and left as they are: the "Pipeline" title uses the serif font, and at 1280 px the "Late" chip can drop below "days in stage".
 
 - Firefox and Safari: skipped by choice.
 - B8 (5,000 records stay fast): skipped by choice.
@@ -69,6 +91,8 @@
 
 - Dark mode, beyond the plan: two dark column tints changed after the check by eye (Qualified `#3D3417`, Proposal `#3F2A23`), and `docs/spec.md` was updated. Four color tokens were added that the plan did not list: `--raised` and `--raised-ring` for the details panel and card menu (in dark mode they blended into the black cards and column tints, so they get a lighter surface and a thin edge), `--tooltip-text` (the revenue tooltip value was black on black), and a Midnight `--overlay` behind dialogs so they stand out from the black panels. `theme.ts` was written in phase 2, because the dashboard charts needed its `readToken` and `useTheme` to move to tokens.
 
+- Multi-user, beyond the plan: `frontend/src/test-session.ts` is a fake Supabase session shared by the frontend tests. `test_deletes.py` did not need to change, because `test_people.py` proves that deletes mark the linked records. The tests run only on SQLite, so Postgres behavior such as row locks is not tested automatically.
+
 ## Next
 
-- Dark mode is done and `npm run check` passes. Next: commit it.
+- Multi-user is built and reviewed. Next: the checks by hand under "Not done", merge, then create the service on Render.

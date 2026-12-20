@@ -1,5 +1,93 @@
-import { type APIRequestContext, expect, type Locator, type Page } from '@playwright/test'
+import path from 'node:path'
+import {
+  type APIRequestContext,
+  type BrowserContext,
+  test as base,
+  expect,
+  type Locator,
+  type Page,
+  type PlaywrightWorkerArgs,
+} from '@playwright/test'
 import type { Contact, Deal, Entry, Organization } from '../frontend/src/types'
+
+export { expect }
+
+/** Where the signed-in state is kept between tests. Ignored by git. */
+export const SIGNED_IN = path.join(__dirname, '.auth', 'signed-in.json')
+export const TEST_EMAIL = 'jane.doe@example.com'
+export const OTHER_EMAIL = 'omar@example.com'
+/** The stand-in for Supabase Auth signs in any example.com email with this password. */
+const TEST_PASSWORD = 'test-password'
+const AUTH_URL = 'http://127.0.0.1:8020/auth/v1'
+const THIS_COMPUTER = ['127.0.0.1', 'localhost']
+
+/** Blocks any request to another computer, and returns the addresses asked for. */
+async function keepLocal(context: BrowserContext): Promise<string[]> {
+  const outside: string[] = []
+  await context.route(
+    (url) => !THIS_COMPUTER.includes(url.hostname),
+    (route) => {
+      outside.push(route.request().url())
+      return route.abort()
+    },
+  )
+  return outside
+}
+
+/** Calls the backend signed in as a person, without a page. */
+export async function requestAs(playwright: PlaywrightWorkerArgs['playwright'], email: string, baseURL?: string) {
+  const response = await fetch(`${AUTH_URL}/token?grant_type=password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: TEST_PASSWORD }),
+  })
+  const { access_token } = await response.json()
+  return playwright.request.newContext({ baseURL, extraHTTPHeaders: { Authorization: `Bearer ${access_token}` } })
+}
+
+/** The test every spec uses: its API calls are signed in, and it fails if a page asks for anything outside this computer. */
+export const test = base.extend<{ otherPage: Page }>({
+  context: async ({ context }, use) => {
+    const outside = await keepLocal(context)
+    await use(context)
+    expect(outside, 'requests outside this computer').toEqual([])
+  },
+  request: async ({ playwright, baseURL }, use) => {
+    const request = await requestAs(playwright, TEST_EMAIL, baseURL)
+    await use(request)
+    await request.dispose()
+  },
+  /** A second person's browser, signed in and on the dashboard. */
+  otherPage: async ({ browser, baseURL }, use) => {
+    const context = await browser.newContext({ baseURL, storageState: undefined })
+    const outside = await keepLocal(context)
+    const page = await context.newPage()
+    await page.goto('/')
+    await signInAs(page, OTHER_EMAIL)
+    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await use(page)
+    await context.close()
+    expect(outside, 'requests outside this computer').toEqual([])
+  },
+})
+
+/** Fill in the sign-in screen and press the button. */
+export async function signInAs(page: Page, email: string, password = TEST_PASSWORD) {
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+export async function openUserMenu(page: Page) {
+  await page.getByRole('button', { name: /^Menu for / }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
+}
+
+export async function signOut(page: Page) {
+  await openUserMenu(page)
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+}
 
 let counter = 0
 

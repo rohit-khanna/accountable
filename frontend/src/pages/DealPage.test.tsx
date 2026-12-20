@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeDealDetail, makeEntry, renderApp } from '../test-utils'
+import { ADDED_BY, fakeApi, makeDealDetail, makeEntry, renderApp } from '../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -14,6 +14,7 @@ test('shows the deal details and timeline', async () => {
   expect(heading).toHaveTextContent('Late')
   expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', '/contacts/5')
   expect(screen.getByText('$6,000')).toBeInTheDocument()
+  expect(screen.getByText('Added by').nextSibling).toHaveTextContent(ADDED_BY)
   expect(screen.queryByText('Actual close date')).not.toBeInTheDocument()
 })
 

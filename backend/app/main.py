@@ -1,34 +1,56 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import inspect
+from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from . import db
+from . import db, settings
+from .auth import current_user
 from .records import ApiError
-from .routes import activities, contacts, dashboard, deals, organizations
+from .routes import activities, contacts, dashboard, deals, organizations, search
 from .schemas import FRIENDLY
+from .seed import seed
 from .timezones import DEFAULT_ZONE, ZONES
+from .web import add_frontend
+
+# Postgres error codes that start with this mean two transactions blocked each other.
+ROLLBACK_CLASS = "40"
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    is_new = not db.db_path().exists()
-    db.create_tables()
-    if is_new:
-        from .seed import seed
-
-        with db.get_engine().begin() as conn:
+    settings.supabase_url()  # stop now if it is missing, not at the first request
+    # One transaction: if the sample data fails to load, the tables go too, and the next start tries again.
+    with db.get_engine().begin() as conn:
+        is_new = not inspect(conn).has_table(db.organizations.name)
+        db.migrate(conn)
+        if is_new:
             seed(conn)
     yield
 
 
-app = FastAPI(title="Accountable", lifespan=lifespan)
+# The app is on the open web, so FastAPI's own pages describing the API are off.
+app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.exception_handler(ApiError)
 def api_error(_request: Request, exc: ApiError):
-    return JSONResponse({"detail": exc.message, "field": exc.field}, status_code=exc.status)
+    content = {"detail": exc.message, "field": exc.field}
+    if exc.latest is not None:
+        content["latest"] = exc.latest
+    return JSONResponse(content, status_code=exc.status)
+
+
+@app.exception_handler(DBAPIError)
+def database_error(_request: Request, exc: DBAPIError):
+    """The rules are checked before saving, so a refusal by the database itself means two saves collided."""
+    code = getattr(exc.orig, "sqlstate", None) or ""
+    if isinstance(exc, IntegrityError) or code.startswith(ROLLBACK_CLASS):
+        detail = "Someone else changed this at the same time. Try again."
+        return JSONResponse({"detail": detail, "field": None}, status_code=409)
+    raise exc
 
 
 @app.exception_handler(RequestValidationError)
@@ -47,15 +69,24 @@ def validation_error(_request: Request, exc: RequestValidationError):
     return JSONResponse({"detail": message, "field": field, "errors": errors}, status_code=422)
 
 
-for router in (organizations.router, contacts.router, deals.router, activities.router, dashboard.router):
-    app.include_router(router, prefix="/api")
+# Every route added here needs a sign-in.
+api = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
+
+for router in (organizations.router, contacts.router, deals.router, activities.router, dashboard.router, search.router):
+    api.include_router(router)
 
 
-@app.get("/api/health")
+@api.get("/time-zones")
+def time_zones():
+    return {"default": DEFAULT_ZONE, "zones": [{"name": n, "label": label} for n, label in ZONES]}
+
+
+app.include_router(api)
+
+
+@app.get("/health")
 def health():
     return {"ok": True}
 
 
-@app.get("/api/time-zones")
-def time_zones():
-    return {"default": DEFAULT_ZONE, "zones": [{"name": n, "label": label} for n, label in ZONES]}
+add_frontend(app)

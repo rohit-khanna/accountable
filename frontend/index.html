@@ -6,13 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
     <script>
-      // Apply the saved mode before the page draws, so a reload never shows light mode first.
-      // The key must match THEME_STORAGE_KEY in src/lib/theme.ts.
+      // Apply the theme before the page draws, so a reload never shows the other mode first.
+      // The key and the rules must match src/lib/theme.ts: System, the default, follows the device.
+      let saved = null;
       try {
-        if (localStorage.getItem("accountable-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        saved = localStorage.getItem("accountable-theme");
       } catch {
-        // Storage is blocked: stay in light mode.
+        // Storage is blocked: follow the device.
       }
+      const deviceIsDark = matchMedia("(prefers-color-scheme: dark)").matches;
+      if (saved === "dark" || (saved !== "light" && deviceIsDark)) document.documentElement.dataset.theme = "dark";
     </script>
   </head>
   <body>

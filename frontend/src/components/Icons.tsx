@@ -128,6 +128,12 @@ export const MoonIcon = (p: IconProps) => (
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
   </Icon>
 )
+export const SystemIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M12 16v4M8 20h8" />
+  </Icon>
+)
 export const WarningIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 3 2 20h20L12 3z" />

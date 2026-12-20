@@ -1,0 +1,45 @@
+# Spec: Sign-in and people
+
+Part of the spec: see `docs/spec.md` for the summary and the index. The menu with "Sign out" is in `docs/specs/layout.md`.
+
+## Signing in
+
+- People sign in with an email and a password, through Supabase Auth.
+- Signed out, every address shows the sign-in screen instead of its page. After signing in, the page at that address opens.
+- The sign-in screen has the logo, the Accountable name, an Email field, a Password field and a "Sign in" button. It has no menu bar and no top bar.
+- A wrong email or password shows one message, which doesn't say which of the two was wrong: "That email and password don't match. Check them and try again."
+- If Supabase can't be reached, the message is: "Could not sign in. Check your internet connection and try again."
+- People stay signed in on that browser after a refresh or a restart, until they sign out.
+- If a sign-in is no longer valid, the app shows the sign-in screen again.
+- **Signing out** returns to the sign-in screen. It signs the person out of that browser only.
+
+## People
+
+- There is no sign-up page, and nobody can create their own account. People are added in Supabase's dashboard.
+- Everyone who is signed in can see, add, change and delete everything. There are no roles.
+- People are shown by their full email, for example "jane.doe@acme.com".
+- A person's initials come from the part of their email before the @: the first letter of each of its first two parts, split at the dots, in capitals. That gives JD for jane.doe@acme.com and J for jane@acme.com.
+
+## Who added and changed a record
+
+- Each organization, contact, deal and activity records who added it and who last changed it. The app sets both from the signed-in person. Nobody can enter or edit them.
+- Until a record is changed, the person who last changed it is the person who added it.
+- A change the app makes because of what someone did counts as that person's change. For example, winning a deal makes its main contact a customer, so the contact was last changed by the person who won the deal. Moving a card within its own pipeline column doesn't count as a change to the deal.
+- A reopened deal is added by the person who reopened it. An entry the app adds to a timeline is added by the person whose action caused it.
+- "Added by" and the full email show in the details on every organization, contact and deal page, and on every timeline entry. For example: "Added by jane.doe@acme.com".
+- Who last changed a record is kept but not shown.
+- A record keeps the email of the person who added it, even after that person is removed from Supabase.
+
+## Working at the same time
+
+- Everyone works on the same records, so the dashboard and the pipeline show the whole team's work.
+- Other people's changes show the next time the app loads the data, for example after a refresh.
+- **Edit forms warn before overwriting someone else's change.** If the record was changed after the form was opened, saving doesn't go through. A message says: "This record has changed since you opened it." The person can choose "Load the latest", which replaces what is in the form, or "Save anyway", which overwrites the other change.
+- The backend makes this check as part of the save itself, so a change made at the last moment is caught too.
+- Moving a deal on the pipeline and ticking a follow-up as done don't show this warning. They apply to the record as it is now, following the usual stage rules.
+
+## Security
+
+- Every API route refuses a request without a valid sign-in. The backend checks the sign-in token on every request and takes the person from it, never from anything else in the request.
+- The browser holds only Supabase's publishable key. That key gives no access to the records: only the backend can read or change them.
+- The tests sign in as a test person, without anyone's real password (see `docs/specs/data.md`). That way of signing in doesn't work in the deployed app.

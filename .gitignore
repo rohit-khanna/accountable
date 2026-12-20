@@ -24,6 +24,7 @@ playwright-report/
 playwright/.cache/
 blob-report/
 .playwright-mcp/
+e2e/.auth/
 
 # Python (backend, uv)
 .venv/
