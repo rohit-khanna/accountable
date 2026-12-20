@@ -60,6 +60,8 @@
 
 - Change process enforced, following `docs/changes/change-process/plan.md`. Every change goes through four phases, Intent, Design, Build and Finish, each committed before the next (see "How a change is made" in `AGENTS.md`). `scripts/check_changes.py` checks the order as part of `npm run check`, and CI now fetches the full history for it. Corrections are noted in each `plan.md` as they happen, and `docs/IMPROVE.md` starts from them in the Finish phase. The intents of the seven earlier changes got a status line.
 
+- Harness improved after the change process (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. Seen once: the secrets scan fails if it runs during the end-to-end tests, because it also reads the sign-in tokens in `test-results/`. If it happens again, leave that folder out of the scan.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -129,7 +131,7 @@
 
 ## Next
 
-- Multi-user is built, reviewed and merged into `master`. The four changes on `feat/further-changes` are built and reviewed, with nothing blocking. Next: do the checks by hand under "Not done", merge into `master`, then create the service on Render.
+- Multi-user and the four changes on `feat/further-changes` are merged into `master`. The change process is built and reviewed on `change-process`, with nothing blocking. Next: merge it into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
 
 ## Requested changes
 

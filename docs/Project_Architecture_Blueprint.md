@@ -406,6 +406,6 @@ Please put it in one backend module, as `auth.py` does for Supabase. Read its se
 - **On commit:** lefthook formats, lints, checks types and scans for secrets.
 - **On push:** CI runs `npm run check`, which adds all the tests and at least 80% unit test coverage.
 - **On review:** `docs/REVIEW.md` sets the passes, and the `reviewer` agent follows them.
-- **On each change:** `docs/changes/<change name>/` holds the intent, the plan and any mockups. The intent is agreed and committed first, then the plan, then the code.
+- **On each change:** `docs/changes/<change name>/` holds the intent, the plan and any mockups. The intent is agreed and committed first, then the plan, then the code. A review and `docs/IMPROVE.md` finish it.
 
 Please update this file when a change adds a module, a table, an outside service or a setting, or when it changes a layer rule. Small features don't need an update.
