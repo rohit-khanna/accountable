@@ -13,7 +13,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. This file ho
 
 ## User menu
 
-- The menu opens under the initials in the top bar, on every page. It holds the theme and "Sign out".
+- The menu opens under the initials in the top bar, on every page. It shows the signed-in person's email, then the theme and "Sign out".
 - **Theme:** Light, Dark or System, with the current choice marked. System follows the device's setting, and changes with it while the app is open.
 - System is the default until someone chooses a theme. A light or dark choice already saved in the browser is kept.
 - The choice takes effect at once. It is saved in the browser, so it is kept after a refresh, a restart or signing out. It belongs to the browser, not to the person.
