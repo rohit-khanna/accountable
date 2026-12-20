@@ -46,6 +46,8 @@
 
 - Open items from `docs/INDEPENDENT_REVIEW.md` fixed: `README.md` now says to turn off sign-ups and use ES256 signing keys in Supabase, `docs/specs/layout.md` says the user menu shows the person's email, and `.vscode/settings.json` is no longer in git.
 
+- Intents written for the four requested changes, with no code yet: `top-nav`, `stage-chip-colors`, `dashboard-revenue` and `mobile-view`, each in `docs/changes/<name>/intent.md`. `mobile-view` comes after `top-nav`.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
