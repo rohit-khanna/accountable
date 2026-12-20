@@ -60,7 +60,7 @@
 - Backend (pytest): 222 passed.
 - Frontend (Vitest): 155 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 89% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
 - End-to-end (Playwright): 65 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
-- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests.
+- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 65.
 
 ## Checks by hand
 
@@ -80,7 +80,13 @@
 ## Not done
 
 - Multi-user, still to check by a person, because it needs a real password or `.env`: signing in on Supabase with `npm run dev` and `npm start`, two browsers moving and editing the same deal, searching for accented names, and `npm run check` with `.env` moved away.
+- Before creating the Render service: check that the Supabase project is in the region that matches `virginia` in `render.yaml`, and that Render's Python service has Node for the build command. Record both results here.
 - Creating the Render service and entering its three settings.
+- Still open from `docs/INDEPENDENT_REVIEW.md`:
+  - `README.md` does not say to turn off new user sign-ups in Supabase. The backend accepts anyone with an account there, so a new project with sign-ups on would be open to strangers.
+  - `README.md` does not say that the Supabase project must use ES256 signing keys.
+  - `.vscode/settings.json` is a personal editor setting and is still committed.
+  - `docs/specs/layout.md` does not say that the user menu shows the person's email.
 - Found by `ui-check`, older than this change and left as they are: the "Pipeline" title uses the serif font, and at 1280 px the "Late" chip can drop below "days in stage".
 
 - Firefox and Safari: skipped by choice.
@@ -97,4 +103,13 @@
 
 ## Next
 
-- Multi-user is built and reviewed. Next: the checks by hand under "Not done", merge, then create the service on Render.
+- Multi-user is built, reviewed and merged into `master`. Next: the checks by hand and the open review items under "Not done", then create the service on Render.
+
+## Requested changes
+
+- The App has no Mobile View
+- The deal status pill/chips color donot match the deal status swimlanes in pipelines route
+- The nav bar on left looks odd and that shows a lot of Whitespace on top right of the screen. We should move the nav to top and search to right
+- Dashboard should focus MORE on Total Revenue of the month
+
+
