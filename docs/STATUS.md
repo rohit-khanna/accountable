@@ -121,7 +121,7 @@
 
 ## Next
 
-- Multi-user is built, reviewed and merged into `master`. Next: the checks by hand under "Not done", then create the service on Render.
+- Multi-user is built, reviewed and merged into `master`. The four changes on `feat/further-changes` are built and reviewed, with nothing blocking. Next: follow `docs/IMPROVE.md`, do the checks by hand under "Not done", merge into `master`, then create the service on Render.
 
 ## Requested changes
 

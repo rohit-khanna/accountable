@@ -22,6 +22,10 @@ import { stageInfo } from '../lib/stages'
 import { readToken, useTheme } from '../lib/theme'
 import type { Entry, Dashboard as Figures } from '../types'
 
+/** Places in the dashboard's list of 12 months, which ends with this one. */
+const THIS_MONTH = 11
+const LAST_MONTH = THIS_MONTH - 1
+
 /** Chart colors from the tokens. Recharts draws SVG attributes, where var() is not reliable, so it needs the values. */
 function useChartColors() {
   // Subscribing re-renders the chart when the mode changes, so it reads the new values.
@@ -44,7 +48,7 @@ export default function Dashboard() {
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
   const phone = usePhone()
   if (!data) return <p className="loading">Loading the dashboard...</p>
-  const last = monthName(data.months[10].month, 'long')
+  const last = monthName(data.months[LAST_MONTH].month, 'long')
 
   return (
     <>
@@ -129,14 +133,14 @@ function Kpi({ label, value, note, testid }: { label: string; value: string; not
 
 /** This month's revenue, compared with the whole of last month. */
 function RevenueHeadline({ data }: { data: Figures }) {
-  const last = monthName(data.months[10].month, 'long')
+  const last = monthName(data.months[LAST_MONTH].month, 'long')
   const won = data.won_this_month.revenue
   const wonLast = data.won_last_month.revenue
   const share = Math.round((won / wonLast) * 100)
   return (
     <section className="panel headline" aria-labelledby="headline-h">
       <div>
-        <h2 id="headline-h">Revenue won in {monthName(data.months[11].month, 'long')} so far</h2>
+        <h2 id="headline-h">Revenue won in {monthName(data.months[THIS_MONTH].month, 'long')} so far</h2>
         <div className="amount" data-testid="kpi-won-revenue">
           {money(won)}
         </div>
@@ -200,7 +204,7 @@ function MonthTip({ month, current }: { month?: MonthRow; current: string }) {
 function RevenueChart({ data }: { data: Figures }) {
   const c = useChartColors()
   const phone = usePhone()
-  const current = data.months[data.months.length - 1].month
+  const current = data.months[THIS_MONTH].month
   const rows: MonthRow[] = data.months.map((m) => ({
     ...m,
     label: monthName(m.month, phone ? 'narrow' : 'short'),
@@ -210,7 +214,7 @@ function RevenueChart({ data }: { data: Figures }) {
     (data.best_month
       ? ` Best month ${monthName(data.best_month, 'long')}, ${money(data.months.find((m) => m.month === data.best_month)?.revenue ?? 0)} won.`
       : '') +
-    ` ${monthName(current, 'long')} so far ${money(data.months[data.months.length - 1].revenue)} won.`
+    ` ${monthName(current, 'long')} so far ${money(data.months[THIS_MONTH].revenue)} won.`
 
   return (
     <section className="panel" aria-labelledby="revenue-h">
@@ -263,8 +267,8 @@ function RevenueChart({ data }: { data: Figures }) {
                   y={Number(y) + 12}
                   textAnchor="middle"
                   fontSize={12}
-                  fill={payload.index === 11 ? c.ink : c.muted}
-                  fontWeight={payload.index === 11 ? 700 : 400}
+                  fill={payload.index === THIS_MONTH ? c.ink : c.muted}
+                  fontWeight={payload.index === THIS_MONTH ? 700 : 400}
                 >
                   {payload.value}
                 </text>

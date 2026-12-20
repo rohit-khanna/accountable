@@ -323,7 +323,7 @@ function StageColumn({
           </h2>
           <span className="n">
             <span aria-hidden="true">{figures.count}</span>
-            <span className="sr-only">{figures.count} deals</span>
+            <span className="sr-only">{plural(figures.count, 'deal')}</span>
           </span>
         </div>
         <div className="tv" data-testid={`total-${stage}`}>

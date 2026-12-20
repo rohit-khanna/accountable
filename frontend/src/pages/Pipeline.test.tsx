@@ -53,7 +53,7 @@ test('shows each stage with its cards and totals', async () => {
   expect(screen.getByTestId('board-expected')).toHaveTextContent('$6,400')
   expect(screen.getByTestId('board-count')).toHaveTextContent('2')
   expect(screen.getByText(/1 open deal is late\./)).toBeInTheDocument()
-  expect(column('Proposal')).toHaveTextContent('1 deals')
+  expect(column('Proposal')).toHaveTextContent(/1 deal(?!s)/)
   expect(column('Proposal')).toHaveTextContent('1 late')
   expect(screen.getByTestId('total-won')).toHaveTextContent('$30,000')
   const pilot = within(column('New')).getByRole('article', { name: 'Pilot' })
@@ -134,20 +134,22 @@ test('on small screens, one stage shows at a time, and the address picks it', as
   setWidth(375)
   fakeApi({ 'GET /deals': [proposal, fresh, won] })
   const { user } = renderApp('/pipeline?stage=proposal')
-  expect(await screen.findByRole('button', { name: 'Proposal 1 deals' })).toHaveAttribute('aria-pressed', 'true')
+  expect(await screen.findByRole('button', { name: 'Proposal 1 deal' })).toHaveAttribute('aria-pressed', 'true')
   const stages = within(screen.getByRole('group', { name: 'Stage' })).getAllByRole('button')
-  expect(stages.map((b) => b.textContent)).toEqual([
-    'New 1 deals',
+  const names = [
+    'New 1 deal',
     'Qualified 0 deals',
-    'Proposal 1 deals',
+    'Proposal 1 deal',
     'Negotiation 0 deals',
-    'Won 1 deals',
+    'Won 1 deal',
     'Lost 0 deals',
-  ])
+  ]
+  expect(stages).toHaveLength(names.length)
+  for (const [i, name] of names.entries()) expect(stages[i]).toHaveAccessibleName(name)
   expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['Acme renewal'])
   expect(screen.getByTestId('total-proposal')).toHaveTextContent('$12,000')
 
-  await user.click(screen.getByRole('button', { name: 'New 1 deals' }))
+  await user.click(screen.getByRole('button', { name: 'New 1 deal' }))
   expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['Pilot'])
   await user.click(screen.getByRole('button', { name: 'Lost 0 deals' }))
   expect(screen.getByText('No deals in Lost.')).toBeInTheDocument()

@@ -49,7 +49,6 @@
   --add-bg: rgba(255, 255, 255, 0.6);
   --so-far: #e6fbf5;
   --tooltip-line: #ccc;
-  --tooltip-text: #000;
   /* Count pills on pipeline headers: light pill for dark text, dark pill for light text. */
   --pill-on-color: rgba(255, 255, 255, 0.7);
   --pill-on-dark: rgba(7, 59, 76, 0.35);
@@ -110,7 +109,6 @@
   --add-bg: rgba(0, 0, 0, 0.35);
   --so-far: #023628;
   --tooltip-line: #173a45;
-  --tooltip-text: #cdd8db;
   --stage-won: #cdd8db;
   --col-tint-new: #044745;
   --col-tint-qualified: #3d3417;

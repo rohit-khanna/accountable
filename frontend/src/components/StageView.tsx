@@ -1,4 +1,4 @@
-import { money } from '../lib/format'
+import { money, plural } from '../lib/format'
 import { STAGES, stageLabel } from '../lib/stages'
 import type { Deal, Stage } from '../types'
 import { CardBody, DealFacts, MoveMenu } from './DealCard'
@@ -41,9 +41,10 @@ export default function StageView({
             onClick={() => onChoose(s.id)}
           >
             <span>{s.label}</span>{' '}
-            <span className="mono">
-              {figures(s.id).count} <span className="sr-only">deals</span>
+            <span className="mono" aria-hidden="true">
+              {figures(s.id).count}
             </span>
+            <span className="sr-only">{plural(figures(s.id).count, 'deal')}</span>
           </button>
         ))}
       </fieldset>

@@ -51,7 +51,6 @@ const TEXT_PAIRS: [string, string][] = [
   ['--muted', '--bg'],
   ['--ink', '--raised'],
   ['--muted', '--raised'],
-  ['--tooltip-text', '--panel'],
   ['--ink', '--neutral'],
   ['--white', '--rasp-d'],
   ['--white', '--cer-d'],
