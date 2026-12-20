@@ -11,7 +11,7 @@ import { money } from '../lib/format'
 export default function OrganizationPage() {
   const id = Number(useParams().id)
   const navigate = useNavigate()
-  const { data, isError } = useQuery({
+  const { data, isError, isFetching } = useQuery({
     queryKey: ['organization', id],
     queryFn: () => api.organization(id),
     retry: false,
@@ -31,6 +31,7 @@ export default function OrganizationPage() {
           </Link>
         }
         title={data.name}
+        fetching={isFetching}
         onEdit={() => setDialog(<OrganizationDialog organization={data} onClose={close} />)}
         onDelete={() =>
           setDialog(

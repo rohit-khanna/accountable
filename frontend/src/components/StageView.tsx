@@ -3,9 +3,11 @@ import { STAGES, stageLabel } from '../lib/stages'
 import type { Deal, Stage } from '../types'
 import { CardBody, DealFacts, MoveMenu } from './DealCard'
 import { PlusIcon } from './Icons'
+import PageTitle from './PageTitle'
 
 /** The pipeline on small screens: a button per stage, and the cards of the chosen one. */
 export default function StageView({
+  fetching,
   stage,
   deals,
   figures,
@@ -13,6 +15,7 @@ export default function StageView({
   onAdd,
   onMove,
 }: {
+  fetching: boolean
   stage: Stage
   deals: Deal[]
   figures: (stage: Stage) => { count: number; value: number; expected: number }
@@ -25,7 +28,7 @@ export default function StageView({
   return (
     <>
       <div className="page-h">
-        <h1>Pipeline</h1>
+        <PageTitle fetching={fetching}>Pipeline</PageTitle>
         <button type="button" className="btn primary" onClick={onAdd} aria-label={`Add deal in ${label}`}>
           <PlusIcon size={16} />
           Add deal

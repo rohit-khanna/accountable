@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { api } from '../api'
 import { StatusChip } from '../components/Chips'
 import DataTable, { type Column } from '../components/DataTable'
+import PageTitle from '../components/PageTitle'
 import { ContactDialog, DeleteDialog } from '../components/RecordDialogs'
 import { STATUSES, statusLabel } from '../lib/stages'
 import type { Contact, Status } from '../types'
@@ -54,7 +55,7 @@ const item = (c: Contact) => (
 )
 
 export default function Contacts() {
-  const { data } = useQuery({ queryKey: ['contacts'], queryFn: api.contacts })
+  const { data, isFetching } = useQuery({ queryKey: ['contacts'], queryFn: api.contacts })
   const [status, setStatus] = useState<Status | 'all'>('all')
   const [dialog, setDialog] = useState<ReactNode>(null)
   const close = () => setDialog(null)
@@ -73,7 +74,7 @@ export default function Contacts() {
   return (
     <>
       <div className="page-h">
-        <h1>Contacts</h1>
+        <PageTitle fetching={isFetching}>Contacts</PageTitle>
       </div>
       {data ? (
         <DataTable

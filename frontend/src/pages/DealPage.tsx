@@ -12,7 +12,7 @@ import { isOpen } from '../lib/stages'
 export default function DealPage() {
   const id = Number(useParams().id)
   const navigate = useNavigate()
-  const { data, isError } = useQuery({
+  const { data, isError, isFetching } = useQuery({
     queryKey: ['deal', id],
     queryFn: () => api.deal(id),
     retry: false,
@@ -31,6 +31,7 @@ export default function DealPage() {
           </Link>
         }
         title={data.name}
+        fetching={isFetching}
         onEdit={() => setDialog(<DealDialog deal={data} onClose={close} />)}
         onDelete={() =>
           setDialog(

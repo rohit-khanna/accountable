@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import DataTable, { type Column } from '../components/DataTable'
+import PageTitle from '../components/PageTitle'
 import { DeleteDialog, OrganizationDialog, useLookups } from '../components/RecordDialogs'
 import { plural } from '../lib/format'
 import type { Organization } from '../types'
@@ -17,7 +18,7 @@ const item = (o: Organization) => (
 )
 
 export default function Organizations() {
-  const { data } = useQuery({ queryKey: ['organizations'], queryFn: api.organizations })
+  const { data, isFetching } = useQuery({ queryKey: ['organizations'], queryFn: api.organizations })
   const { zones } = useLookups()
   const [dialog, setDialog] = useState<ReactNode>(null)
   const close = () => setDialog(null)
@@ -46,7 +47,7 @@ export default function Organizations() {
   return (
     <>
       <div className="page-h">
-        <h1>Organizations</h1>
+        <PageTitle fetching={isFetching}>Organizations</PageTitle>
       </div>
       {data ? (
         <DataTable

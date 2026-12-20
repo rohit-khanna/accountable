@@ -31,6 +31,15 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 - Each record has its own page with its own address, so the browser's back button and refresh work as expected.
 - Names of linked records are links to their pages, everywhere.
 
+## Refresh icon
+
+- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the five sections and on record pages. It is not a button.
+- It shows once a fetch has been running for 300 ms, and goes away when the fetch ends, whether it worked or failed. If a failed fetch is tried again by itself, the icon stays until the last try ends.
+- Only the page's own data counts. Search in the top bar does not show it. A form shows it only if it loads the same list as the page.
+- The Dashboard, the Pipeline and record pages show only a "Loading..." message until their data first arrives, without a title or the icon.
+- Nothing on the page moves when it appears or goes away.
+- It turns, unless the person has asked their device for reduced motion.
+
 ## User menu
 
 - The menu opens under the initials in the top bar, on every page. It shows the signed-in person's email, then the theme and "Sign out".
@@ -84,5 +93,6 @@ Every delete asks for confirmation first. The dialog names the record and says w
 - The initials button has a label that says what it opens and whose it is, for example "Menu for jane.doe@acme.com".
 - The user menu works with the arrow keys and Enter, closes on Escape and returns focus to the initials button. Screen readers are told which theme is chosen.
 - Screen readers are told how many search results there are and which one is highlighted.
+- Screen readers are told when the refresh icon shows, without being interrupted.
 - Sign-in errors are read out by screen readers.
 - Works in the latest Chrome, Edge, Firefox and Safari, with no errors in the browser console.

@@ -11,7 +11,7 @@ import { money } from '../lib/format'
 export default function ContactPage() {
   const id = Number(useParams().id)
   const navigate = useNavigate()
-  const { data, isError } = useQuery({
+  const { data, isError, isFetching } = useQuery({
     queryKey: ['contact', id],
     queryFn: () => api.contact(id),
     retry: false,
@@ -30,6 +30,7 @@ export default function ContactPage() {
           </Link>
         }
         title={data.name}
+        fetching={isFetching}
         onEdit={() => setDialog(<ContactDialog contact={data} onClose={close} />)}
         onDelete={() =>
           setDialog(
