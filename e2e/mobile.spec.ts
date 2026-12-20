@@ -171,3 +171,9 @@ test('the date shows once: beside the Dashboard title on a phone, in the header 
   const isPhone = (page.viewportSize()?.width ?? 0) < 768
   await expect(page.locator(isPhone ? '.page-h .today' : '.topbar .today')).toBeVisible()
 })
+
+test('the search shortcut is not shown on a device with only a touch screen', async ({ page }) => {
+  await page.goto('/')
+  await loaded(page)
+  await expect(page.locator('.finder-keys')).toBeHidden()
+})
