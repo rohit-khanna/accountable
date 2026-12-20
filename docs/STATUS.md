@@ -34,6 +34,8 @@
 
 - Spec updated for the multi-user change (`docs/changes/multi-user/intent.md`), ahead of the code: sign-in, who added each record, search, the user menu, Supabase and Render. New area files: `docs/specs/sign-in.md` and `docs/specs/search.md`. The code is not built yet.
 
+- Plan written for the multi-user change (see `docs/changes/multi-user/plan.md`): files grouped in eight parts, three phases, risks and proof. Not built yet.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
