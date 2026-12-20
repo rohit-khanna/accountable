@@ -46,7 +46,9 @@
 
 - Open items from `docs/INDEPENDENT_REVIEW.md` fixed: `README.md` now says to turn off sign-ups and use ES256 signing keys in Supabase, `docs/specs/layout.md` says the user menu shows the person's email, and `.vscode/settings.json` is no longer in git.
 
-- Intents, mockups and plans written for the four requested changes, with no code yet: `top-nav`, `stage-chip-colors`, `dashboard-revenue` and `mobile-view`, each in `docs/changes/<name>/`. Build them in this order: `stage-chip-colors`, `top-nav`, `dashboard-revenue`, `mobile-view`.
+- Intents, mockups and plans written for the four requested changes: `stage-chip-colors`, `top-nav`, `dashboard-revenue` and `mobile-view`, each in `docs/changes/<name>/`. Build them in that order. The first is built (see below); the other three have no code yet.
+
+- Stage chips match the pipeline, following `docs/changes/stage-chip-colors/plan.md`. A stage's chip now has the same fill and text color as its pipeline column header, in both modes, and both take their colors from one block per stage in `brand.css`. The dot is gone, and Won and Lost keep their icons.
 
 ## How to run
 
@@ -63,8 +65,8 @@
 
 - Backend (pytest): 222 passed.
 - Frontend (Vitest): 155 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 89% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
-- End-to-end (Playwright): 65 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
-- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 65.
+- End-to-end (Playwright): 66 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
+- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 66.
 
 ## Checks by hand
 
@@ -80,6 +82,8 @@
 - Multi-user, on Supabase: the first start created the tables and loaded the sample data. The publishable key alone was refused on every table. The security advisor shows no errors: it notes that the tables have row level security with no policies, which is on purpose, and it suggests turning on leaked password protection. `npm run seed` named the right project, and a wrong answer and no keyboard both changed nothing. `npm run build` and `npm start` served the pages and refused the API without a sign-in.
 - Multi-user, in the test app: the `ui-check` agent checked every page and the sign-in screen in both modes, with no unexpected console errors. An email that wrapped in the record details was fixed.
 - Multi-user, sign-ups: Rohit confirmed on 2026-12-19 that they are turned off in the Supabase project. They must stay off: the backend accepts anyone with an account there.
+
+- Stage chips, in the test app at 1280 px: the Deals table, a deal, a contact and an organization page, the search results and the pipeline were checked by eye in both modes, with no console errors. Late chips still stand out beside the stage chips.
 
 ## Not done
 
@@ -107,7 +111,6 @@
 ## Requested changes
 
 - The App has no Mobile View
-- The deal status pill/chips color donot match the deal status swimlanes in pipelines route
 - The nav bar on left looks odd and that shows a lot of Whitespace on top right of the screen. We should move the nav to top and search to right
 - Dashboard should focus MORE on Total Revenue of the month
 

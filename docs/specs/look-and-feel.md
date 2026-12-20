@@ -16,7 +16,7 @@ From the brand skill:
 - **Menu bar:** a narrow bar on the left, with the logo and the "Accountable" name at the top, then an icon above a label for each link. The current page has a Midnight background, a white label and a Sea Green icon, in both modes.
 - **Top bar:** sits on the page background, with no fill and no line under it. The search box is on the left. The initials button is a circle on the right: Midnight with white initials in light mode (12.1:1), Sea Mist with Midnight initials in dark mode (8.3:1).
 - **Sign-in screen:** one panel in the middle of the page background, with the logo and the "Accountable" name above the fields. "Sign in" is a primary button: Sea Green with Midnight text.
-- **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers" below).
+- **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers and stage chips" below).
 - Sea Green and Marigold are darkened for any small text on light backgrounds. In dark mode, colored text uses the lighter text colors in the table below.
 - **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode.
 - **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K".
@@ -26,15 +26,11 @@ From the brand skill:
 
 The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:1). Both fail WCAG AA for small text, which needs 4.5:1. Chips have small text, so they use the colors below instead. Every pair was checked in both modes, and the contrast ratio is shown.
 
-**Tints with ink text** (for chips that show a category). Midnight text in light mode, Sea Mist text in dark mode:
+**Neutral chip with ink text** (for contact status and days in stage). Midnight text in light mode, Sea Mist text in dark mode:
 
 | Use | Light background | Contrast | Dark background | Contrast |
 |---|---|---|---|---|
-| New | Sea Green tint `#CDF7EC` | 10.4:1 | `#023628` | 9.3:1 |
-| Qualified (stage) | Marigold tint `#FFF3DA` | 11.0:1 | `#403011` | 8.8:1 |
-| Proposal | Coral tint `#FDE8E1` | 10.2:1 | `#3E231B` | 9.9:1 |
-| Negotiation | Cerulean tint `#CFE8F0` | 9.5:1 | `#06303E` | 9.6:1 |
-| Won, Lost, contact status | Neutral `#E3EAEC` | 9.9:1 | `#173A45` | 8.4:1 |
+| Contact status, days in stage | Neutral `#E3EAEC` | 9.9:1 | `#173A45` | 8.4:1 |
 
 **Solid fills with white text** (for alerts and information). The same in both modes:
 
@@ -53,7 +49,7 @@ The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:
 | Cerulean | `#0C617D` | 7.0:1 | 6.3:1 | `#5CC3E6` | 10.4:1 | 8.1:1 |
 | Raspberry | `#A7324E` | 6.5:1 | 5.9:1 | `#F7849F` | 8.8:1 | 6.8:1 |
 
-**Pipeline headers** (full stage color, large text; the stage name is always written, so the color is extra help). The four open stages use the same header in both modes. In dark mode, Won and Lost change so they still stand out from the dark page:
+**Pipeline headers and stage chips** (full stage color; the stage name is always written, so the color is extra help). A stage's chip uses the same fill and text color as its column header. Chip text is small, so every pair meets 4.5:1. The four open stages use the same header in both modes. In dark mode, Won and Lost change so they still stand out from the dark page:
 
 | Column | Header | Text | Contrast | Light column tint | Dark column tint |
 |---|---|---|---|---|---|
@@ -80,7 +76,7 @@ App entries are stage changes, reopened deals and contacts that became customers
 
 **Which chip goes where:**
 
-- **Deal stage** (Deals table, deal page, timelines): the stage tint with a small dot in the full stage color. Won and Lost use the neutral chip with a check or cross icon.
+- **Deal stage** (Deals table, deal, contact and organization pages, search results): the same fill and text color as the stage's pipeline column header, with no dot. Won and Lost also have a check or cross icon.
 - **Days in stage** (pipeline cards): the neutral chip with ink text.
 - **Contact status** (Contacts table, contact page): the neutral chip, with one, two or three filled dots for Lead, Qualified and Customer. This stops the status colors clashing with the stage colors.
 - **Late and Overdue:** the dark Raspberry chip with white text. Raspberry is used only for alerts and delete actions.
