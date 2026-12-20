@@ -53,7 +53,7 @@
 
 ## Test results
 
-- Backend (pytest): 221 passed.
+- Backend (pytest): 222 passed.
 - Frontend (Vitest): 155 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 89% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
 - End-to-end (Playwright): 65 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
 - Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests.

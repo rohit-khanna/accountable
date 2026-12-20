@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { plural } from '../lib/format'
 import type { SearchResult, SearchResults } from '../types'
+import { StageChip } from './Chips'
 import { SearchIcon } from './Icons'
 import '../styles/search.css'
 
@@ -195,6 +196,8 @@ function ResultGroup({
 }
 
 function ResultOption({ option, selected, onChoose }: { option: Option; selected: boolean; onChoose: () => void }) {
+  const { name, organization_name, stage } = option
+  const organization = organization_name && <span className="finder-org">{organization_name}</span>
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard is handled in the search box, which keeps the focus
     <div
@@ -207,8 +210,11 @@ function ResultOption({ option, selected, onChoose }: { option: Option; selected
       onMouseDown={(e) => e.preventDefault()}
       onClick={onChoose}
     >
-      <span className="finder-name">{option.name}</span>{' '}
-      {option.organization_name && <span className="finder-org">{option.organization_name}</span>}
+      <span className="finder-text">
+        <span className="finder-name">{name}</span> {stage && organization}
+      </span>{' '}
+      {/* A deal's stage takes the right side, so its organization goes under its name. */}
+      {stage ? <StageChip stage={stage} /> : organization}
     </div>
   )
 }

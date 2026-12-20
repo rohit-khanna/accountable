@@ -20,13 +20,23 @@ def _find(conn: Connection, table: Table, key: str | None) -> dict:
         linked = table.outerjoin(organizations, table.c.organization_id == organizations.c.id)
         organization_name = organizations.c.name.label("organization_name")
         query = select(table.c.id, table.c.name, organization_name, total).select_from(linked)
+    if table is deals:
+        query = query.add_columns(deals.c.stage)
     # name_key is already in lower case, so this ignores case the same way on SQLite and Postgres.
     # autoescape makes % and _ match only themselves.
     query = query.where(table.c.name_key.contains(key, autoescape=True))
     rows = conn.execute(query.order_by(table.c.name_key, table.c.id).limit(RESULTS_PER_GROUP)).mappings().all()
     return {
         "total": rows[0]["total"] if rows else 0,
-        "results": [{"id": r["id"], "name": r["name"], "organization_name": r.get("organization_name")} for r in rows],
+        "results": [
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "organization_name": r.get("organization_name"),
+                "stage": r.get("stage"),
+            }
+            for r in rows
+        ],
     }
 
 

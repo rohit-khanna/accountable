@@ -29,9 +29,18 @@ def test_finds_each_kind_by_part_of_a_name_in_any_case(api, records, text):
 
 def test_contacts_and_deals_show_their_organization(api, records):
     reply = api.get("/search?q=élan")
-    assert reply["organizations"]["results"] == [{"id": records["id"], "name": "Café Élan", "organization_name": None}]
+    assert reply["organizations"]["results"] == [
+        {"id": records["id"], "name": "Café Élan", "organization_name": None, "stage": None}
+    ]
     assert [r["organization_name"] for r in reply["contacts"]["results"]] == [None, "Café Élan"]
     assert reply["deals"]["results"][0]["organization_name"] == "Café Élan"
+
+
+def test_only_deals_show_their_stage(api, records):
+    api.deal(records["id"], name="Won élan", stage="won")
+    reply = api.get("/search?q=élan")
+    assert [r["stage"] for r in reply["deals"]["results"]] == ["new", "won"]
+    assert {r["stage"] for r in reply["contacts"]["results"]} == {None}
 
 
 @pytest.mark.parametrize("text,name", [("50%", "50% off"), ("a_b", "a_b"), ("/", "and/or"), ("%", "50% off")])

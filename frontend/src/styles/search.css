@@ -40,15 +40,25 @@
 .finder-option[aria-selected="true"] {
   box-shadow: inset 0 0 0 2px var(--focus);
 }
+.finder-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.finder-option .chip {
+  flex: none;
+}
 .finder-name {
   font-weight: 500;
   word-break: break-word;
 }
 .finder-org {
   flex: none;
-  max-width: 45%;
   font-size: 12.5px;
   color: var(--muted);
+}
+.finder-option > .finder-org {
+  max-width: 45%;
 }
 .finder-more,
 .finder-note {
