@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { api } from '../api'
 import type { Entry } from '../types'
+import PageTitle from './PageTitle'
 import { ActivityDialog, DeleteDialog } from './RecordDialogs'
 import Timeline from './Timeline'
 
@@ -9,12 +10,14 @@ import Timeline from './Timeline'
 export function RecordHeader({
   crumb,
   title,
+  fetching,
   children,
   onEdit,
   onDelete,
 }: {
   crumb: ReactNode
   title: string
+  fetching: boolean
   children?: ReactNode
   onEdit: () => void
   onDelete: () => void
@@ -23,10 +26,10 @@ export function RecordHeader({
     <div className="page-h">
       <div>
         <div className="crumb">{crumb}</div>
-        <h1 className="record-title">
+        <PageTitle className="record-title" fetching={fetching}>
           {title}
           {children}
-        </h1>
+        </PageTitle>
       </div>
       <div className="actions">
         <button type="button" className="btn" onClick={onEdit} aria-label={`Edit ${title}`}>

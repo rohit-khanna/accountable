@@ -14,6 +14,7 @@ import {
 import { api } from '../api'
 import { OverdueChip } from '../components/Chips'
 import { KindIcon } from '../components/Icons'
+import PageTitle from '../components/PageTitle'
 import { EntrySource } from '../components/Timeline'
 import Today from '../components/Today'
 import { formatDate, formatDateTime, money, moneyShort, monthName, plural } from '../lib/format'
@@ -45,7 +46,7 @@ function useChartColors() {
 }
 
 export default function Dashboard() {
-  const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
+  const { data, isFetching } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
   const phone = usePhone()
   if (!data) return <p className="loading">Loading the dashboard...</p>
   const last = monthName(data.months[LAST_MONTH].month, 'long')
@@ -53,7 +54,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-h">
-        <h1>Dashboard</h1>
+        <PageTitle fetching={isFetching}>Dashboard</PageTitle>
         {phone && <Today />}
       </div>
       <div className="dash">
