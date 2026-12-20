@@ -1,6 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type { Deal } from '../frontend/src/types'
-import { Api, todayIn, unique } from './helpers'
+import { Api, expect, test, todayIn, unique } from './helpers'
 
 const rows = (page: Page) => page.locator('table.data tbody tr')
 const row = (page: Page, name: string) => rows(page).filter({ hasText: name })

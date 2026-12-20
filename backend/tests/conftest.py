@@ -1,31 +1,72 @@
+import shutil
 from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from jwt import PyJWKClient
 
 from backend.app import db, rules
+
+from .tokens import JWKS, make_token
 
 # A fixed "now": Thursday Dec 10, 2026, 10:00 in New York.
 NOW = datetime(2026, 12, 10, 15, 0, tzinfo=UTC)
 
 
+SUPABASE_URL = "https://supabase.test"
+JANE = "jane.doe@example.com"
+OMAR = "omar@example.com"
+
+
+@pytest.fixture(scope="session")
+def migrated_db(tmp_path_factory):
+    """One empty database with its tables, copied for each test because migrating takes longer."""
+    path = tmp_path_factory.mktemp("db") / "migrated.db"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("DATABASE_URL", f"sqlite:///{path}")
+        db.reset_engine()
+        with db.get_engine().begin() as conn:
+            db.migrate(conn)
+        db.reset_engine()
+    return path
+
+
 @pytest.fixture(autouse=True)
-def fresh_db(tmp_path, monkeypatch):
-    """Each test gets its own empty database file and a fixed clock."""
-    monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "test.db"))
+def fresh_db(migrated_db, tmp_path, monkeypatch):
+    """Each test gets its own empty database file, a fixed clock and its own sign-in key.
+    These settings replace any real ones in the shell."""
+    path = tmp_path / "test.db"
+    shutil.copy(migrated_db, path)
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")
+    monkeypatch.setenv("SUPABASE_URL", SUPABASE_URL)
     monkeypatch.setattr(rules, "utc_now", lambda: NOW)
+    monkeypatch.setattr(PyJWKClient, "fetch_data", lambda _self: JWKS)
     db.reset_engine()
-    db.create_tables()
     yield
     db.reset_engine()
 
 
-@pytest.fixture
-def client():
+def signed_in(email: str) -> dict[str, str]:
+    """The header that signs a request in as a person."""
+    return {"Authorization": f"Bearer {make_token(email, SUPABASE_URL)}"}
+
+
+def client_for(email: str | None) -> TestClient:
     from backend.app.main import app
 
-    with TestClient(app) as c:
-        yield c
+    return TestClient(app, headers=signed_in(email) if email else None)
+
+
+@pytest.fixture
+def client():
+    """The API, signed in as Jane."""
+    return client_for(JANE)
+
+
+@pytest.fixture
+def omar():
+    """The API, signed in as a second person."""
+    return Api(client_for(OMAR))
 
 
 @pytest.fixture

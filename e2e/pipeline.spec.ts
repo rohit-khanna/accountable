@@ -1,6 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type { Deal, DealDetail } from '../frontend/src/types'
-import { Api, boxOf, card, cardsIn, column, drag, money, textOf, todayIn, unique } from './helpers'
+import { Api, boxOf, card, cardsIn, column, drag, expect, money, test, textOf, todayIn, unique } from './helpers'
 
 const cards = (page: Page, stage: string) => column(page, stage).locator('.cards')
 const amount = async (page: Page, testid: string) =>

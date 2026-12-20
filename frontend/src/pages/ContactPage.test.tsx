@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeContact, makeDeal, makeEntry, refuse, renderApp } from '../test-utils'
+import { ADDED_BY, fakeApi, makeContact, makeDeal, makeEntry, refuse, renderApp } from '../test-utils'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -12,6 +12,7 @@ test('shows the details, deals and timeline', async () => {
   renderApp('/contacts/5')
   expect(await screen.findByRole('heading', { name: /Jane Doe/, level: 1 })).toHaveTextContent('Qualified')
   expect(screen.getByRole('link', { name: 'jane@acme.com' })).toHaveAttribute('href', 'mailto:jane@acme.com')
+  expect(screen.getByText('Added by').nextSibling).toHaveTextContent(ADDED_BY)
   const deals = screen.getByRole('list', { name: 'Deals' })
   expect(within(deals).getByRole('link', { name: 'Acme renewal' })).toHaveAttribute('href', '/deals/10')
   expect(deals).toHaveTextContent('Late')

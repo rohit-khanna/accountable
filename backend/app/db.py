@@ -1,11 +1,13 @@
 """Database engine and tables (SQLAlchemy Core)."""
 
-import os
 from pathlib import Path
 from typing import Annotated
 
+from alembic import command
+from alembic.config import Config
 from fastapi import Depends
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     Column,
     Date,
@@ -21,7 +23,17 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Connection, Engine
 
+from . import settings
+
+PYPROJECT = Path(__file__).resolve().parents[2] / "pyproject.toml"
+# Supabase's session pooler allows only a few connections, shared by every running copy of the app.
+MAX_CONNECTIONS = 5
+
 metadata = MetaData()
+
+# Names in lower case, for search, sorting and duplicate checks. Postgres would sort them by the rules
+# of a language; "C" sorts them by character, as SQLite does.
+NameKey = String().with_variant(String(collation="C"), "postgresql")
 
 
 def _id():
@@ -32,17 +44,27 @@ def _created():
     return Column("created_at", DateTime, nullable=False)
 
 
+def _people():
+    """Who added the record, who last changed it, and a version that goes up by one with each change."""
+    return (
+        Column("added_by", String, nullable=False),
+        Column("changed_by", String, nullable=False),
+        Column("version", Integer, nullable=False, default=1),
+    )
+
+
 organizations = Table(
     "organizations",
     metadata,
     _id(),
     Column("name", String, nullable=False),
-    Column("name_key", String, nullable=False, unique=True),
+    Column("name_key", NameKey, nullable=False, unique=True),
     Column("website", String),
     Column("industry", String),
     Column("notes", Text),
     Column("time_zone", String, nullable=False),
     _created(),
+    *_people(),
 )
 
 contacts = Table(
@@ -50,6 +72,7 @@ contacts = Table(
     metadata,
     _id(),
     Column("name", String, nullable=False),
+    Column("name_key", NameKey, nullable=False),
     Column("email", String),
     Column("email_key", String, unique=True),
     Column("phone", String),
@@ -57,6 +80,7 @@ contacts = Table(
     Column("organization_id", ForeignKey("organizations.id", ondelete="SET NULL")),
     Column("status", String, nullable=False),
     _created(),
+    *_people(),
 )
 
 deals = Table(
@@ -64,9 +88,10 @@ deals = Table(
     metadata,
     _id(),
     Column("name", String, nullable=False),
+    Column("name_key", NameKey, nullable=False),
     Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
     Column("stage", String, nullable=False),
-    Column("value", Integer, nullable=False),
+    Column("value", BigInteger, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("planned_close_date", Date),
     Column("actual_close_date", Date),
@@ -76,6 +101,7 @@ deals = Table(
     Column("stage_changed_at", DateTime),
     Column("furthest_stage", String, nullable=False),
     _created(),
+    *_people(),
 )
 
 activities = Table(
@@ -90,18 +116,27 @@ activities = Table(
     Column("follow_up_date", Date),
     Column("done", Boolean, nullable=False, default=False),
     _created(),
+    *_people(),
 )
 
 
-def db_path() -> Path:
-    return Path(os.environ.get("ACCOUNTABLE_DB", "data/accountable.db"))
+def _foreign_keys_on(dbapi_connection, _record):
+    # SQLite ignores this setting inside a transaction, so step out of one to set it.
+    dbapi_connection.autocommit = True
+    dbapi_connection.execute("PRAGMA foreign_keys=ON")
+    dbapi_connection.autocommit = False
 
 
-@event.listens_for(Engine, "connect")
-def _foreign_keys_on(dbapi_conn, _record):
-    cursor = dbapi_conn.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
+def _create_engine() -> Engine:
+    url = settings.database_url()
+    if url.get_backend_name() != "sqlite":
+        return create_engine(url, pool_size=MAX_CONNECTIONS, max_overflow=0, pool_pre_ping=True)
+    if url.database:
+        Path(url.database).parent.mkdir(parents=True, exist_ok=True)
+    # With autocommit off, creating tables is part of the transaction too, so a failed start leaves nothing behind.
+    engine = create_engine(url, connect_args={"autocommit": False})
+    event.listen(engine, "connect", _foreign_keys_on)
+    return engine
 
 
 _engine: Engine | None = None
@@ -110,9 +145,7 @@ _engine: Engine | None = None
 def get_engine() -> Engine:
     global _engine
     if _engine is None:
-        path = db_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        _engine = create_engine(f"sqlite:///{path}")
+        _engine = _create_engine()
     return _engine
 
 
@@ -123,8 +156,11 @@ def reset_engine() -> None:
     _engine = None
 
 
-def create_tables() -> None:
-    metadata.create_all(get_engine())
+def migrate(conn: Connection) -> None:
+    """Bring the tables up to date, inside the caller's transaction."""
+    config = Config(toml_file=PYPROJECT)
+    config.attributes["connection"] = conn
+    command.upgrade(config, "head")
 
 
 def get_conn():
@@ -133,4 +169,5 @@ def get_conn():
         yield conn
 
 
-DbConn = Annotated[Connection, Depends(get_conn)]
+# "function" saves the transaction before the reply is sent, so the next request always sees the change.
+DbConn = Annotated[Connection, Depends(get_conn, scope="function")]

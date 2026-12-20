@@ -64,6 +64,7 @@ export default function ContactPage() {
                 )}
               </Detail>
               <Detail label="Phone">{data.phone}</Detail>
+              <Detail label="Added by">{data.added_by}</Detail>
             </dl>
           </section>
           <section className="panel">

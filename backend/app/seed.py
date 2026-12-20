@@ -1,15 +1,20 @@
 """Sample data, with dates relative to the day it is loaded.
 
-Run with `npm run seed` to reset the database to the sample data.
+Run with `npm run seed` to reset the database to the sample data. It asks first, unless it is SQLite.
 """
 
 import random
+import sys
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import Connection, delete, insert
+from sqlalchemy import URL, Connection, delete, insert
 
 from . import rules
-from .db import activities, contacts, create_tables, deals, get_engine, organizations
+from .db import activities, contacts, deals, get_engine, migrate, organizations
+from .settings import database_url
+
+# Made-up people who "added" the sample records. They can't sign in.
+PEOPLE = ["maria.lopez@example.com", "sam.taylor@example.com", "nina@example.com"]
 
 ORGS = [
     # name, industry, website, zone
@@ -203,23 +208,30 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
         day = rules.today_in(zone, now) - timedelta(days=days)
         return _at(day, zone, hour if hour is not None else rng.randint(9, 17), rng.choice([0, 15, 30, 45]))
 
-    def add_activity(kind, description, happened_at, contact_id=None, deal_id=None, follow_up_date=None, done=False):
-        conn.execute(
-            insert(activities).values(
-                kind=kind,
-                contact_id=contact_id,
-                deal_id=deal_id,
-                description=description,
-                happened_at=min(happened_at, now.replace(tzinfo=None)),
-                follow_up_date=follow_up_date,
-                done=done,
-                created_at=happened_at,
-            )
+    activity_rows = []
+
+    def add_activity(
+        kind, description, happened_at, person, contact_id=None, deal_id=None, follow_up_date=None, done=False
+    ):
+        activity_rows.append(
+            {
+                "kind": kind,
+                "contact_id": contact_id,
+                "deal_id": deal_id,
+                "description": description,
+                "happened_at": min(happened_at, now.replace(tzinfo=None)),
+                "follow_up_date": follow_up_date,
+                "done": done,
+                "created_at": happened_at,
+                "added_by": person,
+                "changed_by": person,
+            }
         )
 
     # Organizations
     org_rows = []
-    for name, industry, website, zone in ORGS:
+    for i, (name, industry, website, zone) in enumerate(ORGS):
+        person = PEOPLE[i % len(PEOPLE)]
         created = ago(rng.randint(300, 420), zone)
         org_id = conn.execute(
             insert(organizations)
@@ -231,6 +243,8 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
                 notes=f"{industry} customer. Main office in the {zone.split('/')[-1].replace('_', ' ')} area.",
                 time_zone=zone,
                 created_at=created,
+                added_by=person,
+                changed_by=person,
             )
             .returning(organizations.c.id)
         ).scalar_one()
@@ -240,6 +254,7 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
     # (won deals make their main contact a customer).
     contact_rows = []
     for i in range(40):
+        person = PEOPLE[i % len(PEOPLE)]
         org = org_rows[i % 15] if i < 36 else None
         zone = org["zone"] if org else None
         name = f"{FIRST[i]} {LAST[i]}"
@@ -251,6 +266,7 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
             insert(contacts)
             .values(
                 name=name,
+                name_key=rules.normalize_key(name),
                 email=email,
                 email_key=rules.normalize_key(email),
                 phone=f"+1 555 01{i:02d}",
@@ -258,6 +274,8 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
                 organization_id=org["id"] if org else None,
                 status=status,
                 created_at=ago(rng.randint(200, 360), rules.zone_or_default(zone)),
+                added_by=person,
+                changed_by=person,
             )
             .returning(contacts.c.id)
         ).scalar_one()
@@ -281,6 +299,7 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
     deal_rows = []
     late_left = 3
     for i, (stage, months_ago) in enumerate(plan):
+        person = PEOPLE[i % len(PEOPLE)]
         org = org_rows[i % 15]
         zone = org["zone"]
         today = rules.today_in(zone, now)
@@ -316,6 +335,7 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
             insert(deals)
             .values(
                 name=name,
+                name_key=rules.normalize_key(name),
                 organization_id=org["id"],
                 stage=stage,
                 value=value,
@@ -327,6 +347,8 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
                 stage_changed_at=change_times[-1] if change_times else None,
                 furthest_stage=furthest,
                 created_at=created,
+                added_by=person,
+                changed_by=person,
             )
             .returning(deals.c.id)
         ).scalar_one()
@@ -336,13 +358,20 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
                 rules.SYSTEM_KIND,
                 f"Moved from {rules.STAGE_LABELS[path[n]]} to {rules.STAGE_LABELS[path[n + 1]]}",
                 when,
+                person,
                 deal_id=deal_id,
             )
         if stage == "won" and contact and contact["status"] != "customer":
             contact["status"] = "customer"
-            conn.execute(contacts.update().where(contacts.c.id == contact["id"]).values(status="customer"))
+            conn.execute(
+                contacts.update().where(contacts.c.id == contact["id"]).values(status="customer", changed_by=person)
+            )
             add_activity(
-                rules.SYSTEM_KIND, f"Became a customer when {name} was won", change_times[-1], contact_id=contact["id"]
+                rules.SYSTEM_KIND,
+                f"Became a customer when {name} was won",
+                change_times[-1],
+                person,
+                contact_id=contact["id"],
             )
         deal_rows.append(
             {
@@ -365,6 +394,7 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
         insert(deals)
         .values(
             name=source["name"],
+            name_key=rules.normalize_key(source["name"]),
             organization_id=source["org"]["id"],
             stage="qualified",
             value=source["value"],
@@ -376,11 +406,13 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
             stage_changed_at=None,
             furthest_stage="qualified",
             created_at=reopened_at,
+            added_by=PEOPLE[0],
+            changed_by=PEOPLE[0],
         )
         .returning(deals.c.id)
     ).scalar_one()
     positions["qualified"] += 1
-    add_activity(rules.SYSTEM_KIND, f"Reopened from {source['name']}", reopened_at, deal_id=reopened_id)
+    add_activity(rules.SYSTEM_KIND, f"Reopened from {source['name']}", reopened_at, PEOPLE[0], deal_id=reopened_id)
     deal_rows.append(
         {
             "id": reopened_id,
@@ -395,6 +427,7 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
     )
 
     _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity)
+    conn.execute(insert(activities), activity_rows)
 
 
 def _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity) -> None:
@@ -424,12 +457,37 @@ def _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity
             follow_up = rules.local_date(happened, zone) + timedelta(days=5)
             done = True
             description = FOLLOW_UPS[i % len(FOLLOW_UPS)]
-        add_activity(kind, description, happened, follow_up_date=follow_up, done=done, **ids)
+        person = PEOPLE[i % len(PEOPLE)]
+        add_activity(kind, description, happened, person, follow_up_date=follow_up, done=done, **ids)
+
+
+def _project_ref(url: URL) -> str:
+    """The Supabase project: the pooler's user is "postgres.<ref>". Another server has only its address."""
+    return (url.username or "").partition(".")[2] or url.host or "unknown"
+
+
+def confirm_reset(url: URL) -> bool:
+    """Ask before wiping a shared database. Only typing the project's ref goes on."""
+    if url.get_backend_name() == "sqlite":
+        return True
+    ref = _project_ref(url)
+    print("This deletes every organization, contact, deal and activity in this database, for everyone,")
+    print("and loads the sample data instead:")
+    print(f"  Host:     {url.host}")
+    print(f"  Project:  {ref}")
+    print(f"  Database: {url.database}")
+    try:
+        return input(f"To go on, type the project ref ({ref}): ").strip() == ref
+    except EOFError:
+        # No one is there to type.
+        return False
 
 
 def main() -> None:
-    create_tables()
+    if not confirm_reset(database_url()):
+        sys.exit("\nStopped. Nothing was changed.")
     with get_engine().begin() as conn:
+        migrate(conn)
         seed(conn)
     print(f"Sample data loaded into {get_engine().url.database}")
 

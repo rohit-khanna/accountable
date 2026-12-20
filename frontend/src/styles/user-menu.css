@@ -1,0 +1,32 @@
+.initials {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--inverse);
+  color: var(--on-inverse);
+  font-size: 14px;
+  font-weight: 600;
+}
+.initials:hover {
+  filter: brightness(0.96);
+}
+.initials:focus-visible {
+  border-radius: 50%;
+}
+.user-menu {
+  min-width: 220px;
+  max-width: 320px;
+}
+.user-menu-email {
+  padding: 6px 10px 8px;
+  font-weight: 500;
+  word-break: break-word;
+}
+.user-menu-mark {
+  display: inline-flex;
+  margin-left: auto;
+}
+.user-menu-out {
+  margin-top: 6px;
+}

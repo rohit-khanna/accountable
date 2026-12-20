@@ -88,6 +88,7 @@ export default function DealPage() {
                 </Link>
               </Detail>
             )}
+            <Detail label="Added by">{data.added_by}</Detail>
           </dl>
         </section>
         <section className="panel">

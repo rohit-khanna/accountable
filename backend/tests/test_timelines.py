@@ -28,6 +28,7 @@ def test_contact_timeline_includes_deal_activity_and_follows_main_contact(api, c
         "stage": "proposal",
         "value": 10000,
         "main_contact_id": tom["id"],
+        "version": deal["version"] + 1,  # the move changed it once
     }
     api.ok(client.put(f"/api/deals/{deal['id']}", json=body))
     assert api.get(f"/contacts/{jane['id']}")["timeline"] == []
@@ -63,7 +64,13 @@ def test_app_entries_are_read_only(api, client):
     api.move(deal["id"], "qualified")
     entry = api.get(f"/deals/{deal['id']}")["timeline"][0]
     assert entry["kind"] == "system" and entry["editable"] is False
-    body = {"kind": "note", "deal_id": deal["id"], "description": "x", "happened_at": "2026-12-09T10:00"}
+    body = {
+        "kind": "note",
+        "deal_id": deal["id"],
+        "description": "x",
+        "happened_at": "2026-12-09T10:00",
+        "version": 1,
+    }
     assert client.put(f"/api/activities/{entry['id']}", json=body).status_code == 403
     assert client.delete(f"/api/activities/{entry['id']}").status_code == 403
     assert client.post(f"/api/activities/{entry['id']}/done", json={"done": True}).status_code == 403

@@ -52,6 +52,7 @@ export default function Timeline({ entries, current, onEdit, onDelete, onToggleD
                 {!fromHere && <EntrySource entry={e} />}
                 <span>{formatDateTime(e.happened_at, e.time_zone)}</span>
               </div>
+              <div className="meta">Added by {e.added_by}</div>
               {e.follow_up_date && (
                 <div className="tl-fu">
                   <span>Follow-up {formatDate(e.follow_up_date, e.time_zone)}</span>

@@ -2,17 +2,21 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from .. import rules
+from ..auth import CurrentUser
 from ..db import DbConn, activities, contacts, deals, organizations
 from ..records import (
     ApiError,
     add_entry,
+    change_marks,
+    check_version,
     contact_list,
     contact_timeline,
     deal_list,
     get_contact,
     now_naive,
+    save_change,
 )
-from ..schemas import ContactIn
+from ..schemas import ContactEdit, ContactIn
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -47,14 +51,17 @@ def read_contact(contact_id: int, conn: DbConn):
 
 
 @router.post("", status_code=201)
-def create_contact(body: ContactIn, conn: DbConn):
+def create_contact(body: ContactIn, conn: DbConn, person: CurrentUser):
     _check(conn, body)
     contact_id = conn.execute(
         insert(contacts)
         .values(
             **body.model_dump(),
+            name_key=rules.normalize_key(body.name),
             email_key=rules.normalize_key(body.email),
             created_at=now_naive(),
+            added_by=person,
+            changed_by=person,
         )
         .returning(contacts.c.id)
     ).scalar_one()
@@ -62,8 +69,9 @@ def create_contact(body: ContactIn, conn: DbConn):
 
 
 @router.put("/{contact_id}")
-def update_contact(contact_id: int, body: ContactIn, conn: DbConn):
+def update_contact(contact_id: int, body: ContactEdit, conn: DbConn, person: CurrentUser):
     current = get_contact(conn, contact_id)
+    check_version(conn, contacts, current, body.version)
     if not rules.status_can_change(current["status"], body.status):
         raise ApiError(
             422,
@@ -71,14 +79,12 @@ def update_contact(contact_id: int, body: ContactIn, conn: DbConn):
             "status",
         )
     _check(conn, body, contact_id)
-    conn.execute(
-        update(contacts)
-        .where(contacts.c.id == contact_id)
-        .values(
-            **body.model_dump(),
-            email_key=rules.normalize_key(body.email),
-        )
-    )
+    values = {
+        **body.model_dump(exclude={"version"}),
+        "name_key": rules.normalize_key(body.name),
+        "email_key": rules.normalize_key(body.email),
+    }
+    save_change(conn, contacts, contact_id, person, values, body.version)
     return get_contact(conn, contact_id)
 
 
@@ -98,9 +104,14 @@ def delete_preview(contact_id: int, conn: DbConn):
 
 
 @router.delete("/{contact_id}")
-def delete_contact(contact_id: int, conn: DbConn):
+def delete_contact(contact_id: int, conn: DbConn, person: CurrentUser):
     contact = get_contact(conn, contact_id)
     for deal_id in conn.execute(select(deals.c.id).where(deals.c.main_contact_id == contact_id)).scalars():
-        add_entry(conn, f"Main contact {contact['name']} was deleted", deal_id=deal_id)
+        add_entry(conn, f"Main contact {contact['name']} was deleted", person, deal_id=deal_id)
+    conn.execute(
+        update(deals)
+        .where(deals.c.main_contact_id == contact_id)
+        .values(main_contact_id=None, **change_marks(deals, person))
+    )
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))
     return {"ok": True}
