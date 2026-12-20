@@ -10,44 +10,50 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer. It does the everyday CRM essentials well, and it is sharp, modern, professional and a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM that a small team shares on the web. It does the everyday CRM essentials well, and it is sharp, modern, professional and a pleasure to use.
 
-**Users:** one salesperson, using it on their own computer every day. They are not technical. No other systems are involved.
+**Users:** a small sales team, each using it on their own computer every day. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
 
 **Five sections:** Dashboard (the landing page), Organizations, Contacts, Deals and Pipeline.
 
 ## Summary
 
+- **Sign-in:** everyone signs in with an email and a password. Signed out, nothing but the sign-in screen can be seen. Each record and activity shows who added it.
 - **Records:** organizations, contacts, deals and activities. A contact can belong to one organization, a deal always belongs to one, and an activity belongs to one contact or one deal.
 - **Deals** move through the stages New, Qualified, Proposal, Negotiation, Won and Lost. Winning a deal makes its main contact a customer. A closed deal is reopened as a new deal.
-- **Timelines** show what happened on a record: the activities the user logged and the entries the app adds itself.
+- **Timelines** show what happened on a record: the activities people logged and the entries the app adds itself.
 - **Pipeline** is a board with one column per stage, where deals are dragged from stage to stage.
 - **Dashboard** shows the key figures, charts, follow-ups and recent activity.
+- **Search** in the top bar finds any organization, contact or deal by part of its name.
+- **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System) and signing out.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
 - **Screens** are for laptops and desktops, in light and dark mode, and meet WCAG AA color contrast.
-- **Data** is kept in a local SQLite file, and the app works with no internet connection.
+- **Data** is kept in a Postgres database on Supabase, and the app needs an internet connection.
 
 ## Index
 
 | File | What it covers |
 |---|---|
+| `docs/specs/sign-in.md` | Signing in and out, people and their initials, who added and changed a record, working at the same time, security |
+| `docs/specs/search.md` | The search box in the top bar |
 | `docs/specs/organizations.md` | Organizations: fields, table, page, deleting |
 | `docs/specs/contacts.md` | Contacts: fields and status rules, table, page, form, deleting |
 | `docs/specs/deals.md` | Deals: fields, probability, late deals, stage changes and reopening, table, page, form, deleting |
 | `docs/specs/activities.md` | Activities, follow-ups, timelines and the entries the app adds itself |
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
-| `docs/specs/layout.md` | What the screens share: navigation, light and dark mode, tables, record pages, forms, deletes, accessibility and browsers |
+| `docs/specs/layout.md` | What the screens share: navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |
 | `docs/specs/dates.md` | Dates and time zones |
 | `docs/specs/look-and-feel.md` | Fonts, colors, chips, charts, money and tone. Code comments call this "spec section 11". |
-| `docs/specs/data.md` | Where data is kept, commands and sample data |
+| `docs/specs/data.md` | Where data is kept, settings, commands, tests, deployment and sample data |
 
 ## Not built yet
 
-Sign-in, accounts or several users; making it available beyond the computer it runs on; following the device's own dark mode setting; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
+Roles and permissions; a sign-up page; signing in with Google or magic links; password reset; moving data from an earlier local SQLite file to Supabase; showing other people's changes without loading the data again; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
 
 ## Quality bar
 
 - It stays fast with up to about 5,000 records in total.
-- It starts with one documented command on Mac, Linux and Windows, opens on the dashboard, and needs no internet connection.
+- It starts with one documented command on Mac, Linux and Windows, and opens on the dashboard once signed in.
+- Every unit test runs in under a second on the developer's computer, because CI runs on a much slower machine.
 - Every change works as this spec says, the tests pass, and someone has used the affected screens in a real browser, in light and dark mode, checked them by eye and seen no console errors.

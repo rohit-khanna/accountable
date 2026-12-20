@@ -32,6 +32,8 @@
 
 - Spec split by product area: `docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. The rules did not change, only where they live. `AGENTS.md`, `docs/REVIEW.md` and the `reviewer` and `ui-check` subagents now cover the area files.
 
+- Spec updated for the multi-user change (`docs/changes/multi-user/intent.md`), ahead of the code: sign-in, who added each record, search, the user menu, Supabase and Render. New area files: `docs/specs/sign-in.md` and `docs/specs/search.md`. The code is not built yet.
+
 ## How to run
 
 - `npm install` and `uv sync` once.
