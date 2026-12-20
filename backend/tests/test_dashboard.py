@@ -46,12 +46,26 @@ def test_twelve_months_by_close_date_in_org_zone(api, monkeypatch):
     months = {m["month"]: m for m in d["months"]}
     assert len(d["months"]) == 12
     assert d["months"][0]["month"] == "2026-01" and d["months"][-1]["month"] == "2026-12"
-    assert months["2026-12"] == {"month": "2026-12", "revenue": 18000, "won": 3, "lost": 0}
-    assert months["2026-11"] == {"month": "2026-11", "revenue": 20000, "won": 1, "lost": 1}
+    assert months["2026-12"] == {"month": "2026-12", "revenue": 18000, "lost_value": 0, "won": 3, "lost": 0}
+    assert months["2026-11"] == {"month": "2026-11", "revenue": 20000, "lost_value": 8000, "won": 1, "lost": 1}
     assert months["2026-03"]["revenue"] == 4000
     assert d["revenue_total"] == 42000
     assert d["won_total"] == 5 and d["lost_total"] == 1
     assert d["best_month"] == "2026-11"
+
+
+def test_lost_value_by_close_date_in_org_zone(api, monkeypatch):
+    ny, tokyo = build(api, monkeypatch)
+    close(api, monkeypatch, ny["id"], "lost", 7000, (2025, 11, 30, 15))  # older than 12 months
+    # Nov 30 20:00 UTC is Dec 1 in Tokyo: the deal falls in December.
+    close(api, monkeypatch, tokyo["id"], "lost", 50000, (2026, 11, 30, 20))
+    at(monkeypatch, 2026, 12, 10, 15)
+    d = api.get("/dashboard")
+    lost = {m["month"]: m["lost_value"] for m in d["months"] if m["lost_value"]}
+    assert lost == {"2026-11": 8000, "2026-12": 50000}
+    assert d["lost_value_total"] == 58000
+    # Lost deals change neither the revenue nor the best month.
+    assert d["revenue_total"] == 42000 and d["best_month"] == "2026-11"
 
 
 def test_new_month_in_org_zone_counts_as_this_month(api, monkeypatch):
@@ -59,7 +73,7 @@ def test_new_month_in_org_zone_counts_as_this_month(api, monkeypatch):
     # Dec 31 20:00 UTC is still Dec 31 in New York but Jan 1 in Tokyo.
     close(api, monkeypatch, tokyo["id"], "won", 3000, (2026, 12, 31, 20))
     d = api.get("/dashboard")
-    assert d["months"][-1] == {"month": "2026-12", "revenue": 3000, "won": 1, "lost": 0}
+    assert d["months"][-1] == {"month": "2026-12", "revenue": 3000, "lost_value": 0, "won": 1, "lost": 0}
     assert d["won_this_month"] == {"revenue": 3000, "count": 1}
     assert d["funnel"][0]["count"] == 1
 

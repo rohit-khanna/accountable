@@ -15,10 +15,11 @@ From the brand skill:
 - **Colors:** Sea Green `#06D6A0` for primary actions and positive figures, Marigold `#FFC145` second, Coral `#F78C6B` third, Cerulean `#118AB2` for information, Raspberry `#EF476F` for alerts (late, overdue, delete). Sea Green, Marigold and Coral take Midnight text; Cerulean and Raspberry take white text.
 - **Stage colors:** the four open stages use Sea Green, Marigold, Coral and Cerulean in order. Won and Lost are outcomes, not a fifth and sixth color: Won uses Midnight (Sea Mist in dark mode) with a check icon and Lost uses grey with a cross icon. Lost cards are slightly muted.
 - **Top bar:** sits on the page background, with no line under it, and the page scrolls behind it. Each link has its icon beside its label, at 14 px. The current page has a Midnight background, a white label and a Sea Green icon, in both modes. The date is in bold at 15 px, in the ink color. The initials button is a circle on the right: Midnight with white initials in light mode (12.1:1), Sea Mist with Midnight initials in dark mode (8.3:1).
+- **Headline panel** (this month's revenue on the dashboard): Midnight `#073B4C` with white text (12.1:1), the same in both modes. The amount is 56 px, the largest text in the app. Softer text is Sea Mist `#CDD8DB` (8.3:1). Its bar is Sea Green on a `#1C4D5D` track.
 - **Sign-in screen:** one panel in the middle of the page background, with the logo and the "Accountable" name above the fields. "Sign in" is a primary button: Sea Green with Midnight text.
 - **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers and stage chips" below).
 - Sea Green and Marigold are darkened for any small text on light backgrounds. In dark mode, colored text uses the lighter text colors in the table below.
-- **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode.
+- **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode. Where a lost part is stacked on a won part, the lost part is a darker grey (`#7C949B`, `#5F7A82` in dark mode) with a 2 px gap between them, so color-blind people can tell them apart.
 - **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K".
 - **Tone:** plain business English, short labels, no jargon, no exclamation marks.
 

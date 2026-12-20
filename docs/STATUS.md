@@ -46,11 +46,13 @@
 
 - Open items from `docs/INDEPENDENT_REVIEW.md` fixed: `README.md` now says to turn off sign-ups and use ES256 signing keys in Supabase, `docs/specs/layout.md` says the user menu shows the person's email, and `.vscode/settings.json` is no longer in git.
 
-- Intents, mockups and plans written for the four requested changes: `stage-chip-colors`, `top-nav`, `dashboard-revenue` and `mobile-view`, each in `docs/changes/<name>/`. Build them in that order. The first two are built (see below); the other two have no code yet.
+- Intents, mockups and plans written for the four requested changes: `stage-chip-colors`, `top-nav`, `dashboard-revenue` and `mobile-view`, each in `docs/changes/<name>/`. Build them in that order. The first three are built (see below); `mobile-view` has no code yet.
 
 - Stage chips match the pipeline, following `docs/changes/stage-chip-colors/plan.md`. A stage's chip now has the same fill and text color as its pipeline column header, in both modes, and both take their colors from one block per stage in `brand.css`. The dot is gone, and Won and Lost keep their icons.
 
 - Navigation moved to the top, following `docs/changes/top-nav/plan.md`. One bar replaces the left menu bar and the old top bar: the logo, the five links, the search box, today's full date and the initials button. It stays in view while the page scrolls, and the pages use the full width. The date moved there from the Dashboard title. Corners are slightly tighter across the app, from three tokens in `brand.css`.
+
+- Dashboard puts this month's revenue first, following `docs/changes/dashboard-revenue/plan.md`. A Midnight panel at the top shows the revenue won so far this month at 56 px, compared with the whole of last month. The other three key figures are in a smaller strip. The revenue chart is now "Won and lost by month", with the value of lost deals stacked on the revenue; `/dashboard` returns that value per month and in total. The arrow keys move between the months of the chart.
 
 ## How to run
 
@@ -65,10 +67,10 @@
 
 ## Test results
 
-- Backend (pytest): 222 passed.
-- Frontend (Vitest): 158 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
-- End-to-end (Playwright): 71 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
-- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 71.
+- Backend (pytest): 223 passed.
+- Frontend (Vitest): 162 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
+- End-to-end (Playwright): 74 passed in Chrome, all signed in through the stand-in. Edge was last used before dark mode.
+- Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 74.
 
 ## Checks by hand
 
@@ -88,6 +90,8 @@
 - Stage chips, in the test app at 1280 px: the Deals table, a deal, a contact and an organization page, the search results and the pipeline were checked by eye in both modes, with no console errors. Late chips still stand out beside the stage chips.
 
 - Top bar, in the test app at 1280 px and 1440 px, with each page seen in at least one mode and the dashboard and pipeline in both: the bar, the search results, the user menu, a dialog, the card details panel and the scrolled dashboard were checked by eye. There were no console errors, apart from two refused requests from a sign-in left over from an earlier run of the test app.
+
+- Dashboard revenue, in the test app: checked by eye in light mode at 1280 px and in dark mode at 1280 px and 1440 px, with a seven-digit amount and the chart used by keyboard. The only console error was a refused request from a sign-in left over from an earlier run of the test app.
 
 ## Not done
 
@@ -115,6 +119,5 @@
 ## Requested changes
 
 - The App has no Mobile View
-- Dashboard should focus MORE on Total Revenue of the month
 
 

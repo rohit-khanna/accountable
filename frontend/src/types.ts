@@ -94,6 +94,7 @@ export interface DealDetail extends Deal {
 export interface MonthFigures {
   month: string
   revenue: number
+  lost_value: number
   won: number
   lost: number
 }
@@ -108,6 +109,7 @@ export interface Dashboard {
   won_last_month: { revenue: number; count: number }
   months: MonthFigures[]
   revenue_total: number
+  lost_value_total: number
   won_total: number
   lost_total: number
   best_month: string | null

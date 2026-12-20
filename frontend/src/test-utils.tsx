@@ -107,6 +107,7 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
   const months = Array.from({ length: 12 }, (_, i) => ({
     month: `2026-${String(i + 1).padStart(2, '0')}`,
     revenue: (i + 1) * 1000,
+    lost_value: (i % 2) * 500,
     won: i % 3,
     lost: i % 2,
   }))
@@ -120,6 +121,7 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
     won_last_month: { revenue: 11000, count: 1 },
     months,
     revenue_total: 78000,
+    lost_value_total: 3000,
     won_total: 12,
     lost_total: 6,
     best_month: '2026-12',

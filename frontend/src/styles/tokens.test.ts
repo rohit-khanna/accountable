@@ -70,6 +70,7 @@ const TEXT_PAIRS: [string, string][] = [
   ['--midnight', '--green'],
   ['--midnight', '--mari'],
   ['--white', '--midnight'],
+  ['--on-midnight-soft', '--midnight'],
   ['--on-inverse', '--inverse'],
   // Stage chips: the pipeline header colors, as small text.
   ['--midnight', '--stage-new'],

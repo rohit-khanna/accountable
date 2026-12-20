@@ -9,6 +9,7 @@ test('key figures match the API', async ({ page, request }) => {
   await expect(page.getByTestId('kpi-won-revenue')).toHaveText(money(d.won_this_month.revenue))
   await expect(page.getByTestId('kpi-won-count')).toHaveText(String(d.won_this_month.count))
   await expect(page.getByTestId('revenue-total')).toHaveText(money(d.revenue_total))
+  await expect(page.getByTestId('lost-value-total')).toHaveText(money(d.lost_value_total))
   await expect(page.getByTestId('won-total')).toHaveText(String(d.won_total))
   await expect(page.getByTestId('lost-total')).toHaveText(String(d.lost_total))
   await expect(page.getByTestId('overdue').getByRole('listitem')).toHaveCount(d.overdue.length)
@@ -42,7 +43,7 @@ test('line, bar and pipeline visuals are present, with "so far" and best month l
   const d = await new Api(request).get<Dashboard>('/dashboard')
   await page.goto('/')
   const revenue = page.getByTestId('revenue-chart')
-  await expect(revenue.locator('.recharts-bar-rectangle')).toHaveCount(12)
+  await expect(revenue.locator('.recharts-bar-rectangle')).toHaveCount(24)
   await expect(revenue).toContainText('so far')
   await expect(revenue).toContainText(money(d.months[11].revenue))
   const best = d.months.find((m) => m.month === d.best_month)
@@ -52,6 +53,44 @@ test('line, bar and pipeline visuals are present, with "so far" and best month l
   await expect(page.getByTestId('wonlost-chart').locator('.recharts-bar-rectangle').first()).toBeVisible()
   await expect(page.getByTestId('funnel').locator('.lf-row')).toHaveCount(5)
   await expect(page.getByTestId('funnel')).toContainText('of value moved on')
+})
+
+test("this month's revenue is the largest text on the page and matches the chart", async ({ page }) => {
+  await page.goto('/')
+  const amount = page.getByTestId('kpi-won-revenue')
+  await expect(amount).toBeVisible()
+  await expect(page.getByTestId('revenue-chart')).toContainText(await textOf(amount))
+  const size = await amount.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))
+  const others = await page
+    .locator('body *:not([data-testid="kpi-won-revenue"])')
+    .evaluateAll((els) => els.map((el) => Number.parseFloat(getComputedStyle(el).fontSize)))
+  expect(size).toBeGreaterThan(Math.max(...others))
+})
+
+test('the keyboard shows the won and lost amounts of each month', async ({ page, request }) => {
+  const { months } = await new Api(request).get<Dashboard>('/dashboard')
+  await page.goto('/')
+  const chart = page.getByTestId('revenue-chart').getByRole('application')
+  await expect(chart).toBeVisible()
+  await chart.focus()
+  const tip = page.getByTestId('month-tip')
+  await expect(tip).toContainText(`Won${money(months[0].revenue)}`)
+  await expect(tip).toContainText(`Lost${money(months[0].lost_value)}`)
+  await page.keyboard.press('ArrowRight')
+  await expect(tip).toContainText(`Won${money(months[1].revenue)}`)
+  await expect(tip).toContainText(`Lost${money(months[1].lost_value)}`)
+})
+
+test('losing a deal adds its value to this month', async ({ page, request }) => {
+  const api = new Api(request)
+  const org = await api.org()
+  const deal = await api.deal(org.id, { stage: 'negotiation', value: 4321 })
+  const before = await api.get<Dashboard>('/dashboard')
+  await api.move(deal.id, 'lost')
+  const after = await api.get<Dashboard>('/dashboard')
+  expect(after.months[11].lost_value).toBeGreaterThanOrEqual(before.months[11].lost_value + 4321)
+  await page.goto('/')
+  await expect(page.getByTestId('lost-value-total')).toHaveText(money(after.lost_value_total))
 })
 
 test('recent activity shows 10 entries that link to their records', async ({ page }) => {

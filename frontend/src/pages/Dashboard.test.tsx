@@ -33,10 +33,11 @@ test('shows the key figures, charts and funnel', async () => {
   expect(await screen.findByTestId('kpi-open')).toHaveTextContent('$50,000')
   expect(screen.getByText('4 open deals')).toBeInTheDocument()
   expect(screen.getByTestId('kpi-won-count')).toHaveTextContent('2')
-  expect(screen.getByText('November: $11,000')).toBeInTheDocument()
+  expect(screen.getByTestId('revenue-total')).toHaveTextContent('$78,000')
+  expect(screen.getByTestId('lost-value-total')).toHaveTextContent('$3,000')
   const revenue = screen.getByTestId('revenue-chart')
-  expect(revenue).toHaveAttribute('aria-label', expect.stringContaining('Best month December, $12,000.'))
-  expect(revenue.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(12)
+  expect(revenue).toHaveAttribute('aria-label', expect.stringContaining('Best month December, $12,000 won.'))
+  expect(revenue.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(24)
   expect(revenue).toHaveTextContent('so far')
   expect(screen.getByTestId('won-total')).toHaveTextContent('12')
   expect(screen.getByTestId('lost-total')).toHaveTextContent('6')
@@ -45,11 +46,44 @@ test('shows the key figures, charts and funnel', async () => {
   expect(funnel).toHaveTextContent('No value yet')
 })
 
+test('the headline compares this month with the whole of last month', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard({ won_this_month: { revenue: 4950, count: 2 } }) })
+  renderApp('/')
+  const headline = await screen.findByRole('region', { name: 'Revenue won in December so far' })
+  expect(within(headline).getByTestId('kpi-won-revenue')).toHaveTextContent('$4,950')
+  expect(headline).toHaveTextContent("45% of November's total, $11,000")
+  expect(screen.getByTestId('headline-bar').firstElementChild).toHaveStyle({ width: '45%' })
+})
+
+test('the headline has no bar or share when nothing was won last month', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard({ won_last_month: { revenue: 0, count: 0 } }) })
+  renderApp('/')
+  const headline = await screen.findByRole('region', { name: 'Revenue won in December so far' })
+  expect(headline).toHaveTextContent('Nothing was won in November')
+  expect(headline).not.toHaveTextContent('%')
+  expect(screen.queryByTestId('headline-bar')).not.toBeInTheDocument()
+})
+
+test('the headline shows the real share with a full bar when ahead of last month', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard({ won_this_month: { revenue: 13200, count: 2 } }) })
+  renderApp('/')
+  expect(await screen.findByText(/120% of November's total/)).toBeInTheDocument()
+  expect(screen.getByTestId('headline-bar').firstElementChild).toHaveStyle({ width: '100%' })
+})
+
+test('the strip has the other three figures, not the revenue', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  const strip = await screen.findByRole('region', { name: 'Key figures' })
+  const ids = [...strip.querySelectorAll('[data-testid]')].map((el) => el.getAttribute('data-testid'))
+  expect(ids).toEqual(['kpi-won-count', 'kpi-open', 'kpi-expected'])
+})
+
 test('the summary names the best month and its revenue', async () => {
   fakeApi({ 'GET /dashboard': makeDashboard({ best_month: '2026-06' }) })
   renderApp('/')
   const revenue = await screen.findByTestId('revenue-chart')
-  expect(revenue).toHaveAttribute('aria-label', expect.stringContaining('Best month June, $6,000.'))
+  expect(revenue).toHaveAttribute('aria-label', expect.stringContaining('Best month June, $6,000 won.'))
 })
 
 test('with nothing to do, the lists say so', async () => {

@@ -32,6 +32,9 @@
   /* Fixed brand colors, the same in both modes. */
   --midnight: #073b4c;
   --white: #fff;
+  /* On the Midnight headline panel: softer text, and the track of its bar. */
+  --on-midnight-soft: #cdd8db;
+  --midnight-track: #1c4d5d;
   /* Surfaces and effects. */
   --panel-soft: #f7f9fa;
   --raised: #fff;
@@ -868,18 +871,50 @@ table.data td.row-actions .btn {
   gap: 16px;
   align-items: start;
 }
+/* This month's revenue: the first and largest thing on the page, the same in both modes. */
+.headline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  background: var(--midnight);
+  color: var(--white);
+}
+.headline h2 {
+  font-size: 15px;
+}
+.headline .amount {
+  font-family: var(--mono);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.headline .sub {
+  color: var(--on-midnight-soft);
+}
+.headline .track {
+  height: 12px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: var(--midnight-track);
+  overflow: hidden;
+}
+.headline .track div {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--green);
+}
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 10px;
 }
 .kpi {
   padding: 12px 14px;
   border-radius: var(--r-row);
-}
-.kpi:first-child {
-  background: var(--bg);
 }
 .kpi .l {
   font-size: 12.5px;
@@ -888,7 +923,7 @@ table.data td.row-actions .btn {
 }
 .kpi .v {
   font-family: var(--mono);
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 600;
   margin-top: 2px;
 }
@@ -946,9 +981,60 @@ table.data td.row-actions .btn {
 .chart-wrap {
   width: 100%;
 }
-.recharts-wrapper svg:focus,
-.recharts-surface:focus {
+.recharts-wrapper svg:focus:not(:focus-visible),
+.recharts-surface:focus:not(:focus-visible) {
   outline: none;
+}
+.chart-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.chart-keys {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-keys b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--green);
+}
+.key.lost {
+  background: var(--faint);
+}
+.chart-tip {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 18px;
+  padding: 12px 14px;
+  border-radius: var(--r-row);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px var(--raised-ring),
+    0 6px 18px rgba(var(--shadow-rgb), 0.18);
+}
+.chart-tip b {
+  grid-column: 1 / -1;
+}
+.chart-tip .mono {
+  text-align: right;
+  font-weight: 600;
 }
 
 /* Pipeline */
