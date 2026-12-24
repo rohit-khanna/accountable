@@ -20,7 +20,7 @@ From the brand skill:
 - **Pipeline columns:** each column is tinted with its stage tint, and its header is filled with the full stage color (see "Pipeline headers and stage chips" below).
 - Sea Green and Marigold are darkened for any small text on light backgrounds. In dark mode, colored text uses the lighter text colors in the table below.
 - **Charts** use the same tokens: stage and series colors, and Sea Mist labels and axes in dark mode. Where a lost part is stacked on a won part, the lost part is a darker grey (`#7C949B`, `#5F7A82` in dark mode) with a 2 px gap between them, so color-blind people can tell them apart.
-- **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K".
+- **Money:** always shown with its currency, in full, for example "$12,500" or "$1,144,350", in JetBrains Mono. Chart axes may shorten amounts, for example "$50K". Product prices always show cents, for example "$49.50" or "$1,200.00". Deal amounts are whole dollars.
 - **Tone:** plain business English, short labels, no jargon, no exclamation marks.
 
 ## Chips and colors

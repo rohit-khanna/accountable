@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Products</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../../frontend/src/styles/brand.css">
+  <link rel="stylesheet" href="../../../../frontend/src/styles/search.css">
+  <style>
+    /* Mockup only: lays the screens out one under the other, and the dialog in place. */
+    .screen { margin: 40px auto; max-width: 1280px; }
+    .screen > h2.label { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px 20px; }
+    .frame { background: var(--bg); border-radius: 12px; overflow: hidden; }
+    .dialog.inline { position: static; transform: none; margin: 24px auto; box-shadow: none; }
+    .finder-panel.inline { position: static; width: 420px; margin: 8px 20px 20px auto; }
+    .theme-toggle { position: fixed; top: 12px; right: 12px; z-index: 100; }
+  </style>
+</head>
+<body>
+<button class="btn theme-toggle" type="button" onclick="const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Light / dark</button>
+
+<!-- 1. Top bar with six links, and the products table -->
+<div class="screen">
+  <h2 class="label">1. Products table, archived hidden</h2>
+  <div class="frame">
+    <header class="topbar">
+      <a class="mark" href="#"><span>Accountable</span></a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-a" href="#"><span>Dashboard</span></a>
+        <a class="nav-a" href="#"><span>Organizations</span></a>
+        <a class="nav-a" href="#"><span>Contacts</span></a>
+        <a class="nav-a" href="#"><span>Deals</span></a>
+        <a class="nav-a" href="#"><span>Pipeline</span></a>
+        <a class="nav-a on" href="#"><span>Products</span></a>
+      </nav>
+      <search class="finder"><label class="search"><input type="search" placeholder="Search all records"></label></search>
+    </header>
+    <main class="main">
+      <div class="page-h"><div class="page-title"><h1>Products</h1></div></div>
+      <section class="panel" aria-label="Products">
+        <div class="table-tools">
+          <label class="search"><input type="search" placeholder="Search products"></label>
+          <fieldset class="segmented" aria-label="Archived products">
+            <button type="button" aria-pressed="false">Show archived</button>
+          </fieldset>
+          <div class="tools-end"><button type="button" class="btn primary">Add product</button></div>
+        </div>
+        <table class="data">
+          <thead><tr><th>Name</th><th>Description</th><th class="num">Unit price</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td><a class="rec" href="#">Analytics add-on</a></td><td>Dashboards and exports, per user per year</td><td class="num">$180.00</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+            <tr><td><a class="rec" href="#">Implementation package</a></td><td>Set-up, data import and two weeks of help</td><td class="num">$4,500.00</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+            <tr><td><a class="rec" href="#">Platform license, Standard</a></td><td>One user for one year</td><td class="num">$1,200.00</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+            <tr><td><a class="rec" href="#">Premium support plan</a></td><td>Phone support and a four-hour reply, per year</td><td class="num">$2,400.00</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+            <tr><td><a class="rec" href="#">Training day</a></td><td>One trainer on site for up to 12 people</td><td class="num">$1,850.00</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+            <tr><td><a class="rec" href="#">Webinar seat</a></td><td>One seat at a live online class</td><td class="num">$49.50</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+          </tbody>
+        </table>
+        <p class="row-count">Showing 6 of 6</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 2. Show archived switched on -->
+<div class="screen">
+  <h2 class="label">2. Show archived switched on</h2>
+  <div class="frame"><main class="main">
+    <section class="panel" aria-label="Products">
+      <div class="table-tools">
+        <label class="search"><input type="search" placeholder="Search products"></label>
+        <fieldset class="segmented" aria-label="Archived products">
+          <button type="button" aria-pressed="true">Show archived</button>
+        </fieldset>
+        <div class="tools-end"><button type="button" class="btn primary">Add product</button></div>
+      </div>
+      <table class="data">
+        <thead><tr><th>Name</th><th>Description</th><th class="num">Unit price</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><td><a class="rec" href="#">Platform license, Legacy</a> <span class="chip neutral">Archived</span></td><td>Old yearly license, no longer sold</td><td class="num">$950.00</td><td class="row-actions"><button class="btn small">Restore</button></td></tr>
+          <tr><td><a class="rec" href="#">Platform license, Standard</a></td><td>One user for one year</td><td class="num">$1,200.00</td><td class="row-actions"><button class="btn small">Edit</button><button class="btn small">Archive</button></td></tr>
+        </tbody>
+      </table>
+      <p class="row-count">Showing 2 of 2</p>
+    </section>
+  </main></div>
+</div>
+
+<!-- 3. Product page, active -->
+<div class="screen">
+  <h2 class="label">3. Product page</h2>
+  <div class="frame"><main class="main">
+    <div class="page-h">
+      <div>
+        <div class="crumb"><a class="rec" href="#">Products</a></div>
+        <div class="page-title"><h1 class="record-title">Training day</h1></div>
+      </div>
+      <div class="actions"><button class="btn">Edit</button><button class="btn">Archive</button></div>
+    </div>
+    <section class="panel">
+      <h2 class="ph">Details</h2>
+      <dl class="details">
+        <div><dt>Unit price</dt><dd>$1,850.00</dd></div>
+        <div><dt>Added by</dt><dd>maria.lopez@example.com</dd></div>
+        <div><dt>Last changed by</dt><dd>sam.taylor@example.com</dd></div>
+        <div class="notes"><dt>Description</dt><dd>One trainer on site for up to 12 people</dd></div>
+      </dl>
+    </section>
+  </main></div>
+</div>
+
+<!-- 4. Product page, archived -->
+<div class="screen">
+  <h2 class="label">4. Product page, archived: no Edit until restored</h2>
+  <div class="frame"><main class="main">
+    <div class="page-h">
+      <div>
+        <div class="crumb"><a class="rec" href="#">Products</a></div>
+        <div class="page-title"><h1 class="record-title">Platform license, Legacy <span class="chip neutral">Archived</span></h1></div>
+      </div>
+      <div class="actions"><button class="btn">Restore</button></div>
+    </div>
+    <section class="panel">
+      <h2 class="ph">Details</h2>
+      <dl class="details">
+        <div><dt>Unit price</dt><dd>$950.00</dd></div>
+        <div><dt>Added by</dt><dd>nina@example.com</dd></div>
+        <div><dt>Last changed by</dt><dd>nina@example.com</dd></div>
+        <div class="notes"><dt>Description</dt><dd>Old yearly license, no longer sold</dd></div>
+      </dl>
+    </section>
+  </main></div>
+</div>
+
+<!-- 5. Add product form, with a price error -->
+<div class="screen">
+  <h2 class="label">5. Add product form</h2>
+  <div class="frame">
+    <div class="dialog inline" role="dialog" aria-label="Add product">
+      <h2>Add product</h2>
+      <form class="form" novalidate>
+        <div class="field wide"><label for="m-name">Name <span class="req">*</span></label><input id="m-name" value="Training day"></div>
+        <div class="field"><label for="m-price">Unit price ($) <span class="req">*</span></label><input id="m-price" inputmode="decimal" value="1850.505" aria-invalid="true"><span class="error">Enter a price in dollars and cents, such as 49.50.</span></div>
+        <div class="field wide"><label for="m-desc">Description</label><textarea id="m-desc">One trainer on site for up to 12 people</textarea></div>
+        <div class="dialog-actions span"><button type="button" class="btn">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 6. Top-bar search with the Products group last -->
+<div class="screen">
+  <h2 class="label">6. Top-bar search: Products is the fourth group</h2>
+  <div class="frame">
+    <div class="finder-panel inline">
+      <div role="group" aria-label="Deals" class="finder-group">
+        <div class="menu-label">Deals</div>
+        <div class="finder-option"><span class="finder-text"><span class="finder-name">Training for Acme Corp</span></span></div>
+      </div>
+      <div role="group" aria-label="Products" class="finder-group">
+        <div class="menu-label">Products</div>
+        <div class="finder-option" aria-selected="true"><span class="finder-text"><span class="finder-name">Training day</span> <span class="finder-org">$1,850.00</span></span></div>
+        <div class="finder-option"><span class="finder-text"><span class="finder-name">Online training pack</span> <span class="finder-org">$600.00</span></span> <span class="chip neutral">Archived</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

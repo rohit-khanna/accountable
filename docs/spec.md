@@ -14,17 +14,18 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 **Users:** a small sales team, each using it every day on their own computer, tablet or phone. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
 
-**Five sections:** Dashboard (the landing page), Organizations, Contacts, Deals and Pipeline.
+**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products.
 
 ## Summary
 
 - **Sign-in:** everyone signs in with an email and a password. Signed out, nothing but the sign-in screen can be seen. Each record and activity shows who added it.
 - **Records:** organizations, contacts, deals and activities. A contact can belong to one organization, a deal always belongs to one, and an activity belongs to one contact or one deal.
+- **Products** are the price list: a name, a description and a unit price in dollars and cents. They are archived, never deleted, and archiving can be undone.
 - **Deals** move through the stages New, Qualified, Proposal, Negotiation, Won and Lost. Winning a deal makes its main contact a customer. A closed deal is reopened as a new deal.
 - **Timelines** show what happened on a record: the activities people logged and the entries the app adds itself.
 - **Pipeline** is a board with one column per stage, where deals are dragged from stage to stage. On smaller screens it shows one stage at a time, and deals move with a menu.
 - **Dashboard** shows the key figures, charts, follow-ups and recent activity.
-- **Search** in the top bar finds any organization, contact or deal by part of its name.
+- **Search** in the top bar finds any organization, contact, deal or product by part of its name.
 - **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System) and signing out.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
 - **Screens** fit desktops, laptops, tablets and phones, from 375 px wide, in light and dark mode, and meet WCAG AA color contrast.
@@ -41,6 +42,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | `docs/specs/deals.md` | Deals: fields, probability, late deals, stage changes and reopening, table, page, form, deleting |
 | `docs/specs/activities.md` | Activities, follow-ups, timelines and the entries the app adds itself |
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
+| `docs/specs/products.md` | Products: fields, prices, table, page, archiving and restoring |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
 | `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |
 | `docs/specs/dates.md` | Dates and time zones |

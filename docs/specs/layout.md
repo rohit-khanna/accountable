@@ -23,7 +23,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 ## Layout and navigation
 
 - One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
-- On its left are the logo and the Accountable name, then five links: Dashboard, Organizations, Contacts, Deals, Pipeline. The current page is highlighted.
+- On its left are the logo and the Accountable name, then six links: Dashboard, Organizations, Contacts, Deals, Pipeline, Products. The current page is highlighted.
 - On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
 - Everything in the bar fits on one line from 1280 px wide.
 - On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
@@ -33,7 +33,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 ## Refresh icon
 
-- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the five sections and on record pages. It is not a button.
+- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the six sections and on record pages. It is not a button.
 - It shows once a fetch has been running for 300 ms, and goes away when the fetch ends, whether it worked or failed. If a failed fetch is tried again by itself, the icon stays until the last try ends.
 - Only the page's own data counts. Search in the top bar does not show it. A form shows it only if it loads the same list as the page.
 - The Dashboard, the Pipeline and record pages show only a "Loading..." message until their data first arrives, without a title or the icon.
@@ -50,14 +50,14 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 - The sign-in screen follows the same choice, or the device's setting if nobody has chosen. It has no menu to change it.
 - Every section, dialog, message and chart follows the theme.
 
-## Tables (Organizations, Contacts, Deals)
+## Tables (Organizations, Contacts, Deals, Products)
 
 Every table has:
 
 - A search box that filters as you type, across the text columns, ignoring case.
 - Column headings that sort when clicked: ascending, then descending. The current sort shows an arrow.
 - An "Add" button that opens the form in a dialog.
-- Edit and Delete buttons on each row.
+- Edit and Delete buttons on each row. Products have Archive or Restore instead of Delete (see `docs/specs/products.md`).
 - Clicking a row's name opens the record's page.
 - A friendly empty state when nothing matches the search.
 
@@ -72,7 +72,7 @@ Each table's columns are in its area file.
 
 ## Record pages
 
-Each page has a header with the record's name, its key details and Edit and Delete buttons. Its details include who added the record (see `docs/specs/sign-in.md`).
+Each page has a header with the record's name, its key details and Edit and Delete buttons. A product has Archive or Restore instead of Delete. Its details include who added the record (see `docs/specs/sign-in.md`).
 
 ## Forms
 
