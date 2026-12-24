@@ -75,21 +75,23 @@ def test_new_month_in_org_zone_counts_as_this_month(api, monkeypatch):
     d = api.get("/dashboard")
     assert d["months"][-1] == {"month": "2026-12", "revenue": 3000, "lost_value": 0, "won": 1, "lost": 0}
     assert d["won_this_month"] == {"revenue": 3000, "count": 1}
-    assert d["funnel"][0]["count"] == 1
 
 
-def test_funnel_by_furthest_stage(api, monkeypatch):
+def test_funnel_counts_open_deals_by_current_stage(api, monkeypatch):
     ny, _ = build(api, monkeypatch)
     at(monkeypatch, 2026, 12, 10, 15)
     back = api.deal(ny["id"], name="Went back", stage="negotiation", value=1000)
     api.ok(api.move(back["id"], "qualified"))
+    at(monkeypatch, 2024, 1, 10, 15)
+    api.deal(ny["id"], name="Old open", stage="proposal", value=500)  # created long ago, still open
     funnel = {f["stage"]: f for f in api.get("/dashboard")["funnel"]}
-    assert list(funnel) == ["new", "qualified", "proposal", "negotiation", "won"]
-    # Created in the last 12 months: 6 closed (one won deal is older), 2 open, 1 moved back.
-    assert funnel["new"]["count"] == 9
-    assert funnel["proposal"]["count"] == 8  # all but "Open B"
-    assert funnel["negotiation"]["count"] == 7  # 6 closed + "Went back"
-    assert funnel["won"] == {"stage": "won", "count": 5, "value": 42000}
+    # Won and lost deals are left out, whatever stages they passed through.
+    assert funnel == {
+        "new": {"stage": "new", "count": 1, "value": 2000},
+        "qualified": {"stage": "qualified", "count": 1, "value": 1000},
+        "proposal": {"stage": "proposal", "count": 2, "value": 10500},
+        "negotiation": {"stage": "negotiation", "count": 0, "value": 0},
+    }
 
 
 def test_follow_ups_overdue_and_upcoming_in_record_zone(api, monkeypatch):
