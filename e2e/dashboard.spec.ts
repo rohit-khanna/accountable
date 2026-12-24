@@ -51,8 +51,24 @@ test('line, bar and pipeline visuals are present, with "so far" and best month l
   await expect(revenue).toContainText(money(best?.revenue ?? 0))
   await expect(revenue).toHaveAttribute('aria-label', /Best month/)
   await expect(page.getByTestId('wonlost-chart').locator('.recharts-bar-rectangle').first()).toBeVisible()
-  await expect(page.getByTestId('funnel').locator('.lf-row')).toHaveCount(5)
-  await expect(page.getByTestId('funnel')).toContainText('of value moved on')
+})
+
+test('the funnel matches the open columns on the Pipeline board', async ({ page, request }) => {
+  const d = await new Api(request).get<Dashboard>('/dashboard')
+  await page.goto('/')
+  const rows = page.getByTestId('funnel').locator('.lf-row')
+  await expect(rows).toHaveCount(4)
+  await expect(page.getByTestId('funnel-won')).toHaveText(money(d.revenue_total))
+  await expect(page.getByTestId('funnel-lost')).toHaveText(money(d.lost_value_total))
+  for (const [i, f] of d.funnel.entries()) {
+    await expect(rows.nth(i).locator('.lf-val')).toHaveText(money(f.value))
+    await expect(rows.nth(i).locator('.lf-name span')).toHaveText(`${f.count} deal${f.count === 1 ? '' : 's'}`)
+  }
+  await page.goto('/pipeline')
+  for (const f of d.funnel) {
+    await expect(page.getByTestId(`total-${f.stage}`)).toHaveText(money(f.value))
+    await expect(page.locator(`.col-${f.stage} .col-h .n [aria-hidden="true"]`)).toHaveText(String(f.count))
+  }
 })
 
 test("this month's revenue is the largest text on the page and matches the chart", async ({ page }) => {

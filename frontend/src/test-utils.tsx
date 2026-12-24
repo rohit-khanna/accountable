@@ -126,11 +126,10 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
     lost_total: 6,
     best_month: '2026-12',
     funnel: [
-      { stage: 'new', count: 10, value: 100000 },
+      { stage: 'new', count: 1, value: 100000 },
       { stage: 'qualified', count: 8, value: 80000 },
-      { stage: 'proposal', count: 5, value: 0 },
+      { stage: 'proposal', count: 5, value: 0 }, // deals with no value yet: a row with no bar
       { stage: 'negotiation', count: 0, value: 0 },
-      { stage: 'won', count: 0, value: 0 },
     ],
     overdue: [],
     upcoming: [],

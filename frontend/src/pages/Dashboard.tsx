@@ -482,43 +482,52 @@ function WonLostChart({ data }: { data: Figures }) {
 }
 
 function Funnel({ data }: { data: Figures }) {
-  const top = data.funnel[0]?.value || 1
+  const top = Math.max(0, ...data.funnel.map((f) => f.value))
   return (
     <section className="panel" aria-labelledby="funnel-h">
       <h2 className="ph" id="funnel-h">
         Sales funnel
       </h2>
-      <div className="sub funnel-sub">Deals created in the last 12 months, by the furthest stage each one reached</div>
+      <div className="sub funnel-sub">Open deals by stage</div>
       <div data-testid="funnel">
-        {data.funnel.map((f, i) => {
-          const next = data.funnel[i + 1]
-          return (
-            <div key={f.stage}>
-              <div className="lf-row">
-                <div className="lf-name">
-                  {stageInfo(f.stage).label}
-                  <span>{plural(f.count, 'deal')}</span>
-                </div>
-                <div className="lf-track">
-                  <div
-                    className="lf-bar"
-                    title={`${stageInfo(f.stage).label}: ${money(f.value)}`}
-                    style={{
-                      width: `${(f.value / top) * 100}%`,
-                      background: stageInfo(f.stage).color,
-                    }}
-                  />
-                </div>
-                <div className="lf-val mono">{money(f.value)}</div>
-              </div>
-              {next && (
-                <div className="lf-step">
-                  {f.value ? `${Math.round((next.value / f.value) * 100)}% of value moved on` : 'No value yet'}
-                </div>
+        {data.funnel.map((f) => (
+          <div className="lf-row" key={f.stage}>
+            <div className="lf-name">
+              {stageInfo(f.stage).label}
+              <span>{plural(f.count, 'deal')}</span>
+            </div>
+            <div className="lf-track">
+              {top > 0 && f.value > 0 && (
+                <div
+                  className="lf-bar"
+                  title={`${stageInfo(f.stage).label}: ${money(f.value)}`}
+                  style={{ width: `${(f.value / top) * 100}%`, background: stageInfo(f.stage).color }}
+                />
               )}
             </div>
-          )
-        })}
+            <div className="lf-val mono">{money(f.value)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="lf-totals">
+        <div className="lf-box">
+          <div className="lf-box-h">
+            <span className="lf-dot won" aria-hidden="true" />
+            Won, 12 months
+          </div>
+          <div className="mono" data-testid="funnel-won">
+            {money(data.revenue_total)}
+          </div>
+        </div>
+        <div className="lf-box">
+          <div className="lf-box-h">
+            <span className="lf-dot lost" aria-hidden="true" />
+            Lost, 12 months
+          </div>
+          <div className="mono" data-testid="funnel-lost">
+            {money(data.lost_value_total)}
+          </div>
+        </div>
       </div>
     </section>
   )
