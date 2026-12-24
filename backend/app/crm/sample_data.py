@@ -1,22 +1,14 @@
-"""Sample data, with dates relative to the day it is loaded.
-
-Run with `npm run seed` to reset the database to the sample data. It asks first, unless it is SQLite.
-"""
+"""The CRM's sample data, with dates relative to the day it is loaded. `npm run seed` loads it (see commands.py)."""
 
 import random
-import sys
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import URL, Connection, delete, insert, inspect
+from sqlalchemy import Connection, delete, insert, inspect
 
 from .. import checks, timezones
-from ..db import get_engine, migrate
-from ..settings import database_url
+from ..sample import PEOPLE
 from . import rules
 from .tables import activities, contacts, deals, organizations
-
-# Made-up people who "added" the sample records. They can't sign in.
-PEOPLE = ["maria.lopez@example.com", "sam.taylor@example.com", "nina@example.com"]
 
 ORGS = [
     # name, industry, website, zone
@@ -466,38 +458,3 @@ def _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity
             description = FOLLOW_UPS[i % len(FOLLOW_UPS)]
         person = PEOPLE[i % len(PEOPLE)]
         add_activity(kind, description, happened, person, follow_up_date=follow_up, done=done, **ids)
-
-
-def _project_ref(url: URL) -> str:
-    """The Supabase project: the pooler's user is "postgres.<ref>". Another server has only its address."""
-    return (url.username or "").partition(".")[2] or url.host or "unknown"
-
-
-def confirm_reset(url: URL) -> bool:
-    """Ask before wiping a shared database. Only typing the project's ref goes on."""
-    if url.get_backend_name() == "sqlite":
-        return True
-    ref = _project_ref(url)
-    print("This deletes every organization, contact, deal and activity in this database, for everyone,")
-    print("and loads the sample data instead:")
-    print(f"  Host:     {url.host}")
-    print(f"  Project:  {ref}")
-    print(f"  Database: {url.database}")
-    try:
-        return input(f"To go on, type the project ref ({ref}): ").strip() == ref
-    except EOFError:
-        # No one is there to type.
-        return False
-
-
-def main() -> None:
-    if not confirm_reset(database_url()):
-        sys.exit("\nStopped. Nothing was changed.")
-    with get_engine().begin() as conn:
-        migrate(conn)
-        seed(conn)
-    print(f"Sample data loaded into {get_engine().url.database}")
-
-
-if __name__ == "__main__":
-    main()

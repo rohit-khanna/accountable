@@ -80,7 +80,7 @@ flowchart TD
   main[main.tsx] --> app[App.tsx]
   app --> pages[crm/pages/*]
   app --> layout[components/Layout]
-  app --> search[crm/components/SearchBox]
+  app --> search[components/SearchBox]
   pages --> dialogs[crm/components/RecordDialogs]
   pages --> shared[components: tables, record pages, page titles]
   pages --> crmapi[crm/api.ts]

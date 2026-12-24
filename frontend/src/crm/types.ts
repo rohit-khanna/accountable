@@ -1,4 +1,4 @@
-import type { Tracked } from '../types'
+import type { SearchResult, Tracked } from '../types'
 
 export type Stage = 'new' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost'
 export type Status = 'lead' | 'qualified' | 'customer'
@@ -115,23 +115,11 @@ export interface Dashboard {
   recent: Entry[]
 }
 
-export interface SearchResult {
-  id: number
-  name: string
+/** A result in the CRM's groups of the search box. */
+export interface CrmSearchResult extends SearchResult {
   organization_name: string | null
   /** Only deals have one. */
   stage: Stage | null
-}
-
-export interface SearchGroup {
-  total: number
-  results: SearchResult[]
-}
-
-export interface SearchResults {
-  organizations: SearchGroup
-  contacts: SearchGroup
-  deals: SearchGroup
 }
 
 export interface OrganizationInput {

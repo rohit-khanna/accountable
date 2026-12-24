@@ -4,9 +4,9 @@ import { Api, boxOf, column, expect, signOut, test, todayIn, unique, watchConsol
 
 // Every test here runs twice: as a phone at 375 px, and as a tablet at 768 px, both with touch.
 
-const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline']
+const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products']
 const TAP_SIZE = 44
-const HINT = 'Search organizations, contacts and deals'
+const HINT = 'Search organizations, contacts, deals and products'
 
 const mainLinks = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 const stageButton = (page: Page, name: string) =>
@@ -72,8 +72,8 @@ test('every section can be reached from the header, with controls large enough t
     await loaded(page)
     await expectTapSize(mainLinks(page).getByRole('link'), `${section} links`)
     await expectTapSize(page.locator('button:visible'), `${section} buttons`)
+    if (section === 'Pipeline') await expect(stageButton(page, 'New')).toHaveAttribute('aria-pressed', 'true')
   }
-  await expect(stageButton(page, 'New')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('search finds and opens a record', async ({ page, request }) => {

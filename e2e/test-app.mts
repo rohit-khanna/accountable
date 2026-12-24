@@ -24,7 +24,7 @@ const env = {
 }
 
 rmSync(path.join(ROOT, DATABASE), { force: true })
-execSync('uv run python -m backend.app.crm.sample_data', { cwd: ROOT, env, stdio: 'inherit' })
+execSync('uv run python -m backend.app.commands seed', { cwd: ROOT, env, stdio: 'inherit' })
 
 const { result } = concurrently(
   [

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import App from './App'
 import type { Contact, Dashboard, Deal, DealDetail, Entry, Organization } from './crm/types'
+import type { Product } from './products/types'
 
 const ZONE = 'America/New_York'
 export const ADDED_BY = 'sam.taylor@acme.com'
@@ -209,4 +210,19 @@ export function renderApp(path: string) {
     </QueryClientProvider>,
   )
   return { user }
+}
+
+export function makeProduct(fields: Partial<Product> = {}): Product {
+  return {
+    id: 1,
+    name: 'Training day',
+    description: 'One trainer on site',
+    price_cents: 185_000,
+    archived: false,
+    created_at: '2026-12-01T15:00:00Z',
+    added_by: ADDED_BY,
+    changed_by: 'nina@acme.com',
+    version: 1,
+    ...fields,
+  }
 }

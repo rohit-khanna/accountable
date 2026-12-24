@@ -17,8 +17,15 @@ test('the top bar holds the links, the search box, the date and the initials but
   renderApp('/nowhere')
   const bar = within(screen.getByRole('banner'))
   const links = within(bar.getByRole('navigation', { name: 'Main' })).getAllByRole('link')
-  expect(links.map((l) => l.textContent)).toEqual(['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline'])
-  expect(bar.getByRole('combobox', { name: 'Search organizations, contacts and deals' })).toBeInTheDocument()
+  expect(links.map((l) => l.textContent)).toEqual([
+    'Dashboard',
+    'Organizations',
+    'Contacts',
+    'Deals',
+    'Pipeline',
+    'Products',
+  ])
+  expect(bar.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })).toBeInTheDocument()
   expect(bar.getByRole('button', { name: `Menu for ${TEST_EMAIL}` })).toBeInTheDocument()
   expect(await bar.findByText('December 19, 2026')).toHaveAttribute('datetime', '2026-12-19')
 })
@@ -38,7 +45,7 @@ test('on a phone, every link keeps its name, and a button opens and closes the s
   setWidth(375)
   fakeApi({})
   const { user } = renderApp('/nowhere')
-  for (const name of ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline']) {
+  for (const name of ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products']) {
     expect(screen.getByRole('link', { name })).toBeInTheDocument()
   }
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()

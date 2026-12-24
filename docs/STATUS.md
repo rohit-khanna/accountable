@@ -164,3 +164,5 @@
 None.
 
 
+
+- Products built, following `docs/changes/products/plan.md`. A sixth section, Products, is the price list: a name, a description and a unit price in dollars and cents, stored as whole cents. Products are archived and restored, never deleted, and archived ones are hidden until "Show archived" is switched on. A product page shows who added it and who last changed it. Products are an area of their own, in `backend/app/products/` and `frontend/src/products/`. The search box in the top bar is now shared code, and each area gives it its groups of results, so products show there too. `npm run seed` and the new `npm run empty` run `backend.app.commands`, and the layout tests now stop any area importing another.

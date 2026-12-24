@@ -123,3 +123,4 @@ Each new unit test runs in under a second. Old tests that change are timed again
 - Intent: success criterion 5 named `npm run empty`, but no such command existed. It is now part of this change.
 - Intent: the first draft didn't say how it changed the spec: prices with cents, active versus archived, and five links becoming six. The reviewer agent found these.
 - Design: the agreed intent asks for "Last changed by" on the product page, but `sign-in.md` said it is never shown. Rohit chose to show it on products only, so the intent stays as agreed.
+- Build: adding Products to the sections in `e2e/mobile.spec.ts` broke a check that ran after the loop and assumed Pipeline was the last section. `npm run check` caught it, and the check now runs inside the loop, on the Pipeline.

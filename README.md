@@ -40,6 +40,7 @@ Add each person in Supabase, under Authentication, then Users.
 |---|---|
 | `npm run dev` | Starts the backend (port 8000) and the frontend at http://localhost:5173. The first start creates the tables and loads sample data. |
 | `npm run seed` | Wipes the shared database and loads fresh sample data. It asks you to type the project ref first. |
+| `npm run empty` | Deletes every record in the shared database and leaves it empty. It asks for the same typed confirmation as `npm run seed`. |
 | `npm run build`, then `npm start` | Builds the app and runs it the way Render does, at http://localhost:8000. |
 | `npm run dev:test` | Starts the app at http://localhost:5183 with its own sample data and a stand-in for Supabase. Sign in as `jane.doe@example.com` with `test-password`. |
 | `npm test` | Runs all the tests. |

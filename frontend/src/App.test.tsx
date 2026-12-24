@@ -9,7 +9,7 @@ test('the menu links to every section and marks the current one', async () => {
   fakeApi({ 'GET /organizations': [] })
   renderApp('/organizations')
   const nav = screen.getByRole('navigation', { name: 'Main' })
-  expect(nav).toHaveTextContent('DashboardOrganizationsContactsDealsPipeline')
+  expect(nav).toHaveTextContent('DashboardOrganizationsContactsDealsPipelineProducts')
   expect(screen.getByRole('link', { name: 'Organizations' })).toHaveClass('on')
   expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveClass('on')
   expect(await screen.findByRole('heading', { name: 'Organizations' })).toBeInTheDocument()
