@@ -1,4 +1,4 @@
-"""Database engine and tables (SQLAlchemy Core)."""
+"""Database engine, migrations and the columns every table has (SQLAlchemy Core). Each area defines its own tables."""
 
 from pathlib import Path
 from typing import Annotated
@@ -7,17 +7,11 @@ from alembic import command
 from alembic.config import Config
 from fastapi import Depends
 from sqlalchemy import (
-    BigInteger,
-    Boolean,
     Column,
-    Date,
     DateTime,
-    ForeignKey,
     Integer,
     MetaData,
     String,
-    Table,
-    Text,
     create_engine,
     event,
 )
@@ -36,88 +30,21 @@ metadata = MetaData()
 NameKey = String().with_variant(String(collation="C"), "postgresql")
 
 
-def _id():
+def id_column():
     return Column("id", Integer, primary_key=True)
 
 
-def _created():
+def created_column():
     return Column("created_at", DateTime, nullable=False)
 
 
-def _people():
+def people_columns():
     """Who added the record, who last changed it, and a version that goes up by one with each change."""
     return (
         Column("added_by", String, nullable=False),
         Column("changed_by", String, nullable=False),
         Column("version", Integer, nullable=False, default=1),
     )
-
-
-organizations = Table(
-    "organizations",
-    metadata,
-    _id(),
-    Column("name", String, nullable=False),
-    Column("name_key", NameKey, nullable=False, unique=True),
-    Column("website", String),
-    Column("industry", String),
-    Column("notes", Text),
-    Column("time_zone", String, nullable=False),
-    _created(),
-    *_people(),
-)
-
-contacts = Table(
-    "contacts",
-    metadata,
-    _id(),
-    Column("name", String, nullable=False),
-    Column("name_key", NameKey, nullable=False),
-    Column("email", String),
-    Column("email_key", String, unique=True),
-    Column("phone", String),
-    Column("job_title", String),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="SET NULL")),
-    Column("status", String, nullable=False),
-    _created(),
-    *_people(),
-)
-
-deals = Table(
-    "deals",
-    metadata,
-    _id(),
-    Column("name", String, nullable=False),
-    Column("name_key", NameKey, nullable=False),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
-    Column("stage", String, nullable=False),
-    Column("value", BigInteger, nullable=False),
-    Column("probability", Integer, nullable=False),
-    Column("planned_close_date", Date),
-    Column("actual_close_date", Date),
-    Column("main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL")),
-    Column("reopened_from_id", ForeignKey("deals.id", ondelete="SET NULL")),
-    Column("position", Integer, nullable=False, default=0),
-    Column("stage_changed_at", DateTime),
-    Column("furthest_stage", String, nullable=False),
-    _created(),
-    *_people(),
-)
-
-activities = Table(
-    "activities",
-    metadata,
-    _id(),
-    Column("kind", String, nullable=False),
-    Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE")),
-    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE")),
-    Column("description", Text, nullable=False),
-    Column("happened_at", DateTime, nullable=False),
-    Column("follow_up_date", Date),
-    Column("done", Boolean, nullable=False, default=False),
-    _created(),
-    *_people(),
-)
 
 
 def _foreign_keys_on(dbapi_connection, _record):

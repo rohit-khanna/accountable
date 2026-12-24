@@ -8,7 +8,8 @@ from alembic.migration import MigrationContext
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateTable
 
-from backend.app import db
+# main loads every area's tables onto the metadata, even when this file runs alone.
+from backend.app import db, main  # noqa: F401
 
 
 @pytest.fixture

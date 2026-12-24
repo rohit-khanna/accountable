@@ -9,7 +9,7 @@
     "dev:test": "node e2e/test-app.mts",
     "build": "npm run build -w frontend",
     "start": "uv run --env-file .env uvicorn backend.app.main:app --port 8000",
-    "seed": "uv run --env-file .env python -m backend.app.seed",
+    "seed": "uv run --env-file .env python -m backend.app.crm.sample_data",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
     "test:backend": "uv run pytest -q",
     "test:frontend": "npm run test -w frontend",

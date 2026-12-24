@@ -103,3 +103,6 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 
 - Intent: I first looked for a `crm/` folder to move code out of. `master` has none: it is only on the course branches. You chose to make the split on `master`.
 - Intent: the first draft listed the layout and top bar as shared, but `Layout.tsx` draws the CRM's links and search box. It also didn't say where the tables, the sample data and the friendly field names go, which mixed files there are, how the layout tests treat tests, or how to check that no API address changes. The reviewer caught this.
+- Build: `layout.test.ts` first exported its helper, and Biome refuses exports from a test file. `npm run check` caught it.
+- Build: the plan missed that the end-to-end tests in `e2e/` import the CRM's types from `frontend/src/types`. `npm run check` doesn't type-check `e2e/`, so I found it by reading the files.
+- Build: `e2e/test-app.mts` still ran `python -m backend.app.seed`. The end-to-end tests caught it.

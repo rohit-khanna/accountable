@@ -1,4 +1,4 @@
-import type { Dashboard } from '../frontend/src/types'
+import type { Dashboard } from '../frontend/src/crm/types'
 import { Api, expect, money, test, textOf, todayIn, unique } from './helpers'
 
 test('key figures match the API', async ({ page, request }) => {
