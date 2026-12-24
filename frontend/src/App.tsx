@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router'
+import { MENU_LINKS as COMPANY_MENU_LINKS } from './company/links'
+import SettingsPage from './company/pages/SettingsPage'
 import Layout from './components/Layout'
 import SearchBox from './components/SearchBox'
 import { LINKS as CRM_LINKS } from './crm/links'
@@ -22,6 +24,8 @@ import { SEARCH_GROUPS as PRODUCT_SEARCH_GROUPS } from './products/search'
 const SEARCH_GROUPS = [...CRM_SEARCH_GROUPS, ...PRODUCT_SEARCH_GROUPS]
 // The links in the top bar, area by area.
 const LINKS = [...CRM_LINKS, ...PRODUCT_LINKS]
+// The pages in the user menu, area by area.
+const MENU_LINKS = [...COMPANY_MENU_LINKS]
 
 export default function App() {
   const email = useSession()
@@ -29,7 +33,11 @@ export default function App() {
   if (!email) return <SignIn />
   return (
     <Routes>
-      <Route element={<Layout email={email} links={LINKS} search={<SearchBox groups={SEARCH_GROUPS} />} />}>
+      <Route
+        element={
+          <Layout email={email} links={LINKS} menuLinks={MENU_LINKS} search={<SearchBox groups={SEARCH_GROUPS} />} />
+        }
+      >
         <Route index element={<Dashboard />} />
         <Route path="organizations" element={<Organizations />} />
         <Route path="organizations/:id" element={<OrganizationPage />} />
@@ -40,6 +48,7 @@ export default function App() {
         <Route path="pipeline" element={<Pipeline />} />
         <Route path="products" element={<Products />} />
         <Route path="products/:id" element={<ProductPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route
           path="*"
           element={

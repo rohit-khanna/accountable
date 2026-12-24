@@ -9,7 +9,7 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
 ROOT = BACKEND.parent
-AREAS = ["crm", "products"]
+AREAS = ["crm", "products", "company"]
 # The files that put the app together: the app itself, and the seed and empty commands.
 ALLOWED = {BACKEND / "app" / "main.py", BACKEND / "app" / "commands.py"}
 

@@ -30,7 +30,7 @@ Company settings are a new code area, `company`, built the way products are: a t
 
 ### Frontend
 
-- `frontend/src/company/`: new. `types.ts`, `api.ts`, `links.ts` (the menu item), `lib/taxRate.ts` (parse and format), `pages/SettingsPage.tsx` and `forms/SettingsForm.tsx`.
+- `frontend/src/company/`: new. `types.ts`, `api.ts`, `links.ts` (the menu item), `components/Icons.tsx` (its icon), `lib/rules.ts` (reading and showing the tax rate and payment terms), `pages/SettingsPage.tsx` and `forms/SettingsForm.tsx`.
 - `frontend/src/App.tsx`: the `/settings` route and the menu links.
 - `frontend/src/components/Layout.tsx`, `UserMenu.tsx`: the `menuLinks` list. "Settings" goes between the theme and "Sign out", as in the mockup.
 - `frontend/src/components/FormDialog.tsx`: `ConflictMessage` moved out.
@@ -42,7 +42,7 @@ Company settings are a new code area, `company`, built the way products are: a t
 - `backend/tests/test_commands.py`: `seed` loads the sample company, and `empty` puts the defaults back.
 - `backend/tests/test_migrations.py`: the migrated database has the row with the defaults.
 - `backend/tests/test_layout.py` and `frontend/src/layout.test.ts`: add `company` to `AREAS`.
-- `frontend/src/company/lib/taxRate.test.ts`: parsing and showing rates.
+- `frontend/src/company/lib/rules.test.ts`: reading and showing rates and payment terms.
 - `frontend/src/company/pages/SettingsPage.test.tsx`: the page fills from the data, errors show beside their fields, the overwrite warning, "Saved." and the "Last changed by" line.
 - `frontend/src/components/UserMenu.test.tsx`: the Settings item opens the page.
 - `e2e/settings.spec.ts`: new. Open Settings from the menu, change a value, save, and see it after a refresh as another person. A tax rate of 150 shows its error. Each step waits for the data or the focus it needs.
@@ -77,3 +77,6 @@ Company settings are a new code area, `company`, built the way products are: a t
 ## Corrections
 
 - Intent phase, from the `reviewer` agent: the first draft didn't name the spec files it changes, left out `npm run seed`, `npm run empty` and the live database, gave no length limits, and had no success criterion for the overwrite warning. All were fixed in the intent before it was agreed.
+- Build: `backend/tests/test_commands.py` is shared code, and it first imported the `company` area to check `npm run empty`. The layout test caught it. It now reads the table by name from the shared metadata.
+- Build: the form's `submit` was over Biome's complexity limit of 15. Its checks moved into a `check` function of their own.
+- Build: the spec's email message was changed to the one the contact form already uses, "Enter a valid email address, such as jane@example.com.", so the app has one message for it.

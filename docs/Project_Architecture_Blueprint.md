@@ -165,7 +165,7 @@ Apart from the first, no tool enforces these rules. They hold today, and review 
 | Place | Responsibility |
 |---|---|
 | `main.tsx` | Starts the theme, the saved session and the query cache before the first draw |
-| `App.tsx` | Routes, and gives the page shell each area's links and search. Signed out, every address shows the sign-in screen. |
+| `App.tsx` | Routes, and gives the page shell each area's links, user menu items and search. Signed out, every address shows the sign-in screen. |
 | `api.ts` | The only place that sends requests. Adds the token and turns failures into `ApiError`. |
 | `types.ts` | The fields every record has (`Tracked`), and `Zone` |
 | `components/` | Shared parts: the page shell, tables, record pages, form dialogs, user menu, icons |
@@ -407,7 +407,9 @@ The second migration needs one test changed: `test_postgres_tables_match_the_one
 4. Add the calls to the area's `api.ts`, then a form, a dialog using `useSave`, the pages, and the routes in `App.tsx`.
 5. Add it to the area's links, to `DeleteDialog`, and to the area's search groups if people should find it.
 
-A new business area, such as invoices, gets a folder of its own beside `crm/` and `products/` in `backend/app/` and `frontend/src/`. It imports shared code and never another area. Only `main.py`, `commands.py` and `App.tsx` import it: they add its routes, its search groups, its links and its sample data.
+A new business area, such as invoices, gets a folder of its own beside `crm/`, `products/` and `company/` in `backend/app/` and `frontend/src/`. It imports shared code and never another area. Only `main.py`, `commands.py` and `App.tsx` import it: they add its routes, its search groups, its links, its user menu items and its sample data.
+
+`company/` holds the company settings: one row that always exists, created by its migration. It has only `GET` and `PUT` routes, and `npm run empty` puts its defaults back instead of leaving it empty.
 
 ### Add an outside service
 

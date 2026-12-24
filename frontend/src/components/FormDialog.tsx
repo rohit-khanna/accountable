@@ -1,13 +1,33 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
+/** Set when someone else has changed the record since the form was opened. */
+export interface Conflict {
+  onLoadLatest: () => void
+  onSaveAnyway: (submit: () => void) => void
+}
+
 interface Props {
   open: boolean
   title: string
   onClose: () => void
   children: ReactNode
-  /** Set when someone else has changed the record since the form was opened. */
-  conflict?: { onLoadLatest: () => void; onSaveAnyway: (submit: () => void) => void }
+  conflict?: Conflict
+}
+
+/** The warning before saving over someone else's change. `submit` sends the form again. */
+export function ConflictMessage({ conflict, submit }: { conflict: Conflict; submit: () => void }) {
+  return (
+    <div className="conflict" role="alert">
+      <p>This record has changed since you opened it.</p>
+      <button type="button" className="btn small" onClick={conflict.onLoadLatest}>
+        Load the latest
+      </button>
+      <button type="button" className="btn small" onClick={() => conflict.onSaveAnyway(submit)}>
+        Save anyway
+      </button>
+    </div>
+  )
 }
 
 /** When a dialog opened from code goes away, put focus back where it was. */
@@ -35,19 +55,7 @@ export default function FormDialog({ open, title, onClose, children, conflict }:
         <Dialog.Content className="dialog" aria-describedby={undefined}>
           <Dialog.Title>{title}</Dialog.Title>
           {conflict && (
-            <div className="conflict" role="alert">
-              <p>This record has changed since you opened it.</p>
-              <button type="button" className="btn small" onClick={conflict.onLoadLatest}>
-                Load the latest
-              </button>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => conflict.onSaveAnyway(() => body.current?.querySelector('form')?.requestSubmit())}
-              >
-                Save anyway
-              </button>
-            </div>
+            <ConflictMessage conflict={conflict} submit={() => body.current?.querySelector('form')?.requestSubmit()} />
           )}
           <div ref={body} style={{ marginTop: 14 }}>
             {children}

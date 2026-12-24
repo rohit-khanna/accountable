@@ -30,7 +30,7 @@ Company settings are the business's own details, for its quotes and invoices. No
 - The backend checks every value, as well as the page. A value that breaks a rule is refused, through the page or the API, with a message beside its field:
   - "Enter a company name."
   - "Enter a company name of 200 characters or fewer." and the same for the address (500), phone (50) and tax label (50).
-  - "Enter a valid email address."
+  - "Enter a valid email address, such as jane@example.com."
   - "Enter a tax rate from 0 to 100, with up to three decimal places, such as 8.875."
   - "Enter a whole number of days from 0 to 365."
   - "Enter up to 10 letters, digits or hyphens, such as QT-." and the same with INV- for the invoice prefix.

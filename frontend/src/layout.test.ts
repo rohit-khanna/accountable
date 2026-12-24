@@ -5,7 +5,7 @@ import { expect, test } from 'vitest'
 // Shared code never imports an area, and an area never imports another, so each area can be built alone.
 // See docs/specs/data.md. Only relative paths are checked, as the frontend has no path aliases.
 const SRC = import.meta.dirname
-const AREAS = ['crm', 'products'].map((area) => join(SRC, area))
+const AREAS = ['crm', 'products', 'company'].map((area) => join(SRC, area))
 // App.tsx puts the app together, and test-utils.tsx makes test data and draws the whole app.
 const ALLOWED = ['App.tsx', 'test-utils.tsx']
 
