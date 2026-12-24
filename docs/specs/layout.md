@@ -24,7 +24,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 - One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
 - On its left are the logo and the Accountable name, then six links: Dashboard, Organizations, Contacts, Deals, Pipeline, Products. The current page is highlighted.
-- After Products, a Money menu opens a list of the Money pages, such as Quotes. It is highlighted while one of its pages is open. It is hidden while no Money page is built. On phones it shows its icon only, like the links, and its name while one of its pages is open.
+- After Products, a Money menu opens a list of the Money pages, such as Quotes and Bills. It is highlighted while one of its pages is open. It is hidden while no Money page is built. On phones it shows its icon only, like the links, and its name while one of its pages is open.
 - On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
 - Everything in the bar fits on one line from 1280 px wide.
 - On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
@@ -52,14 +52,14 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 - The sign-in screen follows the same choice, or the device's setting if nobody has chosen. It has no menu to change it.
 - Every section, dialog, message and chart follows the theme.
 
-## Tables (Organizations, Contacts, Deals, Products)
+## Tables (Organizations, Contacts, Deals, Products, Bills)
 
 Every table has:
 
 - A search box that filters as you type, across the text columns, ignoring case.
 - Column headings that sort when clicked: ascending, then descending. The current sort shows an arrow.
 - An "Add" button that opens the form in a dialog.
-- Edit and Delete buttons on each row. Products have Archive or Restore instead of Delete (see `docs/specs/products.md`).
+- Edit and Delete buttons on each row. Products have Archive or Restore instead of Delete (see `docs/specs/products.md`), and bills have Mark paid or Mark unpaid (see `docs/specs/bills.md`).
 - Clicking a row's name opens the record's page.
 - A friendly empty state when nothing matches the search.
 

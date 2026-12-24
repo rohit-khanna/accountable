@@ -18,7 +18,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 
 - `npm run dev` starts the app.
 - `npm run seed` resets the data to the sample data. Before it resets Supabase, it names the database it will wipe, with enough detail to tell one Supabase project from another and never the password. It continues only after a typed confirmation. Anything else stops it and changes nothing. It doesn't touch people's sign-ins.
-- `npm run empty` deletes every record: organizations, contacts, deals, activities and products. It sets the company settings back to their defaults. It asks for the same typed confirmation as `npm run seed`, and anything else stops it and changes nothing. It doesn't touch people's sign-ins. The sample data doesn't come back the next time the app starts.
+- `npm run empty` deletes every record: organizations, contacts, deals, activities, products and bills. It sets the company settings back to their defaults. It asks for the same typed confirmation as `npm run seed`, and anything else stops it and changes nothing. It doesn't touch people's sign-ins. The sample data doesn't come back the next time the app starts.
 - `npm run build` builds the frontend, and `npm start` then runs the built app the way Render does, at http://localhost:8000.
 - `npm run dev:test` starts the app at http://localhost:5183 for the end-to-end tests and the `ui-check` agent, with sample data of its own and a local stand-in for Supabase's sign-in.
 - `npm test` runs every test.
@@ -32,7 +32,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 ## Code areas
 
 - The code is split into business areas. Today there are four: the CRM, in `backend/app/crm/` and `frontend/src/crm/`, products, in `backend/app/products/` and `frontend/src/products/`, company settings, in `backend/app/company/` and `frontend/src/company/`, and money, in `backend/app/money/` and `frontend/src/money/`.
-- The money area holds what quotes, invoices and bills share, such as amounts, document numbers and the document drawn as a preview and a PDF. Each of the three has a folder of its own inside it, `quotes/`, `invoices/` and `bills/`, which plugs its routes, menu items, search groups, panels, delete blocks, deal and organization checks and sample data into the area. A feature changes only its own folder, a new migration and its spec files.
+- The money area holds what quotes, invoices and bills share, such as amounts, document numbers and the document drawn as a preview and a PDF. Each of the three has a folder of its own inside it, `quotes/`, `invoices/` and `bills/`, which plugs its routes, menu items, search groups, panels, delete blocks, deal and organization checks and sample data into the area. A feature changes only its own folder, a new migration and its spec files, unless its intent changes another area, as bills did by adding the organization's type to the CRM.
 - The code that any area needs stays at the top level of `backend/app/` and `frontend/src/`, outside every area's folder. This includes the API's errors, who added and last changed a record and the check on its version, the checks on what's sent that aren't about one area, the database connection and the migrations, signing in, settings, dates and time zones, the page shell with the top bar and user menu, the search box in the top bar and its route, the data table component, form dialogs and showing a save's errors beside their fields.
 - An area may import shared code. Shared code never imports an area, and an area never imports another area. Each area gives the top bar its links, its items in the user menu and its groups of search results, and the files that put the app together hand them to the shared code.
 - Areas work together through shared hooks, never by importing each other:
@@ -53,12 +53,13 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 
 When the database is new, it is filled with sample data. After that, only `npm run seed` loads it again.
 
-- About 15 organizations across several industries, a few outside US Eastern time.
+- About 15 organizations across several industries, a few outside US Eastern time. Most are customers. One is both a customer and a supplier.
 - About 40 contacts at every status, a few with no organization.
 - About 30 deals at every stage: won and lost over the past 12 months, open ones expected to close in the coming months, a few late, and at least one reopened deal.
 - About 80 activities of every type, with some follow-ups overdue, some upcoming and some done.
 - Between 10 and 14 products with prices that fit the sample deals, such as licenses, support plans and training days, with at least one archived.
 - Company settings for a made-up software company that sells those products, with every field filled and the prefixes QT- and INV-.
+- Five supplier organizations, such as a software vendor, a contractor, an office landlord, a travel agency and a marketing agency, and about 70 bills from them and from the organization that is both, over the past 12 months: regular monthly bills and a few large ones, in every category. Most are paid, about 8 are unpaid and 3 are overdue. A few are due in the next 30 days. No paid date is in the future.
 - Dates are set relative to the day the data is loaded, so the dashboard always looks current.
 - The areas load in a fixed order: the CRM, products and company settings, then quotes, invoices and bills. Each can read what loaded before it, and works when an earlier one isn't built yet.
 - Sample records are added by a few made-up people with example.com emails, who can't sign in.

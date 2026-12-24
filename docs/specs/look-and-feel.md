@@ -75,12 +75,25 @@ The brand pairs white text with Cerulean (about 4.0:1) and Raspberry (about 3.6:
 
 App entries are stage changes, reopened deals and contacts that became customers.
 
+**Bill categories** (the dot in the Bills table and the columns of the spending chart): one color each, so the six can be told apart. Raspberry is left out, since it is kept for alerts. The category's name is always written beside the dot and in the chart's legend, in ink, so no new text pairs are needed.
+
+| Category | Light mode | Dark mode |
+|---|---|---|
+| Software | Sea Green `#06D6A0` | Sea Green `#06D6A0` |
+| Contractors | Marigold `#FFC145` | Marigold `#FFC145` |
+| Travel | Coral `#F78C6B` | Coral `#F78C6B` |
+| Office | Dark Cerulean `#0E7597` | Cerulean `#5CC3E6` |
+| Marketing | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Other | Grey `#9DB0B6` | Dark grey `#3E555C` |
+
 **Which chip goes where:**
 
 - **Deal stage** (Deals table, deal, contact and organization pages, search results): the same fill and text color as the stage's pipeline column header, with no dot. Won and Lost also have a check or cross icon.
 - **Days in stage** (pipeline cards): the neutral chip with ink text.
 - **Contact status** (Contacts table, contact page): the neutral chip, with one, two or three filled dots for Lead, Qualified and Customer. This stops the status colors clashing with the stage colors.
 - **Late and Overdue:** the dark Raspberry chip with white text. Raspberry is used only for alerts and delete actions.
+- **Bill status** (Bills table, bill page, supplier's page, dashboard): the money status chips in `docs/specs/money.md`. The category is a dot and a name, never a chip, so it doesn't clash with the Paid and Unpaid colors.
+- **Organization type** (Organizations table, organization page): plain text, with no chip.
 - **Activity type** (timelines on record pages): an icon and a label, with no chip color. The dashboard's recent activity uses the colored circles above.
 
 Text always says what a chip means. Color and dots are extra help and never the only signal.

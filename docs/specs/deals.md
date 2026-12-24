@@ -7,7 +7,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. What all tab
 | Field | Rules |
 |---|---|
 | Name | Required. |
-| Organization | Required. |
+| Organization | Required. An organization of type Customer or Both (see `docs/specs/organizations.md`). Any other shows: "Pick a customer from the list." The form lists only those. |
 | Stage | Required: New, Qualified, Proposal, Negotiation, Won or Lost. |
 | Value | Required. Whole US dollars, zero or more. |
 | Main contact | Optional. A contact from another organization is allowed, with a warning in the form. |
