@@ -27,6 +27,11 @@
   display: inline-flex;
   margin-left: auto;
 }
+.user-menu-links,
 .user-menu-out {
   margin-top: 6px;
+}
+.user-menu a.menu-item {
+  color: inherit;
+  text-decoration: none;
 }

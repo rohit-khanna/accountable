@@ -6,6 +6,8 @@ ROUTES = [
     "DELETE /api/activities/{activity_id}",
     "PUT /api/activities/{activity_id}",
     "POST /api/activities/{activity_id}/done",
+    "GET /api/company-settings",
+    "PUT /api/company-settings",
     "GET /api/contacts",
     "POST /api/contacts",
     "DELETE /api/contacts/{contact_id}",

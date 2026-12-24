@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Settings page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .light {
+    --bg: #f0f4f5; --panel: #fff; --ink: #073b4c; --muted: #46656f; --faint: #7c949b; --line: #e3eaec;
+    --panel-soft: #f7f9fa; --focus: #0e7597; --green-t: #036b50; --warn-bg: #fdf1ec; --rasp-t: #a7324e;
+    --error-bg: #fbeaee;
+  }
+  .dark {
+    --bg: #04232e; --panel: #000; --ink: #cdd8db; --muted: #8fa6ad; --faint: #5f7a82; --line: #173a45;
+    --panel-soft: #0b1d23; --focus: #5cc3e6; --green-t: #06d6a0; --warn-bg: #3e231b; --rasp-t: #f7849f;
+    --error-bg: #3f1822;
+  }
+  body { margin: 0; padding: 24px; background: #dfe6e8; font-family: "Instrument Sans", system-ui, sans-serif; }
+  h1.doc { font-size: 18px; color: #073b4c; margin: 0 0 4px; }
+  p.doc { color: #46656f; margin: 0 0 20px; max-width: 760px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .frame { background: var(--bg); color: var(--ink); border-radius: 12px; overflow: hidden; }
+  .caption { font-size: 13px; color: #46656f; margin: 0 0 6px; }
+  .topbar { display: flex; align-items: center; gap: 18px; height: 56px; padding: 0 20px; background: var(--panel); }
+  .mark { font-weight: 700; }
+  .nav { display: flex; gap: 14px; color: var(--muted); font-size: 14px; flex: 1; }
+  .search { width: 180px; height: 32px; border-radius: 8px; background: var(--panel-soft); }
+  .initials { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--panel);
+    display: grid; place-items: center; font-size: 13px; font-weight: 600; position: relative; }
+  .main { padding: 24px; }
+  .title { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; margin: 0 0 18px; }
+  .panel { background: var(--panel); border-radius: 16px; padding: 22px; }
+  .ph { font-size: 15px; font-weight: 600; margin: 0 0 16px; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
+  .field.wide { grid-column: span 2; }
+  .req { color: var(--rasp-t); margin-left: 2px; }
+  .input { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font-size: 14px; font-weight: 400;
+    background: var(--panel); color: var(--ink); min-height: 18px; white-space: pre-line; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .input.bad { border-color: var(--rasp-t); }
+  .error { color: var(--rasp-t); font-size: 13px; font-weight: 400; }
+  .actions { grid-column: span 2; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+  .btn { border-radius: 8px; padding: 9px 18px; font-weight: 600; font-size: 14px; background: #06d6a0; color: #073b4c; }
+  .btn.small { padding: 6px 12px; font-size: 13px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+  .saved { color: var(--green-t); font-size: 14px; font-weight: 500; }
+  .changed { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .conflict { background: var(--warn-bg); border-radius: 10px; padding: 12px 14px; display: flex; gap: 10px;
+    align-items: center; flex-wrap: wrap; font-size: 14px; margin-bottom: 16px; }
+  .conflict p { margin: 0; flex: 1; }
+  .menu { position: absolute; top: 44px; right: 0; width: 220px; background: var(--panel); color: var(--ink);
+    border-radius: 12px; box-shadow: 0 10px 30px rgba(7, 59, 76, .2); padding: 8px; font-weight: 400; z-index: 2; }
+  .menu div { padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+  .menu .email { color: var(--muted); font-size: 13px; }
+  .menu .label { color: var(--faint); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+  .menu .hl { background: var(--panel-soft); }
+  .menu hr { border: 0; height: 1px; background: var(--line); margin: 6px 0; }
+  .desktop { width: 1040px; }
+  .phone { width: 375px; }
+  .phone .main { padding: 16px; }
+  .phone .form { grid-template-columns: 1fr; }
+  .phone .field.wide, .phone .actions { grid-column: span 1; }
+  .phone .changed { margin-left: 0; }
+  .phone .input { font-size: 16px; }
+</style>
+</head>
+<body>
+<h1 class="doc">Settings page</h1>
+<p class="doc">Opened from "Settings" in the user menu, at /settings. One panel with the form already open. Shown on a desktop in light mode with the menu open, after a save in dark mode, with an error and the overwrite warning, and on a phone.</p>
+
+<div class="frames">
+  <div>
+    <p class="caption">1. Desktop, light: the user menu with the new "Settings" item</p>
+    <div class="frame light desktop">
+      <div class="topbar">
+        <span class="mark">Accountable</span>
+        <span class="nav"><span>Dashboard</span><span>Organizations</span><span>Contacts</span><span>Deals</span><span>Pipeline</span><span>Products</span></span>
+        <span class="search"></span>
+        <span class="initials">JD
+          <span class="menu">
+            <div class="email">jane.doe@acme.com</div>
+            <div class="label">Theme</div>
+            <div>Light</div><div>Dark</div><div>System &#10003;</div>
+            <hr>
+            <div class="hl">Settings</div>
+            <div>Sign out</div>
+          </span>
+        </span>
+      </div>
+      <div class="main">
+        <h2 class="title">Settings</h2>
+        <section class="panel">
+          <h3 class="ph">Company details</h3>
+          <div class="form">
+            <label class="field wide">Company name<span class="req">*</span><span class="input">Lumen Works Software Inc.</span></label>
+            <label class="field wide">Address<span class="input">200 Summer Street, Suite 400
+Boston, MA 02210</span></label>
+            <label class="field">Email<span class="input">billing@lumenworks.example.com</span></label>
+            <label class="field">Phone<span class="input">(617) 555-0142</span></label>
+            <label class="field">Tax label<span class="input">Sales tax</span></label>
+            <label class="field">Tax rate (%)<span class="req">*</span><span class="input mono">6.25</span></label>
+            <label class="field">Payment terms (days)<span class="req">*</span><span class="input mono">30</span></label>
+            <span></span>
+            <label class="field">Quote number prefix<span class="req">*</span><span class="input mono">QT-</span></label>
+            <label class="field">Invoice number prefix<span class="req">*</span><span class="input mono">INV-</span></label>
+            <div class="actions">
+              <span class="btn">Save</span>
+              <span class="changed">Last changed by maria.lopez@example.com on Dec 10, 2026, 10:00 AM EST</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="caption">2. Desktop, dark: just after a save</p>
+    <div class="frame dark desktop">
+      <div class="main">
+        <h2 class="title">Settings</h2>
+        <section class="panel">
+          <h3 class="ph">Company details</h3>
+          <div class="form">
+            <label class="field wide">Company name<span class="req">*</span><span class="input">Lumen Works Software Inc.</span></label>
+            <label class="field">Tax label<span class="input">Sales tax</span></label>
+            <label class="field">Tax rate (%)<span class="req">*</span><span class="input mono">8.875</span></label>
+            <div class="actions">
+              <span class="btn">Save</span>
+              <span class="saved">Saved.</span>
+              <span class="changed">Last changed by jane.doe@acme.com on Dec 23, 2026, 3:15 PM EST</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="caption">3. Phone, light: an error beside its field, and the overwrite warning</p>
+    <div class="frame light phone">
+      <div class="main">
+        <h2 class="title">Settings</h2>
+        <section class="panel">
+          <h3 class="ph">Company details</h3>
+          <div class="conflict">
+            <p>This record has changed since you opened it.</p>
+            <span class="btn small">Load the latest</span>
+            <span class="btn small">Save anyway</span>
+          </div>
+          <div class="form">
+            <label class="field wide">Company name<span class="req">*</span><span class="input">Lumen Works Software Inc.</span></label>
+            <label class="field">Tax rate (%)<span class="req">*</span><span class="input mono bad">150</span>
+              <span class="error">Enter a tax rate from 0 to 100, with up to three decimal places, such as 8.875.</span></label>
+            <label class="field">Payment terms (days)<span class="req">*</span><span class="input mono">30</span></label>
+            <div class="actions">
+              <span class="btn">Save</span>
+              <span class="changed">Last changed by sam.taylor@example.com on Dec 23, 2026, 2:58 PM EST</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

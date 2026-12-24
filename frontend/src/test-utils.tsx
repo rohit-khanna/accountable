@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import App from './App'
+import type { CompanySettings } from './company/types'
 import type { Contact, Dashboard, Deal, DealDetail, Entry, Organization } from './crm/types'
 import type { Product } from './products/types'
 
@@ -223,6 +224,27 @@ export function makeProduct(fields: Partial<Product> = {}): Product {
     added_by: ADDED_BY,
     changed_by: 'nina@acme.com',
     version: 1,
+    ...fields,
+  }
+}
+
+export function makeCompanySettings(fields: Partial<CompanySettings> = {}): CompanySettings {
+  return {
+    id: 1,
+    name: 'Lumen Works Software Inc.',
+    address: '200 Summer Street\nBoston, MA 02210',
+    email: 'billing@lumenworks.example.com',
+    phone: '(617) 555-0142',
+    tax_label: 'Sales tax',
+    tax_rate_thousandths: 6_250,
+    payment_terms_days: 30,
+    quote_prefix: 'QT-',
+    invoice_prefix: 'INV-',
+    created_at: '2026-12-01T15:00:00Z',
+    changed_at: '2026-12-10T20:15:00Z',
+    added_by: ADDED_BY,
+    changed_by: 'nina@acme.com',
+    version: 2,
     ...fields,
   }
 }

@@ -8,6 +8,8 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from . import checks, db, settings
 from .auth import current_user
 from .commands import seed
+from .company import routes as company
+from .company import schemas as company_schemas
 from .crm import schemas as crm_schemas
 from .crm.routes import activities, contacts, dashboard, deals, organizations
 from .crm.sample_data import is_new_database
@@ -21,7 +23,7 @@ from .timezones import DEFAULT_ZONE, ZONES
 from .web import add_frontend
 
 # The friendly message for each field that pydantic checks itself, from every area.
-FRIENDLY = {**checks.FRIENDLY, **crm_schemas.FRIENDLY, **products_schemas.FRIENDLY}
+FRIENDLY = {**checks.FRIENDLY, **crm_schemas.FRIENDLY, **products_schemas.FRIENDLY, **company_schemas.FRIENDLY}
 
 # Postgres error codes that start with this mean two transactions blocked each other.
 ROLLBACK_CLASS = "40"
@@ -87,6 +89,7 @@ for router in (
     activities.router,
     dashboard.router,
     products.router,
+    company.router,
 ):
     api.include_router(router)
 # The groups of search results, in the order the search box shows them.

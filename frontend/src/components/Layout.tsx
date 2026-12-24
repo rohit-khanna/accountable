@@ -13,8 +13,25 @@ export interface NavItem {
   end: boolean
 }
 
-/** The page shell. Each area gives it its links and the search box, so the shell names no area. */
-export default function Layout({ email, links, search }: { email: string; links: NavItem[]; search: ReactNode }) {
+/** An item in the user menu that opens a page. */
+export interface MenuLink {
+  to: string
+  label: string
+  Icon: ComponentType<IconProps>
+}
+
+/** The page shell. Each area gives it its links, its menu items and the search box, so the shell names no area. */
+export default function Layout({
+  email,
+  links,
+  menuLinks,
+  search,
+}: {
+  email: string
+  links: NavItem[]
+  menuLinks: MenuLink[]
+  search: ReactNode
+}) {
   const phone = usePhone()
   return (
     <>
@@ -34,7 +51,7 @@ export default function Layout({ email, links, search }: { email: string; links:
         {search}
         {/* A phone has no room for the date here, so the Dashboard shows it. */}
         {!phone && <Today />}
-        <UserMenu email={email} />
+        <UserMenu email={email} links={menuLinks} />
       </header>
       <main className="main">
         <Outlet />

@@ -78,6 +78,10 @@
 
 - Harness improved after the CRM area (`docs/IMPROVE.md`). Moved code was still named twice in `e2e/`, which no check type-checked, so `npm run check:types` now runs `tsc -p e2e` too. `docs/Project_Architecture_Blueprint.md` now shows the CRM in `crm/`, the shared code beside it, and how to add a new area. The review found nothing blocking.
 
+- Company settings built, following `docs/changes/company-settings/plan.md`. A Settings page, opened from the user menu, holds the company's details for its future quotes and invoices: name, address, email, phone, tax label and rate, payment terms and the quote and invoice number prefixes. There is one set for the team, in one database row that always exists. The page shows who last changed it and when, and warns before saving over someone else's change. The code is a new area, `company/`. `npm run empty` puts the defaults back.
+
+- Harness checked after company settings (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. The review found nothing important; its nits and the `ui-check` agent's one finding (the Settings title had no space under it) were fixed.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).

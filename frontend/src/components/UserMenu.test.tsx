@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { chooseTheme, THEME_STORAGE_KEY } from '../lib/theme'
 import { auth, TEST_EMAIL } from '../test-session'
-import { fakeApi, renderApp } from '../test-utils'
+import { fakeApi, makeCompanySettings, renderApp } from '../test-utils'
 
 beforeEach(() => chooseTheme('system'))
 afterEach(() => {
@@ -57,4 +57,12 @@ test('signing out returns to the sign-in screen and keeps the theme', async () =
   expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument()
   expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
   expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+})
+
+test('Settings opens the company settings page', async () => {
+  fakeApi({ 'GET /company-settings': makeCompanySettings() })
+  const { user } = renderApp('/nowhere')
+  await user.click(screen.getByRole('button', { name: `Menu for ${TEST_EMAIL}` }))
+  await user.click(screen.getByRole('menuitem', { name: 'Settings' }))
+  expect(await screen.findByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument()
 })

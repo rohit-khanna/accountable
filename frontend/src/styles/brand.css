@@ -1440,3 +1440,21 @@ table.data td.row-actions .btn {
 .form .span {
   grid-column: 1 / -1;
 }
+
+/* The Settings page */
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 6px;
+}
+.settings-saved {
+  color: var(--green-t);
+  font-weight: 500;
+}
+.settings-changed {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
