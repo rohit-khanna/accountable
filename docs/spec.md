@@ -14,7 +14,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 **Users:** a small sales team, each using it every day on their own computer, tablet or phone. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
 
-**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products.
+**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products, then the Money menu with Invoices.
 
 ## Summary
 
@@ -25,10 +25,12 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Timelines** show what happened on a record: the activities people logged and the entries the app adds itself.
 - **Pipeline** is a board with one column per stage, where deals are dragged from stage to stage. On smaller screens it shows one stage at a time, and deals move with a menu.
 - **Dashboard** shows the key figures, charts, follow-ups and recent activity.
-- **Search** in the top bar finds any organization, contact, deal or product by part of its name.
+- **Search** in the top bar finds any organization, contact, deal or product by part of its name, and any invoice by its number.
 - **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System), the Settings page and signing out.
-- **Company settings** are the business's details for its future quotes and invoices: name, address, email, phone, tax label and rate, payment terms and number prefixes. There is one set for the team, and anyone can change it on the Settings page.
-- **Money** is the base for quotes, invoices and bills, which come next. Its menu in the top bar and its section on the dashboard stay hidden until one of them is built.
+- **Company settings** are the business's details for its quotes and invoices: name, address, email, phone, tax label and rate, payment terms and number prefixes, and how its documents look. There is one set for the team, and anyone can change it on the Settings page.
+- **Money** is the base for quotes, invoices and bills. Its menu in the top bar lists the Money pages, and its section on the dashboard shows their panels.
+- **Invoices** bill won deals, one or more per deal, up to the deal's value. A draft is edited beside a live preview, then issued, which gives it its number and due date and locks it. Payments are recorded as they arrive, in full or in part, until it is paid. A mistake is fixed by voiding it. The dashboard shows what customers owe, how late it is and the payments of the last 12 months.
+- **Documents** (quotes and invoices) are drawn as a preview and a PDF, in one of three designs, with an accent color and the company's logo, chosen in Settings.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
 - **Screens** fit desktops, laptops, tablets and phones, from 375 px wide, in light and dark mode, and meet WCAG AA color contrast.
 - **Data** is kept in a Postgres database on Supabase, and the app needs an internet connection.
@@ -45,8 +47,9 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | `docs/specs/activities.md` | Activities, follow-ups, timelines and the entries the app adds itself |
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
 | `docs/specs/products.md` | Products: fields, prices, table, page, archiving and restoring |
-| `docs/specs/money.md` | Money: amounts, tax, lines, document numbers, the document's preview and PDF, statuses |
-| `docs/specs/company-settings.md` | Company settings: fields and their rules, defaults, the Settings page |
+| `docs/specs/money.md` | Money: amounts, tax, lines, document numbers, the document's preview, PDF and designs, statuses |
+| `docs/specs/invoices.md` | Invoices and payments: fields, statuses, rules, the document, the list and page, deal and organization panels, search, dashboard panels |
+| `docs/specs/company-settings.md` | Company settings: fields and their rules, defaults, the Settings page and its Documents panel |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
 | `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |
 | `docs/specs/dates.md` | Dates and time zones |

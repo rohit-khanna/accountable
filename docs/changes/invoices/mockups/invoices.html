@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: invoices and payments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .light {
+    --bg: #f0f4f5; --panel: #fff; --ink: #073b4c; --muted: #46656f; --line: #e3eaec; --soft: #f7f9fa;
+    --green-t: #036b50; --rasp-t: #a7324e; --cer-t: #0d6e8f; --mari-t: #8a5a00; --coral-t: #9c4425;
+    --green: #06d6a0; --mari: #ffc145; --coral: #f78c6b; --rasp: #ef476f; --rasp-deep: #a7324e; --cer: #118ab2;
+    --track: #e3eaec;
+  }
+  .dark {
+    --bg: #04232e; --panel: #000; --ink: #cdd8db; --muted: #8fa6ad; --line: #173a45; --soft: #0b1d23;
+    --green-t: #06d6a0; --rasp-t: #f7849f; --cer-t: #5cc3e6; --mari-t: #ffc145; --coral-t: #f9a88f;
+    --green: #06d6a0; --mari: #ffc145; --coral: #f78c6b; --rasp: #ef476f; --rasp-deep: #f7849f; --cer: #118ab2;
+    --track: #173a45;
+  }
+  body { margin: 0; padding: 24px; background: #dfe6e8; font-family: "Instrument Sans", system-ui, sans-serif; color: #073b4c; }
+  h1.doc { font-size: 18px; margin: 0 0 4px; }
+  h2.doc { font-size: 15px; margin: 36px 0 6px; }
+  p.doc { color: #46656f; margin: 0 0 16px; max-width: 820px; line-height: 1.5; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .frame { background: var(--bg); color: var(--ink); border-radius: 12px; overflow: hidden; padding: 20px; box-sizing: border-box; }
+  .caption { font-size: 13px; color: #46656f; margin: 0 0 6px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .muted { color: var(--muted); }
+
+  /* App pieces */
+  .title { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+  .title h3 { margin: 0; font-size: 22px; }
+  .title .grow { flex: 1; }
+  .panel { background: var(--panel); border-radius: 14px; padding: 18px; }
+  .panel h4 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .panel h4 .grow { flex: 1; }
+  .btn { display: inline-block; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600; background: var(--soft); color: var(--ink); border: 0; }
+  .btn.primary { background: #06d6a0; color: #073b4c; }
+  .btn.danger { color: var(--rasp-t); }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .chip.neutral { background: var(--soft); color: var(--muted); }
+  .chip.due { background: #ffc145; color: #073b4c; }
+  .chip.part { background: #f78c6b; color: #073b4c; }
+  .chip.good { background: #06d6a0; color: #073b4c; }
+  .chip.alert { background: #ef476f; color: #fff; }
+  .chip.closed { background: #8fa6ad; color: #073b4c; }
+  label.f { display: block; font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+  .input { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 9px; font-size: 13px; color: var(--ink); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .err { font-size: 12px; color: var(--rasp-t); margin-top: 4px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.data th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  table.data td { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+  table.data .r { text-align: right; }
+  a.l { color: var(--cer-t); text-decoration: none; font-weight: 500; }
+  .strip { display: flex; gap: 12px; margin: 0 0 14px; }
+  .strip div { background: var(--panel); border-radius: 12px; padding: 10px 14px; font-size: 12px; color: var(--muted); }
+  .strip b { display: block; font-family: "JetBrains Mono", monospace; font-size: 16px; color: var(--ink); font-weight: 500; }
+  .strip .alert b { color: var(--rasp-t); }
+
+  /* The document: white paper in both modes */
+  .paper { width: 420px; background: #fff; color: #073b4c; border-radius: 6px; padding: 28px 30px; box-sizing: border-box;
+    font-size: 9.5px; line-height: 1.45; position: relative; overflow: hidden; }
+  .paper .head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 12px; }
+  .paper .logo { width: 30px; height: 30px; border-radius: 7px; background: var(--acc, #036b50); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+  .paper .co { font-weight: 700; font-size: 12px; }
+  .paper .addr { white-space: pre-line; color: #46656f; }
+  .paper .kind { font-size: 17px; font-weight: 700; letter-spacing: .04em; color: var(--acc, #036b50); text-align: right; }
+  .paper .num { font-family: "JetBrains Mono", monospace; text-align: right; }
+  .paper .meta { display: flex; justify-content: space-between; margin-bottom: 16px; }
+  .paper .lbl { color: #46656f; font-size: 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .paper table { width: 100%; border-collapse: collapse; }
+  .paper th { text-align: left; font-size: 8px; color: #46656f; font-weight: 600; padding: 4px 0; border-bottom: 1px solid #cdd8db; }
+  .paper td { padding: 6px 0; border-bottom: 1px solid #e3eaec; vertical-align: top; }
+  .paper .r { text-align: right; font-family: "JetBrains Mono", monospace; }
+  .paper th.r { font-family: inherit; }
+  .paper .desc { color: #46656f; }
+  .paper .totals { margin: 10px 0 0 auto; width: 170px; }
+  .paper .totals div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .paper .totals .grand { border-top: 1.5px solid #073b4c; margin-top: 4px; padding-top: 5px; font-weight: 700; font-size: 11px; }
+  .paper .bar { margin: 12px 0 0 auto; width: 170px; }
+  .paper .bar .track { height: 6px; background: #e3eaec; border-radius: 3px; overflow: hidden; }
+  .paper .bar .fill { height: 100%; background: var(--acc, #036b50); }
+  .paper .bar .txt { display: flex; justify-content: space-between; font-size: 8px; color: #46656f; margin-top: 3px; }
+  .paper .foot { margin-top: 18px; color: #46656f; font-size: 8px; }
+  .paper .stamp { position: absolute; top: 92px; right: 28px; transform: rotate(12deg); border: 2px solid #a7324e; color: #a7324e;
+    font-weight: 700; font-size: 16px; padding: 3px 10px; letter-spacing: .06em; border-radius: 4px; }
+  .paper .stamp.good { border-color: #036b50; color: #036b50; }
+  .paper .stamp.grey { border-color: #46656f; color: #46656f; }
+
+  /* Bold: a full-width accent band with the company in white */
+  .paper.bold { padding-top: 0; }
+  .paper.bold .band { background: var(--acc); color: #fff; margin: 0 -30px 18px; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; }
+  .paper.bold .band .co, .paper.bold .band .kind, .paper.bold .band .num { color: #fff; }
+  .paper.bold .band .addr { color: #fff; opacity: .92; }
+  .paper.bold .band .logo { background: #fff; color: var(--acc); }
+  .paper.bold th { background: #f3f6f7; padding-left: 4px; }
+  .paper.bold .totals .grand { border: 0; background: var(--acc); color: #fff; padding: 6px; border-radius: 4px; }
+
+  /* Minimal: black and white, thin rules, the accent only on the total and the marks */
+  .paper.minimal { color: #111; }
+  .paper.minimal .kind { color: #111; font-weight: 600; letter-spacing: .2em; font-size: 14px; }
+  .paper.minimal .logo { background: #111; }
+  .paper.minimal th { border-bottom: .5px solid #111; color: #111; }
+  .paper.minimal td { border-bottom: .5px solid #ddd; }
+  .paper.minimal .totals .grand { border-top: .5px solid #111; color: var(--acc); }
+
+  /* Editor and invoice page */
+  .split { display: grid; grid-template-columns: 1fr 440px; gap: 18px; align-items: start; }
+  .lines { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .lines th { text-align: left; font-size: 12px; color: var(--muted); padding: 4px 4px 6px; }
+  .lines td { padding: 4px; vertical-align: top; }
+  .lines .input { width: 100%; box-sizing: border-box; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .paidbar .track { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
+  .paidbar .fill { height: 100%; background: #06d6a0; }
+  .paidbar .txt { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; }
+
+  /* Settings: designs */
+  .designs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .design { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; font-size: 13px; font-weight: 600; }
+  .design.on { border-color: var(--green-t); box-shadow: 0 0 0 2px rgba(6, 214, 160, .3); }
+  .thumb { height: 64px; border-radius: 6px; background: #fff; margin-bottom: 6px; position: relative; overflow: hidden; }
+  .thumb i { position: absolute; left: 8px; right: 8px; height: 3px; background: #cdd8db; border-radius: 2px; }
+  .swatch { display: inline-block; width: 28px; height: 28px; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+  .logo-box { display: flex; align-items: center; gap: 12px; }
+  .logo-img { width: 44px; height: 44px; border-radius: 8px; background: #036b50; color: #fff; display: grid; place-items: center; font-weight: 700; }
+
+  /* Dashboard Money section */
+  .money { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .big { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 500; }
+  .aging { display: flex; height: 18px; border-radius: 6px; overflow: hidden; margin: 14px 0 10px; }
+  .legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 12px; }
+  .legend span { display: block; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .cols { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+  .cols div { flex: 1; background: #06d6a0; border-radius: 4px 4px 0 0; position: relative; }
+  .cols div.now { background: repeating-linear-gradient(45deg, #06d6a0 0 4px, #9df0d8 4px 8px); }
+  .months { display: flex; gap: 8px; font-size: 11px; color: var(--muted); padding-top: 4px; }
+  .months span { flex: 1; text-align: center; }
+  .dialog { background: var(--panel); border-radius: 16px; padding: 20px; width: 380px; box-sizing: border-box; }
+  .dialog h3 { margin: 0 0 14px; font-size: 17px; }
+</style>
+</head>
+<body>
+<h1 class="doc">Mockup: invoices and payments</h1>
+<p class="doc">The pages and the document this change adds. The document is white paper in both modes. Light mode is shown for each page. Dark mode uses the same layout with the dark tokens, and one frame shows it. Amounts are made up.</p>
+
+<!-- 1. The three designs -->
+<h2 class="doc">1. The three designs, with the accent color and logo</h2>
+<p class="doc">Classic is today's brand layout, with the title and the paid bar in the accent color. Bold puts the company in white on a full-width accent band, and the total in an accent box. Minimal is black and white with thin rules, with the accent only on the total. The marks (PART PAID, PAID, OVERDUE, VOID) are the same in all three: Raspberry for overdue and void, dark Sea Green for paid, grey for part paid. The paid bar shows on issued and paid invoices, never on a draft or a void one.</p>
+<div class="frames">
+  <div>
+    <p class="caption">Classic, accent #036B50, part paid</p>
+    <div class="paper" style="--acc:#036b50">
+      <div class="head">
+        <div><div class="logo">L</div><div class="co">Lumen Works Software Inc.</div><div class="addr">200 Main Street, Suite 400
+Boston, MA 02110
+billing@lumenworks.example · (617) 555-0142</div></div>
+        <div><div class="kind">INVOICE</div><div class="num">INV-0042</div></div>
+      </div>
+      <div class="meta">
+        <div><div class="lbl">For</div><b>Acme Corp</b><div>Acme renewal</div></div>
+        <div><div class="lbl">Issued</div><span class="mono">Dec 1, 2026</span></div>
+        <div><div class="lbl">Due</div><span class="mono">Dec 31, 2026</span></div>
+      </div>
+      <div class="stamp grey">PART PAID</div>
+      <table>
+        <tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr>
+        <tr><td>Team license<div class="desc">Annual, per seat</div></td><td class="r">20</td><td class="r">$480.00</td><td class="r">$9,600.00</td></tr>
+        <tr><td>Onboarding day</td><td class="r">2</td><td class="r">$1,200.00</td><td class="r">$2,400.00</td></tr>
+      </table>
+      <div class="totals">
+        <div><span>Subtotal</span><span class="mono">$12,000.00</span></div>
+        <div><span>Sales tax (6.25%)</span><span class="mono">$750.00</span></div>
+        <div class="grand"><span>Total</span><span class="mono">$12,750.00</span></div>
+      </div>
+      <div class="bar"><div class="track"><div class="fill" style="width:40%"></div></div>
+        <div class="txt"><span>Paid <b class="mono">$5,100.00</b></span><span>Still owed <b class="mono">$7,650.00</b></span></div></div>
+      <div class="foot">Thank you for your business. Payment by bank transfer to the account on file.</div>
+    </div>
+  </div>
+  <div>
+    <p class="caption">Bold, accent #0D6E8F, paid</p>
+    <div class="paper bold" style="--acc:#0d6e8f">
+      <div class="band">
+        <div style="display:flex;gap:10px;align-items:center"><div class="logo" style="margin:0">L</div><div><div class="co">Lumen Works Software Inc.</div><div class="addr">billing@lumenworks.example · (617) 555-0142</div></div></div>
+        <div><div class="kind">INVOICE</div><div class="num">INV-0038</div></div>
+      </div>
+      <div class="meta">
+        <div><div class="lbl">For</div><b>Globex</b><div>Globex rollout</div></div>
+        <div><div class="lbl">Issued</div><span class="mono">Oct 14, 2026</span></div>
+        <div><div class="lbl">Due</div><span class="mono">Nov 13, 2026</span></div>
+      </div>
+      <div class="stamp good" style="top:150px">PAID</div>
+      <table>
+        <tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr>
+        <tr><td>Business license<div class="desc">Annual, per seat</div></td><td class="r">10</td><td class="r">$720.00</td><td class="r">$7,200.00</td></tr>
+        <tr><td>Premium support</td><td class="r">1</td><td class="r">$1,800.00</td><td class="r">$1,800.00</td></tr>
+      </table>
+      <div class="totals">
+        <div><span>Subtotal</span><span class="mono">$9,000.00</span></div>
+        <div><span>Sales tax (6.25%)</span><span class="mono">$562.50</span></div>
+        <div class="grand"><span>Total</span><span class="mono">$9,562.50</span></div>
+      </div>
+      <div class="bar"><div class="track"><div class="fill" style="width:100%"></div></div>
+        <div class="txt"><span>Paid <b class="mono">$9,562.50</b></span><span>Still owed <b class="mono">$0.00</b></span></div></div>
+    </div>
+  </div>
+  <div>
+    <p class="caption">Minimal, accent #A7324E, overdue</p>
+    <div class="paper minimal" style="--acc:#a7324e">
+      <div class="head">
+        <div><div class="logo">L</div><div class="co">Lumen Works Software Inc.</div><div class="addr">200 Main Street, Suite 400
+Boston, MA 02110</div></div>
+        <div><div class="kind">INVOICE</div><div class="num">INV-0031</div></div>
+      </div>
+      <div class="meta">
+        <div><div class="lbl">For</div><b>Initech</b><div>Initech pilot</div></div>
+        <div><div class="lbl">Issued</div><span class="mono">Aug 3, 2026</span></div>
+        <div><div class="lbl">Due</div><span class="mono">Sep 2, 2026</span></div>
+      </div>
+      <div class="stamp">OVERDUE</div>
+      <table>
+        <tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr>
+        <tr><td>Starter license</td><td class="r">5</td><td class="r">$300.00</td><td class="r">$1,500.00</td></tr>
+        <tr><td>Training day<div class="desc">Remote</div></td><td class="r">1</td><td class="r">$900.00</td><td class="r">$900.00</td></tr>
+      </table>
+      <div class="totals">
+        <div><span>Subtotal</span><span class="mono">$2,400.00</span></div>
+        <div><span>Sales tax (6.25%)</span><span class="mono">$150.00</span></div>
+        <div class="grand"><span>Total</span><span class="mono">$2,550.00</span></div>
+      </div>
+      <div class="bar"><div class="track"><div class="fill" style="width:0%"></div></div>
+        <div class="txt"><span>Paid <b class="mono">$0.00</b></span><span>Still owed <b class="mono">$2,550.00</b></span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Settings: Documents -->
+<h2 class="doc">2. Settings: the Documents panel</h2>
+<p class="doc">A second panel on the Settings page, below Company details, with its own Save button. The sample invoice beside it changes as soon as a choice is made, before saving. A refused accent color shows its message under the box, and Save stays enabled so the backend's message can show too. On phones the sample goes below the form.</p>
+<div class="frames">
+  <div class="frame light" style="width:980px">
+    <div class="panel">
+      <h4>Documents</h4>
+      <div class="split" style="grid-template-columns: 1fr 440px">
+        <div>
+          <label class="f">Design</label>
+          <div class="designs">
+            <div class="design on"><div class="thumb"><i style="top:10px;width:30%;background:#036b50"></i><i style="top:26px"></i><i style="top:36px"></i><i style="top:46px"></i></div>Classic</div>
+            <div class="design"><div class="thumb"><i style="top:0;left:0;right:0;height:18px;border-radius:0;background:#036b50"></i><i style="top:28px"></i><i style="top:38px"></i><i style="top:48px"></i></div>Bold</div>
+            <div class="design"><div class="thumb"><i style="top:10px;width:30%;background:#111"></i><i style="top:26px;height:1px;background:#111"></i><i style="top:36px;height:1px"></i><i style="top:46px;height:1px"></i></div>Minimal</div>
+          </div>
+          <label class="f" for="acc">Accent color</label>
+          <div><span class="swatch" style="background:#036b50"></span><span class="input mono" id="acc">#036B50</span> <span class="btn">Pick a color</span></div>
+          <div class="hint">Contrast against white: 6.6 to 1. It needs at least 4.5 to 1.</div>
+          <div style="margin-top:12px"><span class="swatch" style="background:#ffc145"></span><span class="input mono">#FFC145</span></div>
+          <div class="err">Choose a color with a contrast of at least 4.5 to 1 against white, such as #036B50.</div>
+          <label class="f" style="margin-top:14px">Logo</label>
+          <div class="logo-box"><div class="logo-img">L</div><span class="btn">Upload a logo</span><span class="btn danger">Remove</span></div>
+          <div class="hint">A PNG or JPEG of up to 1 MB and 4,000 px on either side.</div>
+          <div style="margin-top:16px"><span class="btn primary">Save</span> <span class="muted" style="font-size:13px;margin-left:8px">Last changed by jane.doe@acme.com on Dec 10, 2026, 3:15 PM EST</span></div>
+        </div>
+        <div class="paper" style="--acc:#036b50;width:440px">
+          <div class="head">
+            <div><div class="logo">L</div><div class="co">Lumen Works Software Inc.</div><div class="addr">200 Main Street, Suite 400
+Boston, MA 02110</div></div>
+            <div><div class="kind">INVOICE</div><div class="num">INV-0001</div></div>
+          </div>
+          <div class="meta">
+            <div><div class="lbl">For</div><b>Sample customer</b></div>
+            <div><div class="lbl">Issued</div><span class="mono">Dec 24, 2026</span></div>
+            <div><div class="lbl">Due</div><span class="mono">Jan 23, 2027</span></div>
+          </div>
+          <table>
+            <tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr>
+            <tr><td>Sample product</td><td class="r">2</td><td class="r">$500.00</td><td class="r">$1,000.00</td></tr>
+          </table>
+          <div class="totals">
+            <div><span>Subtotal</span><span class="mono">$1,000.00</span></div>
+            <div><span>Sales tax (6.25%)</span><span class="mono">$62.50</span></div>
+            <div class="grand"><span>Total</span><span class="mono">$1,062.50</span></div>
+          </div>
+          <div class="bar"><div class="track"><div class="fill" style="width:50%"></div></div>
+            <div class="txt"><span>Paid <b class="mono">$531.25</b></span><span>Still owed <b class="mono">$531.25</b></span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Draft editor -->
+<h2 class="doc">3. A draft invoice: the form beside the live preview</h2>
+<p class="doc">At <span class="mono">/invoices/:id</span>. "New invoice" on a won deal makes a draft and opens this page. The form saves with Save. The preview updates 300 ms after the last change, with no number yet. The line under the lines says how much of the deal is left to invoice. Below 1280 px the preview goes under the form.</p>
+<div class="frames">
+  <div class="frame light" style="width:1180px">
+    <div class="title"><h3>Draft invoice</h3><span class="chip neutral">Draft</span><span class="grow"></span><span class="btn">Delete</span><span class="btn">Save</span><span class="btn primary">Issue</span></div>
+    <div class="muted" style="margin:-8px 0 14px;font-size:13px">For <a class="l">Acme renewal</a> at <a class="l">Acme Corp</a> · Deal value <span class="mono">$12,000</span></div>
+    <div class="split">
+      <div class="panel">
+        <table class="lines">
+          <tr><th style="width:34%">Product</th><th>Description</th><th style="width:60px">Qty</th><th style="width:110px">Unit price</th><th class="r" style="width:90px">Amount</th><th></th></tr>
+          <tr><td><span class="input" style="display:block">Team license</span></td><td><span class="input" style="display:block">Annual, per seat</span></td><td><span class="input mono" style="display:block">10</span></td><td><span class="input mono" style="display:block">$480.00</span></td><td class="mono" style="text-align:right;padding-top:11px">$4,800.00</td><td><span class="btn">Remove</span></td></tr>
+          <tr><td><span class="input" style="display:block">Onboarding day</span></td><td><span class="input muted" style="display:block">Description</span></td><td><span class="input mono" style="display:block">1</span></td><td><span class="input mono" style="display:block">$1,200.00</span></td><td class="mono" style="text-align:right;padding-top:11px">$1,200.00</td><td><span class="btn">Remove</span></td></tr>
+        </table>
+        <div style="margin:10px 0 16px"><span class="btn">Add a line</span></div>
+        <div class="hint" style="font-size:13px">This invoice: <span class="mono">$6,000.00</span> before tax. Left to invoice on this deal: <span class="mono">$6,000.00</span> of <span class="mono">$12,000.00</span>.</div>
+        <label class="f" style="margin-top:16px">Note</label>
+        <div class="input" style="height:48px">50% on signing, 50% on go-live.</div>
+        <div class="hint">Shown at the foot of the invoice. Up to 1,000 characters.</div>
+        <div class="hint" style="margin-top:12px">Issuing gives the invoice its number, sets today as the issue date and Jan 23, 2027 as the due date (30 days), and keeps today's tax. After that it can't be changed.</div>
+      </div>
+      <div class="paper" style="--acc:#036b50;width:440px">
+        <div class="head">
+          <div><div class="logo">L</div><div class="co">Lumen Works Software Inc.</div><div class="addr">200 Main Street, Suite 400
+Boston, MA 02110</div></div>
+          <div><div class="kind">INVOICE</div><div class="num" style="color:#46656f">Draft</div></div>
+        </div>
+        <div class="meta">
+          <div><div class="lbl">For</div><b>Acme Corp</b><div>Acme renewal</div></div>
+          <div><div class="lbl">Issued</div><span class="mono">On issue</span></div>
+          <div><div class="lbl">Due</div><span class="mono">30 days after</span></div>
+        </div>
+        <table>
+          <tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr>
+          <tr><td>Team license<div class="desc">Annual, per seat</div></td><td class="r">10</td><td class="r">$480.00</td><td class="r">$4,800.00</td></tr>
+          <tr><td>Onboarding day</td><td class="r">1</td><td class="r">$1,200.00</td><td class="r">$1,200.00</td></tr>
+        </table>
+        <div class="totals">
+          <div><span>Subtotal</span><span class="mono">$6,000.00</span></div>
+          <div><span>Sales tax (6.25%)</span><span class="mono">$375.00</span></div>
+          <div class="grand"><span>Total</span><span class="mono">$6,375.00</span></div>
+        </div>
+        <div class="foot">50% on signing, 50% on go-live.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Issued invoice with payments -->
+<h2 class="doc">4. An issued invoice: the paid bar and payments</h2>
+<p class="doc">The same page once issued. The form is replaced by the details, the paid bar and the payments. "Record payment" fills the amount with what's still owed. Void shows only while there are no payments. Each payment has a Delete button, which asks first.</p>
+<div class="frames">
+  <div class="frame light" style="width:1180px">
+    <div class="title"><h3 class="mono" style="font-family:'JetBrains Mono'">INV-0042</h3><span class="chip part">Part paid</span><span class="grow"></span><span class="btn">Download PDF</span><span class="btn primary">Record payment</span></div>
+    <div class="split">
+      <div style="display:grid;gap:16px">
+        <div class="panel">
+          <div class="row2" style="font-size:13px">
+            <div><div class="muted">For</div><a class="l">Acme renewal</a> at <a class="l">Acme Corp</a></div>
+            <div><div class="muted">Issued · Due</div><span class="mono">Dec 1, 2026 · Dec 31, 2026 EST</span></div>
+          </div>
+          <div class="paidbar"><div class="track"><div class="fill" style="width:40%"></div></div>
+            <div class="txt"><span>Paid <b class="mono">$5,100.00</b> of <span class="mono">$12,750.00</span></span><span>Still owed <b class="mono">$7,650.00</b></span></div></div>
+        </div>
+        <div class="panel">
+          <h4>Payments <span class="grow"></span></h4>
+          <table class="data">
+            <tr><th>Date</th><th>Method</th><th>Reference</th><th class="r">Amount</th><th></th></tr>
+            <tr><td class="mono">Dec 8, 2026</td><td>Bank transfer</td><td class="muted">ACME-77812</td><td class="r mono">$5,000.00</td><td class="r"><span class="btn danger">Delete</span></td></tr>
+            <tr><td class="mono">Dec 15, 2026</td><td>Card</td><td></td><td class="r mono">$100.00</td><td class="r"><span class="btn danger">Delete</span></td></tr>
+          </table>
+          <div class="hint" style="margin-top:8px">Added by jane.doe@acme.com and sam.lee@acme.com.</div>
+        </div>
+      </div>
+      <div class="paper" style="--acc:#036b50;width:440px">
+        <div class="head"><div><div class="logo">L</div><div class="co">Lumen Works Software Inc.</div></div><div><div class="kind">INVOICE</div><div class="num">INV-0042</div></div></div>
+        <div class="stamp grey" style="top:70px">PART PAID</div>
+        <div class="meta"><div><div class="lbl">For</div><b>Acme Corp</b></div><div><div class="lbl">Due</div><span class="mono">Dec 31, 2026</span></div></div>
+        <div class="totals"><div class="grand"><span>Total</span><span class="mono">$12,750.00</span></div></div>
+        <div class="bar"><div class="track"><div class="fill" style="width:40%"></div></div><div class="txt"><span>Paid $5,100.00</span><span>Still owed $7,650.00</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="caption">Record payment</p>
+    <div class="dialog light" style="background:#fff;color:#073b4c">
+      <h3>Record payment for INV-0042</h3>
+      <div class="row2">
+        <div><label class="f">Date *</label><div class="input mono">Dec 24, 2026</div></div>
+        <div><label class="f">Amount *</label><div class="input mono">$7,650.00</div></div>
+      </div>
+      <label class="f">Method *</label><div class="input" style="margin-bottom:12px">Bank transfer</div>
+      <label class="f">Reference</label><div class="input muted" style="margin-bottom:6px">Such as a transfer or check number</div>
+      <div class="hint" style="margin-bottom:14px">Still owed: <span class="mono">$7,650.00</span></div>
+      <div style="text-align:right"><span class="btn">Cancel</span> <span class="btn primary">Record payment</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. List and deal panel -->
+<h2 class="doc">5. The Invoices list and the deal panel</h2>
+<p class="doc">The list at <span class="mono">/invoices</span> uses the usual table, with no Add, Edit or Delete on the rows: invoices start from a won deal. A strip above shows what's owed and what's overdue. The deal panel shows how much of the deal is invoiced and has "New invoice" while some is left. The organization panel shows the same table for all its deals, with a Deal column and no button.</p>
+<div class="frames">
+  <div class="frame light" style="width:860px">
+    <div class="title"><h3>Invoices</h3></div>
+    <div class="strip"><div>Still owed<b>$48,312.50</b></div><div class="alert">Overdue<b>$9,180.00</b></div></div>
+    <div class="panel">
+      <table class="data">
+        <tr><th>Number</th><th>Organization</th><th>Deal</th><th>Status</th><th>Issued</th><th>Due</th><th class="r">Total</th><th class="r">Still owed</th></tr>
+        <tr><td><a class="l mono">INV-0042</a></td><td><a class="l">Acme Corp</a></td><td><a class="l">Acme renewal</a></td><td><span class="chip part">Part paid</span></td><td class="mono">Dec 1, 2026</td><td class="mono">Dec 31, 2026</td><td class="r mono">$12,750.00</td><td class="r mono">$7,650.00</td></tr>
+        <tr><td><a class="l mono">INV-0031</a></td><td><a class="l">Initech</a></td><td><a class="l">Initech pilot</a></td><td><span class="chip alert">Overdue</span></td><td class="mono">Aug 3, 2026</td><td class="mono">Sep 2, 2026</td><td class="r mono">$2,550.00</td><td class="r mono">$2,550.00</td></tr>
+        <tr><td><a class="l">Draft</a></td><td><a class="l">Acme Corp</a></td><td><a class="l">Acme renewal</a></td><td><span class="chip neutral">Draft</span></td><td class="muted">-</td><td class="muted">-</td><td class="r mono">$6,375.00</td><td class="r muted">-</td></tr>
+        <tr><td><a class="l mono">INV-0038</a></td><td><a class="l">Globex</a></td><td><a class="l">Globex rollout</a></td><td><span class="chip good">Paid</span></td><td class="mono">Oct 14, 2026</td><td class="mono">Nov 13, 2026</td><td class="r mono">$9,562.50</td><td class="r mono">$0.00</td></tr>
+        <tr><td><a class="l mono">INV-0035</a></td><td><a class="l">Hooli</a></td><td><a class="l">Hooli seats</a></td><td><span class="chip closed">Void</span></td><td class="mono">Sep 9, 2026</td><td class="mono">Oct 9, 2026</td><td class="r mono">$4,250.00</td><td class="r muted">-</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="frame dark" style="width:520px">
+    <p class="caption" style="color:#8fa6ad">Deal panel, dark mode</p>
+    <div class="panel">
+      <h4>Invoices <span class="grow"></span><span class="btn primary">New invoice</span></h4>
+      <div style="font-size:13px;margin-bottom:8px">Invoiced <span class="mono">$12,000.00</span> of <span class="mono">$18,000</span> · <span class="mono">$6,000.00</span> left</div>
+      <table class="data">
+        <tr><th>Number</th><th>Status</th><th class="r">Total</th><th class="r">Still owed</th></tr>
+        <tr><td><a class="l mono">INV-0042</a></td><td><span class="chip part">Part paid</span></td><td class="r mono">$12,750.00</td><td class="r mono">$7,650.00</td></tr>
+        <tr><td><a class="l">Draft</a></td><td><span class="chip neutral">Draft</span></td><td class="r mono">$6,375.00</td><td class="r muted">-</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 6. Dashboard -->
+<h2 class="doc">6. The dashboard's Money section</h2>
+<p class="doc">Two panels side by side from 1280 px, one per row below. The bills change adds its panels after these. "What customers owe" is the still-owed amount of every issued invoice. The bar splits it by how late it is, by due date in each organization's time zone, with the amount of each group below. "Payments received" shows each of the last 12 months, the current one hatched as "so far", in the style of the won and lost chart, with hover and arrow keys to read each month.</p>
+<div class="frames">
+  <div class="frame light" style="width:1100px">
+    <div class="money">
+      <div class="panel">
+        <h4>What customers owe</h4>
+        <div class="big">$48,312.50</div>
+        <div class="muted" style="font-size:13px"><span style="color:var(--rasp-t);font-weight:600" class="mono">$9,180.00</span> of it is overdue, on 4 invoices</div>
+        <div class="aging">
+          <div style="width:81%;background:var(--green)"></div>
+          <div style="width:8%;background:var(--mari)"></div>
+          <div style="width:5%;background:var(--coral)"></div>
+          <div style="width:2%;background:var(--rasp)"></div>
+          <div style="width:4%;background:var(--rasp-deep)"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--green)"></i>Not yet due<b class="mono" style="display:block">$39,132.50</b></span>
+          <span><i class="dot" style="background:var(--mari)"></i>1 to 30 days<b class="mono" style="display:block">$3,900.00</b></span>
+          <span><i class="dot" style="background:var(--coral)"></i>31 to 60 days<b class="mono" style="display:block">$2,550.00</b></span>
+          <span><i class="dot" style="background:var(--rasp)"></i>61 to 90 days<b class="mono" style="display:block">$800.00</b></span>
+          <span><i class="dot" style="background:var(--rasp-deep)"></i>Over 90 days<b class="mono" style="display:block">$1,930.00</b></span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Payments received <span class="grow"></span><span class="muted mono" style="font-weight:500;font-size:13px">$214,640.00 in 12 months</span></h4>
+        <div class="cols">
+          <div style="height:40%"></div><div style="height:55%"></div><div style="height:35%"></div><div style="height:70%"></div><div style="height:48%"></div><div style="height:62%"></div>
+          <div style="height:90%"><span class="mono" style="position:absolute;top:-16px;left:-14px;font-size:10px;white-space:nowrap">$31,400</span></div><div style="height:58%"></div><div style="height:44%"></div><div style="height:66%"></div><div style="height:72%"></div><div class="now" style="height:30%"><span style="position:absolute;top:-16px;left:-6px;font-size:10px;white-space:nowrap">so far</span></div>
+        </div>
+        <div class="months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

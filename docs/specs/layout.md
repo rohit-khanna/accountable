@@ -24,7 +24,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 - One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
 - On its left are the logo and the Accountable name, then six links: Dashboard, Organizations, Contacts, Deals, Pipeline, Products. The current page is highlighted.
-- After Products, a Money menu opens a list of the Money pages, such as Quotes. It is highlighted while one of its pages is open. It is hidden while no Money page is built. On phones it shows its icon only, like the links, and its name while one of its pages is open.
+- After Products, a Money menu opens a list of the Money pages: today, Invoices. It is highlighted while one of its pages is open, an invoice's page included. It is hidden while no Money page is built. On phones it shows its icon only, like the links, and its name while one of its pages is open.
 - On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
 - Everything in the bar fits on one line from 1280 px wide.
 - On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
@@ -44,7 +44,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 ## User menu
 
 - The menu opens under the initials in the top bar, on every page. It shows the signed-in person's email, then the theme, "Settings" and "Sign out".
-- **Settings** opens the company settings page (see `docs/specs/company-settings.md`).
+- **Settings** opens the Settings page, with the company details and the Documents panel (see `docs/specs/company-settings.md`).
 - **Theme:** Light, Dark or System, with the current choice marked. System follows the device's setting, and changes with it while the app is open.
 - System is the default until someone chooses a theme. A light or dark choice already saved in the browser is kept.
 - The choice takes effect at once. It is saved in the browser, so it is kept after a refresh, a restart or signing out. It belongs to the browser, not to the person.
@@ -52,7 +52,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 - The sign-in screen follows the same choice, or the device's setting if nobody has chosen. It has no menu to change it.
 - Every section, dialog, message and chart follows the theme.
 
-## Tables (Organizations, Contacts, Deals, Products)
+## Tables (Organizations, Contacts, Deals, Products, Invoices)
 
 Every table has:
 

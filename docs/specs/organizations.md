@@ -20,9 +20,9 @@ Part of the spec: see `docs/spec.md` for the summary and the index. What all tab
 
 ## Page
 
-- **Organization:** details (website, industry, time zone, notes, who added it), its contacts, its deals, and a combined read-only timeline of all activity on its contacts and its deals. After its deals, any panels the Money area adds, such as its invoices.
+- **Organization:** details (website, industry, time zone, notes, who added it), its contacts, its deals, and a combined read-only timeline of all activity on its contacts and its deals. After its deals, any panels the Money area adds: today, the invoices of its deals (see `docs/specs/invoices.md`).
 
 ## Deleting
 
 - **Organization:** "Delete Acme Corp? Its 3 contacts stay but lose their organization. Its 2 deals and their 9 activities are deleted." Each former contact gets an "Organization ... was deleted" entry. Any deal reopened from one of the deleted deals follows the rule for deleting a deal in `docs/specs/deals.md`.
-- Another area can stop an organization from being deleted, for example while it or one of its deals has quotes (see "Deletes" in `docs/specs/layout.md`).
+- Another area can stop an organization from being deleted, for example while one of its deals has invoices (see "Deletes" in `docs/specs/layout.md`).
