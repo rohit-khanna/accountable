@@ -28,6 +28,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Search** in the top bar finds any organization, contact, deal or product by part of its name.
 - **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System), the Settings page and signing out.
 - **Company settings** are the business's details for its future quotes and invoices: name, address, email, phone, tax label and rate, payment terms and number prefixes. There is one set for the team, and anyone can change it on the Settings page.
+- **Money** is the base for quotes, invoices and bills, which come next. Its menu in the top bar and its section on the dashboard stay hidden until one of them is built.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
 - **Screens** fit desktops, laptops, tablets and phones, from 375 px wide, in light and dark mode, and meet WCAG AA color contrast.
 - **Data** is kept in a Postgres database on Supabase, and the app needs an internet connection.

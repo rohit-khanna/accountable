@@ -17,4 +17,6 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The top bar 
   - The box shows the shortcut at its right end, as `⌘K` or `Ctrl K`. This is hidden while the box has text in it, on phones, and on devices that only have a touch screen. Screen readers are told the shortcut as a property of the box instead.
 - **On phones** the box is closed at first. The search button in the header opens it across the header, ready to type in. It closes after a choice, on Escape, with its "Close search" button, or when someone taps elsewhere.
 
+A group can find its records by a number instead of a name, such as a quote by QT-0042. It matches part of the number the same way, ignoring case.
+
 The search box on each table is separate. It filters that table only (see `docs/specs/layout.md`).

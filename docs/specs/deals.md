@@ -55,7 +55,7 @@ The same rules apply wherever a stage is changed: by dragging on the pipeline, f
 
 ## Page
 
-- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any, who added it), a "Late" tag when late, and its timeline. A "Log activity" button.
+- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any, who added it), a "Late" tag when late, and its timeline. A "Log activity" button. Below the details, any panels the Money area adds, such as the deal's quotes.
 
 ## Form
 
@@ -67,3 +67,4 @@ The same rules apply wherever a stage is changed: by dragging on the pipeline, f
 ## Deleting
 
 - **Deal:** "Delete Acme renewal? Its 4 activities are deleted." Any deal reopened from it stays, loses its link and gets an "Original deal ... was deleted" entry.
+- Another area can stop a deal from being deleted (see "Deletes" in `docs/specs/layout.md`).

@@ -24,6 +24,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 - One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
 - On its left are the logo and the Accountable name, then six links: Dashboard, Organizations, Contacts, Deals, Pipeline, Products. The current page is highlighted.
+- After Products, a Money menu opens a list of the Money pages, such as Quotes. It is highlighted while one of its pages is open. It is hidden while no Money page is built. On phones it shows its icon only, like the links, and its name while one of its pages is open.
 - On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
 - Everything in the bar fits on one line from 1280 px wide.
 - On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
@@ -84,6 +85,8 @@ Each page has a header with the record's name, its key details and Edit and Dele
 ## Deletes
 
 Every delete asks for confirmation first. The dialog names the record and says what will happen to the records linked to it, with counts. The wording for each record is in its area file.
+
+Another area can stop an organization or a deal from being deleted, for example while it has quotes. The dialog then says why, such as "Acme Corp can't be deleted, because it has 2 quotes and 1 invoice.", and offers only Close. A delete sent through the API is refused with the same message.
 
 ## Accessibility and browsers
 

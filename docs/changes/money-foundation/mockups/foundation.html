@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: money foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .light {
+    --bg: #f0f4f5; --panel: #fff; --ink: #073b4c; --muted: #46656f; --line: #e3eaec;
+    --panel-soft: #f7f9fa; --green-t: #036b50; --rasp-t: #a7324e;
+  }
+  .dark {
+    --bg: #04232e; --panel: #000; --ink: #cdd8db; --muted: #8fa6ad; --line: #173a45;
+    --panel-soft: #0b1d23; --green-t: #06d6a0; --rasp-t: #f7849f;
+  }
+  body { margin: 0; padding: 24px; background: #dfe6e8; font-family: "Instrument Sans", system-ui, sans-serif; color: #073b4c; }
+  h1.doc { font-size: 18px; margin: 0 0 4px; }
+  h2.doc { font-size: 15px; margin: 32px 0 6px; }
+  p.doc { color: #46656f; margin: 0 0 16px; max-width: 760px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .frame { background: var(--bg); color: var(--ink); border-radius: 12px; overflow: hidden; width: 640px; }
+  .caption { font-size: 13px; color: #46656f; margin: 0 0 6px; }
+
+  /* Top bar with the Money menu open */
+  .topbar { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 20px; background: var(--panel); }
+  .mark { font-weight: 700; }
+  .nav { display: flex; gap: 14px; color: var(--muted); font-size: 14px; flex: 1; align-items: center; }
+  .nav .on { color: var(--ink); font-weight: 600; }
+  .money { position: relative; display: inline-flex; gap: 4px; align-items: center; color: var(--ink); font-weight: 600; }
+  .menu { position: absolute; top: 34px; left: -8px; width: 170px; background: var(--panel); border-radius: 12px;
+    padding: 6px; box-shadow: 0 8px 24px rgba(7, 59, 76, .18); z-index: 1; }
+  .menu div { padding: 9px 10px; border-radius: 8px; font-weight: 400; color: var(--ink); }
+  .menu .hl { background: var(--panel-soft); }
+  .initials { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--panel);
+    display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+  .space { height: 150px; }
+
+  /* Delete dialog when another area blocks it */
+  .dialog { background: var(--panel); border-radius: 16px; padding: 22px; margin: 24px; max-width: 420px; }
+  .dialog h3 { margin: 0 0 8px; font-size: 17px; }
+  .dialog p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .btn { border-radius: 8px; padding: 9px 14px; font-size: 14px; font-weight: 600; background: var(--panel-soft); color: var(--ink); }
+
+  /* The document: white paper in both modes, as it prints */
+  .paper { width: 595px; background: #fff; color: #073b4c; border-radius: 6px; padding: 40px 44px; box-sizing: border-box;
+    font-size: 12px; line-height: 1.45; position: relative; }
+  .paper .head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  .paper .co { font-weight: 700; font-size: 15px; }
+  .paper .addr { white-space: pre-line; color: #46656f; }
+  .paper .kind { font-size: 22px; font-weight: 700; letter-spacing: .04em; color: #036b50; text-align: right; }
+  .paper .num { font-family: "JetBrains Mono", monospace; text-align: right; }
+  .paper .meta { display: flex; justify-content: space-between; margin-bottom: 24px; }
+  .paper .lbl { color: #46656f; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .paper table { width: 100%; border-collapse: collapse; }
+  .paper th { text-align: left; font-size: 11px; color: #46656f; font-weight: 600; padding: 6px 0; border-bottom: 1px solid #cdd8db; }
+  .paper td { padding: 8px 0; border-bottom: 1px solid #e3eaec; vertical-align: top; }
+  .paper .r { text-align: right; font-family: "JetBrains Mono", monospace; }
+  .paper th.r { font-family: inherit; }
+  .paper .desc { color: #46656f; }
+  .paper .totals { margin-left: auto; width: 230px; margin-top: 14px; }
+  .paper .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .paper .totals .grand { font-weight: 700; font-size: 14px; border-top: 2px solid #073b4c; margin-top: 4px; padding-top: 8px; }
+  .paper .mono { font-family: "JetBrains Mono", monospace; }
+  .paper .stamp { position: absolute; top: 150px; right: 60px; transform: rotate(-12deg); border: 3px solid #a7324e;
+    color: #a7324e; font-weight: 700; font-size: 26px; padding: 4px 14px; border-radius: 8px; letter-spacing: .08em; }
+  .paper .foot { margin-top: 30px; color: #46656f; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1 class="doc">Mockup: money foundation</h1>
+<p class="doc">The app looks the same as today until quotes, invoices or bills add a page. This shows the three things the foundation draws, as they will look once a feature uses them. Each feature adds its own pages and panels.</p>
+
+<h2 class="doc">1. The Money menu, after Products</h2>
+<p class="doc">Hidden until a feature adds a page. It opens a list of the Money pages. On phones it shows its icon only, like the other links, and its name when one of its pages is open.</p>
+<div class="frames">
+  <div>
+    <p class="caption">Light, menu open on the Quotes page</p>
+    <div class="frame light">
+      <div class="topbar">
+        <span class="mark">Accountable</span>
+        <nav class="nav"><span>Dashboard</span><span>Deals</span><span>Pipeline</span><span>Products</span>
+          <span class="money">Money &#9662;
+            <span class="menu"><div class="hl">Quotes</div><div>Invoices</div><div>Bills</div></span>
+          </span>
+        </nav>
+        <span class="initials">JD</span>
+      </div>
+      <div class="space"></div>
+    </div>
+  </div>
+  <div>
+    <p class="caption">Dark</p>
+    <div class="frame dark">
+      <div class="topbar">
+        <span class="mark">Accountable</span>
+        <nav class="nav"><span>Dashboard</span><span>Deals</span><span>Pipeline</span><span>Products</span>
+          <span class="money">Money &#9662;
+            <span class="menu"><div>Quotes</div><div class="hl">Invoices</div><div>Bills</div></span>
+          </span>
+        </nav>
+        <span class="initials">JD</span>
+      </div>
+      <div class="space"></div>
+    </div>
+  </div>
+</div>
+<p class="doc">Organizations and Contacts are left out of these frames for room. All six links stay.</p>
+
+<h2 class="doc">2. A delete that another area blocks</h2>
+<p class="doc">The dialog says why and offers only Close. The words come from the areas that block it.</p>
+<div class="frames">
+  <div class="frame light" style="width:auto">
+    <div class="dialog">
+      <h3>Delete Acme Corp?</h3>
+      <p>Acme Corp can't be deleted, because it has 2 quotes and 1 invoice.</p>
+      <div class="actions"><span class="btn">Close</span></div>
+    </div>
+  </div>
+  <div class="frame dark" style="width:auto">
+    <div class="dialog">
+      <h3>Delete Acme renewal?</h3>
+      <p>Acme renewal can't be deleted, because it has 1 quote.</p>
+      <div class="actions"><span class="btn">Close</span></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="doc">3. The document, in Accountable's brand</h2>
+<p class="doc">One look for quotes and invoices, on the preview and the PDF. It is white paper in light and dark mode, since it is printed. A mark such as VOID, PAID or EXPIRED shows when the feature gives one. The invoices change adds a paid bar and two more designs.</p>
+<div class="frames">
+  <div class="paper">
+    <div class="head">
+      <div>
+        <div class="co">Lumen Works Software Inc.</div>
+        <div class="addr">200 Atlantic Ave, Suite 4
+Boston, MA 02110
+billing@lumenworks.example · (617) 555-0142</div>
+      </div>
+      <div>
+        <div class="kind">QUOTE</div>
+        <div class="num">QT-0042</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div><div class="lbl">For</div><strong>Acme Corp</strong><br>Acme renewal</div>
+      <div><div class="lbl">Date</div><span class="mono">Dec 24, 2026</span></div>
+      <div><div class="lbl">Valid until</div><span class="mono">Jan 23, 2027</span></div>
+    </div>
+    <div class="stamp">EXPIRED</div>
+    <table>
+      <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Analytics license<div class="desc">One seat for a year</div></td><td class="r">2</td><td class="r">$3.00</td><td class="r">$6.00</td></tr>
+        <tr><td>Setup<div class="desc">&lt;b&gt;Typed markup shows as text&lt;/b&gt;</div></td><td class="r">1</td><td class="r">$2.50</td><td class="r">$2.50</td></tr>
+        <tr><td>Training hour</td><td class="r">1</td><td class="r">$1.60</td><td class="r">$1.60</td></tr>
+      </tbody>
+    </table>
+    <div class="totals">
+      <div><span>Subtotal</span><span class="mono">$10.10</span></div>
+      <div><span>Sales tax (5%)</span><span class="mono">$0.51</span></div>
+      <div class="grand"><span>Total</span><span class="mono">$10.61</span></div>
+    </div>
+    <div class="foot">Prices in US dollars.</div>
+  </div>
+</div>
+</body>
+</html>
