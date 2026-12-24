@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from jwt import PyJWKClient
 
-from backend.app import db, rules
+from backend.app import db, timezones
 
 from .tokens import JWKS, make_token
 
@@ -39,7 +39,7 @@ def fresh_db(migrated_db, tmp_path, monkeypatch):
     shutil.copy(migrated_db, path)
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")
     monkeypatch.setenv("SUPABASE_URL", SUPABASE_URL)
-    monkeypatch.setattr(rules, "utc_now", lambda: NOW)
+    monkeypatch.setattr(timezones, "utc_now", lambda: NOW)
     monkeypatch.setattr(PyJWKClient, "fetch_data", lambda _self: JWKS)
     db.reset_engine()
     yield

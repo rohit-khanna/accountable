@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import type { Contact, Dashboard } from '../frontend/src/types'
+import type { Contact, Dashboard } from '../frontend/src/crm/types'
 import { Api, boxOf, column, expect, signOut, test, todayIn, unique, watchConsole } from './helpers'
 
 // Every test here runs twice: as a phone at 375 px, and as a tablet at 768 px, both with touch.

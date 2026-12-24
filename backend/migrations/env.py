@@ -2,7 +2,8 @@
 
 from alembic import context
 
-from backend.app import db
+# main loads every area's tables onto the metadata, for when the `alembic` command runs on its own.
+from backend.app import db, main  # noqa: F401
 
 
 def run(**options) -> None:

@@ -9,7 +9,7 @@
     "dev:test": "node e2e/test-app.mts",
     "build": "npm run build -w frontend",
     "start": "uv run --env-file .env uvicorn backend.app.main:app --port 8000",
-    "seed": "uv run --env-file .env python -m backend.app.seed",
+    "seed": "uv run --env-file .env python -m backend.app.crm.sample_data",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
     "test:backend": "uv run pytest -q",
     "test:frontend": "npm run test -w frontend",
@@ -19,7 +19,7 @@
     "check:changes": "uv run python scripts/check_changes.py",
     "check:biome": "biome check --error-on-warnings",
     "check:ruff": "uv run ruff format --check backend scripts && uv run ruff check backend scripts",
-    "check:types": "tsc -p frontend && uv run ty check backend scripts",
+    "check:types": "tsc -p frontend && tsc -p e2e && uv run ty check backend scripts",
     "check:secrets": "gitleaks dir . --redact --no-banner",
     "test:coverage": "npm run test:backend -- --cov && npm run test -w frontend -- --coverage",
     "format": "biome check --write --linter-enabled=false && uv run ruff check --select I --fix backend scripts && uv run ruff format backend scripts"

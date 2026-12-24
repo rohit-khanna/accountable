@@ -3,17 +3,19 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import inspect
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from . import db, settings
+from . import checks, db, settings
 from .auth import current_user
+from .crm import schemas as crm_schemas
+from .crm.routes import activities, contacts, dashboard, deals, organizations, search
+from .crm.sample_data import is_new_database, seed
 from .records import ApiError
-from .routes import activities, contacts, dashboard, deals, organizations, search
-from .schemas import FRIENDLY
-from .seed import seed
 from .timezones import DEFAULT_ZONE, ZONES
 from .web import add_frontend
+
+# The friendly message for each field that pydantic checks itself, from every area.
+FRIENDLY = {**checks.FRIENDLY, **crm_schemas.FRIENDLY}
 
 # Postgres error codes that start with this mean two transactions blocked each other.
 ROLLBACK_CLASS = "40"
@@ -24,7 +26,7 @@ async def lifespan(_app: FastAPI):
     settings.supabase_url()  # stop now if it is missing, not at the first request
     # One transaction: if the sample data fails to load, the tables go too, and the next start tries again.
     with db.get_engine().begin() as conn:
-        is_new = not inspect(conn).has_table(db.organizations.name)
+        is_new = is_new_database(conn)
         db.migrate(conn)
         if is_new:
             seed(conn)

@@ -8,7 +8,7 @@ import {
   type Page,
   type PlaywrightWorkerArgs,
 } from '@playwright/test'
-import type { Contact, Deal, Entry, Organization } from '../frontend/src/types'
+import type { Contact, Deal, Entry, Organization } from '../frontend/src/crm/types'
 
 export { expect }
 

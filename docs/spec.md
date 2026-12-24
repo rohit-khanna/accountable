@@ -45,7 +45,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |
 | `docs/specs/dates.md` | Dates and time zones |
 | `docs/specs/look-and-feel.md` | Fonts, colors, chips, charts, money and tone. Code comments call this "spec section 11". |
-| `docs/specs/data.md` | Where data is kept, settings, commands, tests, deployment and sample data |
+| `docs/specs/data.md` | Where data is kept, settings, commands, tests, how the code is split into areas, deployment and sample data |
 
 ## Not built yet
 

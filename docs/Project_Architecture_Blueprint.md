@@ -47,27 +47,29 @@ The browser never reads records from Supabase. It uses Supabase for signing in o
 
 ### Backend modules
 
-An arrow means "imports". To keep the diagram readable, it leaves out `timezones.py` and the imports of `main.py` other than the main ones.
+An arrow means "imports". The CRM is in `crm/`, and the code any area needs is at the top of `backend/app/`. To keep the diagram readable, it leaves out `timezones.py` and the imports of `main.py` other than the main ones.
 
 ```mermaid
 flowchart TD
-  main[main.py] --> routes[routes/*]
+  main[main.py] --> routes[crm/routes/*]
   main --> web[web.py]
-  main --> seed[seed.py]
+  main --> sample[crm/sample_data.py]
   routes --> auth[auth.py]
-  routes --> schemas[schemas.py]
+  routes --> schemas[crm/schemas.py]
+  routes --> crmrecords[crm/records.py]
   routes --> records[records.py]
-  routes --> db[db.py]
-  routes --> rules[rules.py]
+  routes --> tables[crm/tables.py]
+  routes --> rules[crm/rules.py]
+  schemas --> checks[checks.py]
+  crmrecords --> records
+  crmrecords --> tables
+  crmrecords --> rules
+  tables --> db[db.py]
   auth --> records
   web --> records
   auth --> settings[settings.py]
-  records --> db
-  records --> rules
-  schemas --> rules
-  seed --> db
-  seed --> rules
-  seed --> settings
+  sample --> tables
+  sample --> settings
   db --> settings
 ```
 
@@ -76,16 +78,18 @@ flowchart TD
 ```mermaid
 flowchart TD
   main[main.tsx] --> app[App.tsx]
-  app --> pages[pages/*]
+  app --> pages[crm/pages/*]
   app --> layout[components/Layout]
-  pages --> dialogs[components/RecordDialogs]
-  pages --> shared[components: tables, chips, timeline]
-  pages --> api[api.ts]
-  dialogs --> forms[forms/*]
-  dialogs --> api
+  app --> search[crm/components/SearchBox]
+  pages --> dialogs[crm/components/RecordDialogs]
+  pages --> shared[components: tables, record pages, page titles]
+  pages --> crmapi[crm/api.ts]
+  dialogs --> forms[crm/forms/*]
+  dialogs --> save[lib/save.ts]
+  dialogs --> crmapi
   forms --> field[components/FormDialog]
-  layout --> search[components/SearchBox]
-  search --> api
+  search --> crmapi
+  crmapi --> api[api.ts]
   api --> session[lib/session.ts]
   session --> supabase[lib/supabase.ts]
 ```
@@ -115,32 +119,44 @@ sequenceDiagram
 
 ## 3. Backend components
 
+Shared, at the top of `backend/app/`:
+
 | File | Responsibility |
 |---|---|
-| `main.py` | Creates the app, runs migrations at start, turns errors into replies, puts the sign-in check on every `/api` route |
-| `routes/*.py` | One file per area. Handles the request, checks that need the database, and writes. |
-| `records.py` | Shared reads, with worked-out figures, and shared writes: `save_change`, `add_entry` |
-| `rules.py` | Business rules with no database access, such as `move_kind`, `is_late` and `today_in` |
-| `schemas.py` | Request models and the messages shown beside form fields |
-| `db.py` | Tables, engine, migrations and the per-request transaction (`DbConn`) |
+| `main.py` | Creates the app, adds each area's routes, runs migrations at start, turns errors into replies, puts the sign-in check on every `/api` route |
+| `records.py` | `ApiError`, `not_found`, and saving a change with its version: `check_version`, `save_change`, `change_marks` |
+| `checks.py` | Checks any area's request models use: required fields, blank text, emails, name keys, and the `Edit` model |
+| `timezones.py` | The time zones, and dates in them, such as `today_in` and `utc_now` |
+| `db.py` | Engine, migrations, the per-request transaction (`DbConn`) and the columns every table has |
 | `auth.py` | Checks the Supabase token and gives the person's email (`CurrentUser`) |
 | `settings.py` | Reads the settings from the environment |
 | `web.py` | Serves `frontend/dist`. It is added last, because it answers any address the other routes don't. |
-| `seed.py` | Sample data, and a typed confirmation before it wipes a shared database |
+
+The CRM, in `backend/app/crm/`:
+
+| File | Responsibility |
+|---|---|
+| `routes/*.py` | One file per kind of record. Handles the request, checks that need the database, and writes. |
+| `records.py` | Reads, with worked-out figures, and `add_entry` for the app's own timeline entries |
+| `rules.py` | CRM rules with no database access, such as `move_kind` and `is_late` |
+| `schemas.py` | Request models and the messages shown beside the CRM's form fields |
+| `tables.py` | The CRM's tables |
+| `sample_data.py` | Sample data, and a typed confirmation before it wipes a shared database |
 
 ### Layer rules
 
-1. `rules.py` never imports the database or FastAPI.
-2. `records.py` never imports from `routes/`.
-3. Routes get the connection and the person through `DbConn` and `CurrentUser`. They don't create them.
-4. Only `settings.py` reads environment variables.
+1. Shared code never imports an area. Only `main.py` imports `crm/`. `backend/tests/test_layout.py` checks this.
+2. `crm/rules.py` never imports the database or FastAPI.
+3. `crm/records.py` never imports from `crm/routes/`.
+4. Routes get the connection and the person through `DbConn` and `CurrentUser`. They don't create them.
+5. Only `settings.py` reads environment variables.
 
-No tool enforces these rules. They hold today, and review keeps them.
+Apart from the first, no tool enforces these rules. They hold today, and review keeps them.
 
 ### Known compromises
 
-- `ApiError` lives in `records.py`, so `auth.py` and `web.py` import a data module only to raise an error.
-- `routes/organizations.py` imports `unlink_reopened` from `routes/deals.py`. It is the only import between route files.
+- `ApiError` lives in `records.py`, so `auth.py` and `web.py` import that module only to raise an error.
+- `crm/routes/organizations.py` imports `unlink_reopened` from `crm/routes/deals.py`. It is the only import between route files.
 - Routes contain SQL. There is no separate service layer, which suits the present size.
 
 ## 4. Frontend components
@@ -148,15 +164,20 @@ No tool enforces these rules. They hold today, and review keeps them.
 | Place | Responsibility |
 |---|---|
 | `main.tsx` | Starts the theme, the saved session and the query cache before the first draw |
-| `App.tsx` | Routes. Signed out, every address shows the sign-in screen. |
-| `api.ts` | The only place that calls the backend. Adds the token and turns failures into `ApiError`. |
-| `types.ts` | The shapes of the API's data, written by hand |
-| `pages/` | One component per screen. Loads its data with `useQuery`. |
-| `forms/` | Fields and their state. A form gets `save` as a prop and doesn't call the API. |
-| `components/RecordDialogs.tsx` | Joins forms to the API, and handles conflicts and deletes |
-| `components/` | Shared parts: tables, record pages, timeline, chips, search, user menu |
-| `lib/` | Logic with no screens: session, theme, stages, formatting, initials |
+| `App.tsx` | Routes, and gives the page shell each area's links and search. Signed out, every address shows the sign-in screen. |
+| `api.ts` | The only place that sends requests. Adds the token and turns failures into `ApiError`. |
+| `types.ts` | The fields every record has (`Tracked`), and `Zone` |
+| `components/` | Shared parts: the page shell, tables, record pages, form dialogs, user menu, icons |
+| `lib/` | Logic with no screens: session, theme, saving a form (`save.ts`), formatting, initials |
 | `styles/` | Color tokens in `brand.css`, plus a file each for some parts |
+| `crm/api.ts` and `crm/types.ts` | The CRM's calls and the shapes of its data, written by hand |
+| `crm/pages/` | One component per screen. Loads its data with `useQuery`. |
+| `crm/forms/` | Fields and their state. A form gets `save` as a prop and doesn't call the API. |
+| `crm/components/RecordDialogs.tsx` | Joins forms to the API, and handles deletes |
+| `crm/components/` | The CRM's parts: timeline, chips, search, pipeline cards and icons |
+| `crm/lib/stages.ts` | Stages and statuses |
+
+Only `App.tsx` and the test helper `test-utils.tsx` import `crm/`. `frontend/src/layout.test.ts` checks this.
 
 ### State
 
@@ -187,10 +208,10 @@ The words in brackets say what the database does to the linked rows when the rec
 
 - **Every table** has `created_at`, `added_by`, `changed_by` and `version`.
 - **An activity** belongs to one contact or one deal, never both. `routes/activities.py` checks this, not the database. Entries the app adds itself have the kind `system` and can't be edited.
-- **`name_key` and `email_key`** hold lower-case copies for search, sorting and duplicate checks. `rules.normalize_key` makes them. Any code that writes a name must write its key too.
+- **`name_key` and `email_key`** hold lower-case copies for search, sorting and duplicate checks. `checks.normalize_key` makes them. Any code that writes a name must write its key too.
 - **Times** are stored as UTC with no offset. "Today" is worked out in the time zone of the record's organization.
 - **Money** is whole US dollars in a big integer.
-- **Worked-out figures**, such as `late` and `expected_revenue`, are added in `records.py` and are not stored.
+- **Worked-out figures**, such as `late` and `expected_revenue`, are added in `crm/records.py` and are not stored.
 - **Caching:** the backend caches only Supabase's public keys. The frontend caches server data in TanStack Query.
 
 Validation happens in three places: Pydantic checks one field at a time, routes check anything that needs the database, and unique constraints catch two saves at the same moment.
@@ -230,7 +251,7 @@ Error replies have `detail` and, in most cases, `field`. Some add `errors` (one 
 ### Working at the same time
 
 - **Edits** use optimistic locking. `save_change` checks `version` in the same `UPDATE` that saves. A `null` version means "Save anyway".
-- **Stage changes** use row locks. `_lock` in `routes/deals.py` always locks in id order, so two moves can't block each other forever.
+- **Stage changes** use row locks. `_lock` in `crm/routes/deals.py` always locks in id order, so two moves can't block each other forever.
 - **Deletes, card moves and ticking a follow-up** don't check the version. They apply to the record as it is now.
 
 ### Settings
@@ -260,21 +281,21 @@ The app has no logging of its own, metrics or error tracking. It relies on uvico
 
 ### A protected write
 
-From `routes/organizations.py`. The version check comes first, so the person sees the real reason for a refusal.
+From `crm/routes/organizations.py`. The version check comes first, so the person sees the real reason for a refusal.
 
 ```python
 @router.put("/{org_id}")
 def update_organization(org_id: int, body: OrganizationEdit, conn: DbConn, person: CurrentUser):
-    check_version(conn, organizations, get_organization(conn, org_id), body.version)
+    check_version(conn, get_organization(conn, org_id), body.version, get_organization)
     _check_unique(conn, body.name, org_id)
-    values = {**body.model_dump(exclude={"version"}), "name_key": rules.normalize_key(body.name)}
-    save_change(conn, organizations, org_id, person, values, body.version)
+    values = {**body.model_dump(exclude={"version"}), "name_key": checks.normalize_key(body.name)}
+    save_change(conn, organizations, org_id, person, values, get_organization, body.version)
     return get_organization(conn, org_id)
 ```
 
 ### A rule with no database
 
-From `rules.py`. It can be tested without any setup.
+From `crm/rules.py`. It can be tested without any setup.
 
 ```python
 def move_kind(from_stage: str, to_stage: str) -> str:
@@ -304,7 +325,7 @@ DbConn = Annotated[Connection, Depends(get_conn, scope="function")]
 
 ### A dialog that saves
 
-From `components/RecordDialogs.tsx`. The form knows nothing about the API or versions: `useSave` handles both.
+From `crm/components/RecordDialogs.tsx`. The form knows nothing about the API or versions: `useSave`, in `lib/save.ts`, handles both.
 
 ```tsx
 save={(input) =>
@@ -323,7 +344,7 @@ save={(input) =>
 Some tests guard the architecture itself:
 
 - Every `/api` route needs a sign-in (`test_auth.py`).
-- The migrations match the tables in `db.py`, and every table has row level security (`test_migrations.py`).
+- The migrations match the tables in the code, and every table has row level security (`test_migrations.py`).
 - Text colors have enough contrast in both modes (`tokens.test.ts`).
 
 **Blind spot:** no automatic test runs on Postgres. Row locks, and any other Postgres-only behavior, need a check by hand.
@@ -368,22 +389,24 @@ For new decisions, the `adr` skill can write a record in `docs/architecture/deci
 ### Add a field to a record
 
 1. Update the area file in `docs/specs/`.
-2. Add the column in `db.py` and a new migration in `backend/migrations/versions/`. Please don't edit `0001`: it has already run.
-3. Add it to the model in `schemas.py`, with a message in `FRIENDLY` if Pydantic checks it.
-4. Return it from the list function in `records.py`.
-5. If the route lists its values by name, as `routes/deals.py` does on create, add it there.
-6. Add it to `types.ts`, the form and the page.
-7. Update `seed.py` and the tests.
+2. Add the column in the area's `tables.py`, such as `crm/tables.py`, and a new migration in `backend/migrations/versions/`. Please don't edit `0001`: it has already run.
+3. Add it to the model in the area's `schemas.py`, with a message in its `FRIENDLY` if Pydantic checks it.
+4. Return it from the list function in the area's `records.py`.
+5. If the route lists its values by name, as `crm/routes/deals.py` does on create, add it there.
+6. Add it to the area's `types.ts`, the form and the page.
+7. Update `crm/sample_data.py` and the tests.
 
 The second migration needs one test changed: `test_postgres_tables_match_the_ones_in_the_code` compares whole `CREATE TABLE` statements, as its own comment explains.
 
 ### Add a new kind of record
 
-1. Do the steps above for a new table. Include `_people()`, and turn on row level security in the migration.
-2. Add list and get functions in `records.py`, and add the table to `_has_changed`.
-3. Add a file in `routes/`, and its router to the list in `main.py`. The sign-in check then applies by itself.
-4. Add the calls to `api.ts`, then a form, a dialog using `useSave`, the pages, and the routes in `App.tsx`.
-5. Add it to the menu in `Layout.tsx`, to `DeleteDialog`, and to search if people should find it.
+1. Do the steps above for a new table. Include `people_columns()`, and turn on row level security in the migration.
+2. Add list and get functions in the area's `records.py`. Pass the get function as `load` to `check_version` and `save_change`.
+3. Add a file in the area's `routes/`, and its router to the list in `main.py`. The sign-in check then applies by itself.
+4. Add the calls to the area's `api.ts`, then a form, a dialog using `useSave`, the pages, and the routes in `App.tsx`.
+5. Add it to the area's links, to `DeleteDialog`, and to search if people should find it.
+
+A new business area, such as products or invoices, gets a folder of its own beside `crm/` in `backend/app/` and `frontend/src/`. It imports shared code and never `crm/`. Only `main.py` and `App.tsx` import it.
 
 ### Add an outside service
 
@@ -393,10 +416,10 @@ Please put it in one backend module, as `auth.py` does for Supabase. Read its se
 
 - Writing a name without its `name_key`.
 - Updating a row without `save_change` or `change_marks`, so `version` doesn't go up.
-- Using the server's date instead of `rules.today_in(zone)`.
+- Using the server's date instead of `timezones.today_in(zone)`.
 - Changing a rule in only one place. These have copies:
-  - stages and usual probabilities: `rules.py`, `schemas.py` and `lib/stages.ts`
-  - contact statuses: `rules.py`, `schemas.py` and `lib/stages.ts`
+  - stages and usual probabilities: `crm/rules.py`, `crm/schemas.py` and `crm/lib/stages.ts`
+  - contact statuses: `crm/rules.py`, `crm/schemas.py` and `crm/lib/stages.ts`
   - the theme key and rules: `index.html` and `lib/theme.ts`
 - Adding a route after `add_frontend(app)`, which would hide it.
 - Giving the browser a new setting without checking that it is safe to make public.

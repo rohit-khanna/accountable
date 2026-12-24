@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { DealDetail } from '../frontend/src/types'
+import type { DealDetail } from '../frontend/src/crm/types'
 import { Api, column, drag, expect, test, todayIn, unique } from './helpers'
 
 const timeline = (page: Page) => page.getByRole('list', { name: 'Timeline' })

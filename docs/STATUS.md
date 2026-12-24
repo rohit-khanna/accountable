@@ -74,6 +74,10 @@
 
 - Harness checked after the sales funnel redesign (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added.
 
+- CRM put in an area of its own, following `docs/changes/crm-area/plan.md`. The CRM's code is now in `backend/app/crm/` and `frontend/src/crm/`, and the code that any area needs stays at the top level, so new areas such as products, settings and invoices never import the CRM. Layout tests (`backend/tests/test_layout.py` and `frontend/src/layout.test.ts`) fail if shared code imports `crm/`, and `backend/tests/test_routes.py` checks that the API's addresses stay the same. The app does the same as before. `npm run seed` now runs `backend.app.crm.sample_data`.
+
+- Harness improved after the CRM area (`docs/IMPROVE.md`). Moved code was still named twice in `e2e/`, which no check type-checked, so `npm run check:types` now runs `tsc -p e2e` too. `docs/Project_Architecture_Blueprint.md` now shows the CRM in `crm/`, the shared code beside it, and how to add a new area. The review found nothing blocking.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -87,9 +91,9 @@
 
 ## Test results
 
-- Backend and scripts (pytest): 242 passed.
-- Frontend (Vitest): 186 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
-- End-to-end (Playwright): 106 passed in Chrome, 18 of them from `e2e/mobile.spec.ts`, which runs at a phone and a tablet size. All are signed in through the stand-in. Edge was last used before dark mode.
+- Backend and scripts (pytest): 247 passed.
+- Frontend (Vitest): 191 passed. The slowest unit test on either side takes about half a second. Unit test coverage is about 91% (the pages are tested with a fake API in `src/test-utils.tsx`). Backend unit test coverage is 97%.
+- End-to-end (Playwright): 107 passed in Chrome, 18 of them from `e2e/mobile.spec.ts`, which runs at a phone and a tablet size. All are signed in through the stand-in. Edge was last used before dark mode.
 - Running the end-to-end tests three times in a row showed some rare flaky tests. Tests that read the page before the data loaded were fixed. One flake was a real bug: a card dropped very quickly could lose its move. The pipeline now reads the latest column order on drop. After this fix, running every test three times in a row (`npm run test:e2e -- --repeat-each=3`) passed all 138 runs in Chrome, with no flaky tests. That was for the MVP, with 46 tests. It has not been recorded again with today's 106.
 
 ## Checks by hand
@@ -122,6 +126,7 @@
 
 - Refresh icon, in the test app in Chrome: the Dashboard, the Pipeline, a deal and an organization with a long name were checked by eye at 375 px and 1280 px, in light and dark mode, with no console errors. The Dashboard's date stays beside its title at 375 px.
 - Sales funnel, in the test app in Chrome by the `ui-check` agent: the Dashboard at 375 px and 1280 px, in light and dark mode, with no console errors. The funnel lines up with "Deals won and lost" on desktop, and nothing scrolls sideways on a phone. 768 px was not checked.
+- CRM area, in the test app in Chrome by the `ui-check` agent: every page and the sign-in screen in light and dark mode at 1440 px, most pages at 375 px, and an organization at 768 px and 1280 px. The top bar, search, the user menu, an edit form and a delete dialog looked and worked as before, with no console errors and no sideways scrolling. Once, a page opened scrolled down after typing in the search box; it could not be repeated, and the change does not touch scrolling.
 
 ## Not done
 
@@ -148,9 +153,11 @@
 
 - Multi-user, beyond the plan: `frontend/src/test-session.ts` is a fake Supabase session shared by the frontend tests. `test_deletes.py` did not need to change, because `test_people.py` proves that deletes mark the linked records. The tests run only on SQLite, so Postgres behavior such as row locks is not tested automatically.
 
+- CRM area, beyond the plan: the end-to-end tests import the CRM's types and run the sample data module, so `e2e/` changed too. `test_routes.py` reads the addresses from `app.openapi()`, because FastAPI 0.167 no longer lists included routers' routes in `app.routes`.
+
 ## Next
 
-- Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
+- Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
 
 ## Requested changes
 

@@ -1,19 +1,20 @@
+import type { ComponentType, ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { usePhone } from '../lib/narrow'
-import { DashboardIcon, DealIcon, Logo, OrganizationIcon, PersonIcon, PipelineIcon } from './Icons'
-import SearchBox from './SearchBox'
+import { type IconProps, Logo } from './Icons'
 import Today from './Today'
 import UserMenu from './UserMenu'
 
-const LINKS = [
-  { to: '/', label: 'Dashboard', Icon: DashboardIcon, end: true },
-  { to: '/organizations', label: 'Organizations', Icon: OrganizationIcon, end: false },
-  { to: '/contacts', label: 'Contacts', Icon: PersonIcon, end: false },
-  { to: '/deals', label: 'Deals', Icon: DealIcon, end: false },
-  { to: '/pipeline', label: 'Pipeline', Icon: PipelineIcon, end: false },
-]
+/** A link in the top bar. `end` makes it active only on its own address, not on the ones below it. */
+export interface NavItem {
+  to: string
+  label: string
+  Icon: ComponentType<IconProps>
+  end: boolean
+}
 
-export default function Layout({ email }: { email: string }) {
+/** The page shell. Each area gives it its links and the search box, so the shell names no area. */
+export default function Layout({ email, links, search }: { email: string; links: NavItem[]; search: ReactNode }) {
   const phone = usePhone()
   return (
     <>
@@ -23,14 +24,14 @@ export default function Layout({ email }: { email: string }) {
           <span>Accountable</span>
         </NavLink>
         <nav aria-label="Main" className="nav">
-          {LINKS.map(({ to, label, Icon, end }) => (
+          {links.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-a${isActive ? ' on' : ''}`}>
               <Icon size={18} />
               <span data-label={label}>{label}</span>
             </NavLink>
           ))}
         </nav>
-        <SearchBox />
+        {search}
         {/* A phone has no room for the date here, so the Dashboard shows it. */}
         {!phone && <Today />}
         <UserMenu email={email} />

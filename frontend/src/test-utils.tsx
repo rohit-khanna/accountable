@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import App from './App'
-import type { Contact, Dashboard, Deal, DealDetail, Entry, Organization } from './types'
+import type { Contact, Dashboard, Deal, DealDetail, Entry, Organization } from './crm/types'
 
 const ZONE = 'America/New_York'
 export const ADDED_BY = 'sam.taylor@acme.com'

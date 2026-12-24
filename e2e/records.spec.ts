@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { Deal } from '../frontend/src/types'
+import type { Deal } from '../frontend/src/crm/types'
 import { Api, expect, test, todayIn, unique } from './helpers'
 
 const rows = (page: Page) => page.locator('table.data tbody tr')

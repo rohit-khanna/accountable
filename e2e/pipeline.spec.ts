@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { Deal, DealDetail } from '../frontend/src/types'
+import type { Deal, DealDetail } from '../frontend/src/crm/types'
 import { Api, boxOf, card, cardsIn, column, drag, expect, money, test, textOf, todayIn, unique } from './helpers'
 
 const cards = (page: Page, stage: string) => column(page, stage).locator('.cards')
