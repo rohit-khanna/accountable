@@ -70,6 +70,10 @@
 
 - Harness checked after the refresh icon (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added.
 
+- Sales funnel redesign built, following `docs/changes/sales-funnel-redesign/plan.md`. The dashboard's Sales funnel now shows open deals by their current stage (New, Qualified, Proposal, Negotiation), with bars scaled to the largest stage, and two boxes below for the value won and lost in the last 12 months. The review found nothing blocking.
+
+- Harness checked after the sales funnel redesign (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
@@ -117,6 +121,7 @@
 - Search shortcut, in the test app in Chrome on a Mac: the header was checked by eye at 768 px and 1280 px, in light and dark mode. The placeholder and the keys both fit, with no console errors.
 
 - Refresh icon, in the test app in Chrome: the Dashboard, the Pipeline, a deal and an organization with a long name were checked by eye at 375 px and 1280 px, in light and dark mode, with no console errors. The Dashboard's date stays beside its title at 375 px.
+- Sales funnel, in the test app in Chrome by the `ui-check` agent: the Dashboard at 375 px and 1280 px, in light and dark mode, with no console errors. The funnel lines up with "Deals won and lost" on desktop, and nothing scrolls sideways on a phone. 768 px was not checked.
 
 ## Not done
 
@@ -145,7 +150,7 @@
 
 ## Next
 
-- Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. Next: merge it into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
+- Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
 
 ## Requested changes
 

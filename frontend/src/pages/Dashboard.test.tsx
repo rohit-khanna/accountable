@@ -41,9 +41,43 @@ test('shows the key figures, charts and funnel', async () => {
   expect(revenue).toHaveTextContent('so far')
   expect(screen.getByTestId('won-total')).toHaveTextContent('12')
   expect(screen.getByTestId('lost-total')).toHaveTextContent('6')
-  const funnel = screen.getByTestId('funnel')
-  expect(funnel).toHaveTextContent('80% of value moved on')
-  expect(funnel).toHaveTextContent('No value yet')
+})
+
+test('the funnel shows open deals by stage, with won and lost below', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  const funnel = await screen.findByTestId('funnel')
+  expect(screen.getByText('Open deals by stage')).toBeInTheDocument()
+  const rows = funnel.querySelectorAll('.lf-row')
+  expect([...rows].map((r) => r.textContent)).toEqual([
+    'New1 deal$100,000',
+    'Qualified8 deals$80,000',
+    'Proposal5 deals$0',
+    'Negotiation0 deals$0',
+  ])
+  const bars = funnel.querySelectorAll<HTMLElement>('.lf-bar')
+  expect([...bars].map((b) => b.style.width)).toEqual(['100%', '80%'])
+  expect(funnel).not.toHaveTextContent('moved on')
+  expect(screen.getByText('Won, 12 months')).toBeInTheDocument()
+  expect(screen.getByText('Lost, 12 months')).toBeInTheDocument()
+  expect(screen.getByTestId('funnel-won')).toHaveTextContent('$78,000')
+  expect(screen.getByTestId('funnel-lost')).toHaveTextContent('$3,000')
+})
+
+test('an empty funnel draws no bars and shows $0', async () => {
+  const empty = (['new', 'qualified', 'proposal', 'negotiation'] as const).map((stage) => ({
+    stage,
+    count: 0,
+    value: 0,
+  }))
+  fakeApi({ 'GET /dashboard': makeDashboard({ funnel: empty, revenue_total: 0, lost_value_total: 0 }) })
+  renderApp('/')
+  const funnel = await screen.findByTestId('funnel')
+  expect(funnel.querySelectorAll('.lf-row')).toHaveLength(4)
+  expect(funnel.querySelectorAll('.lf-bar')).toHaveLength(0)
+  expect(funnel).toHaveTextContent('0 deals')
+  expect(screen.getByTestId('funnel-won')).toHaveTextContent('$0')
+  expect(screen.getByTestId('funnel-lost')).toHaveTextContent('$0')
 })
 
 test('the headline compares this month with the whole of last month', async () => {

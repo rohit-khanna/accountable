@@ -29,8 +29,6 @@ def dashboard(conn: DbConn):
                 deals.c.value,
                 deals.c.probability,
                 deals.c.actual_close_date,
-                deals.c.furthest_stage,
-                deals.c.created_at,
                 organizations.c.time_zone,
             ).select_from(deals.join(organizations, deals.c.organization_id == organizations.c.id))
         )
@@ -45,7 +43,7 @@ def dashboard(conn: DbConn):
     ]
     won_last = {"revenue": 0, "count": 0}
     open_value = open_expected = open_count = 0
-    funnel: dict[str, dict[str, Any]] = {s: {"stage": s, "count": 0, "value": 0} for s in rules.FUNNEL_STAGES}
+    funnel: dict[str, dict[str, Any]] = {s: {"stage": s, "count": 0, "value": 0} for s in rules.OPEN_STAGES}
 
     for d in rows:
         deal_today = rules.today_in(d["time_zone"])
@@ -53,6 +51,8 @@ def dashboard(conn: DbConn):
             open_count += 1
             open_value += d["value"]
             open_expected += rules.expected_revenue(d["value"], d["probability"])
+            funnel[d["stage"]]["count"] += 1
+            funnel[d["stage"]]["value"] += d["value"]
         elif d["actual_close_date"]:
             back = _months_back(d["actual_close_date"], deal_today)
             if 0 <= back < len(month_list):
@@ -62,11 +62,6 @@ def dashboard(conn: DbConn):
             if back == 1 and d["stage"] == "won":
                 won_last["revenue"] += d["value"]
                 won_last["count"] += 1
-        if _months_back(rules.local_date(d["created_at"], d["time_zone"]), deal_today) < len(month_list):
-            reached = rules.FUNNEL_STAGES.index(d["furthest_stage"])
-            for stage in rules.FUNNEL_STAGES[: reached + 1]:
-                funnel[stage]["count"] += 1
-                funnel[stage]["value"] += d["value"]
 
     best = max(month_list, key=lambda m: m["revenue"])
 

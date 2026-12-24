@@ -113,6 +113,7 @@ export interface Dashboard {
   won_total: number
   lost_total: number
   best_month: string | null
+  /** Open deals by their current stage: New, Qualified, Proposal and Negotiation. */
   funnel: { stage: Stage; count: number; value: number }[]
   overdue: Entry[]
   upcoming: Entry[]
