@@ -118,7 +118,7 @@ def test_a_rate_and_a_label_do_not_depend_on_each_other(api):
     api.ok(save(api, tax_label=None, tax_rate_thousandths=5_000))
 
 
-@pytest.mark.parametrize("name", ["", "   ", None])
+@pytest.mark.parametrize("name", ["", "   ", None, 42, True])
 def test_a_company_name_is_required(api, name):
     refused(save(api, name=name), "name", "Enter a company name.")
 

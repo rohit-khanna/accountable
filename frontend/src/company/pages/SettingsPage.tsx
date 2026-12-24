@@ -16,7 +16,9 @@ export default function SettingsPage() {
   if (!data) return <p className="loading">Loading...</p>
   return (
     <>
-      <PageTitle fetching={isFetching}>Settings</PageTitle>
+      <div className="page-h">
+        <PageTitle fetching={isFetching}>Settings</PageTitle>
+      </div>
       <section className="panel">
         <h2 className="ph">Company details</h2>
         {/* A new version draws a new form, filled from the saved settings. */}

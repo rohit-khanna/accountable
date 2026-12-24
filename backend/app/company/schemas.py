@@ -4,7 +4,7 @@ import re
 
 from pydantic import StrictInt, field_validator
 
-from ..checks import Edit, blank_to_none, is_valid_email, required
+from ..checks import Edit, blank_to_none, is_valid_email
 
 MAX_NAME = 200
 MAX_ADDRESS = 500
@@ -29,6 +29,13 @@ FRIENDLY = {
     "quote_prefix": QUOTE_PREFIX_MESSAGE,
     "invoice_prefix": INVOICE_PREFIX_MESSAGE,
 }
+
+
+def _company_name(value):
+    """Required text. Anything else, a number too, gets the same message, not pydantic's own."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Enter a company name.")
+    return value.strip()
 
 
 def _at_most(limit: int, message: str):
@@ -71,7 +78,7 @@ class CompanySettingsEdit(Edit):
     quote_prefix: str
     invoice_prefix: str
 
-    _required = field_validator("name", mode="before")(required("Enter a company name."))
+    _required = field_validator("name", mode="before")(_company_name)
     _optional = field_validator("address", "email", "phone", "tax_label", mode="before")(blank_to_none)
     _name = field_validator("name")(_at_most(MAX_NAME, "Enter a company name of 200 characters or fewer."))
     _address = field_validator("address")(_at_most(MAX_ADDRESS, "Enter an address of 500 characters or fewer."))

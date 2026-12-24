@@ -19,7 +19,7 @@ Company settings are the business's own details, for its quotes and invoices. No
 | Email | Optional. When given, it must be a valid email address. |
 | Phone | Optional. Up to 50 characters, in any format. |
 | Tax label | Optional. Free text, such as Sales tax or VAT, up to 50 characters. |
-| Tax rate (%) | Required. From 0 to 100, with up to three decimal places, such as 8.875. It shows without trailing zeros, so 8.8750 shows as 8.875 and 6.000 as 6. |
+| Tax rate (%) | Required. From 0 to 100, with up to three decimal places, such as 8.875. A % typed after it is ignored, so 6.25% is 6.25. It shows without trailing zeros, so 8.8750 shows as 8.875 and 6.000 as 6. |
 | Payment terms (days) | Required. A whole number of days from 0 to 365. |
 | Quote number prefix | Required. Up to 10 letters, digits and hyphens, such as QT-. |
 | Invoice number prefix | Required. Up to 10 letters, digits and hyphens, such as INV-. |

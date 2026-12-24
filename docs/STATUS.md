@@ -80,6 +80,8 @@
 
 - Company settings built, following `docs/changes/company-settings/plan.md`. A Settings page, opened from the user menu, holds the company's details for its future quotes and invoices: name, address, email, phone, tax label and rate, payment terms and the quote and invoice number prefixes. There is one set for the team, in one database row that always exists. The page shows who last changed it and when, and warns before saving over someone else's change. The code is a new area, `company/`. `npm run empty` puts the defaults back.
 
+- Harness checked after company settings (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. The review found nothing important; its nits and the `ui-check` agent's one finding (the Settings title had no space under it) were fixed.
+
 ## How to run
 
 - `npm install` and `uv sync` once, and the three settings in `.env` (see `README.md`).
