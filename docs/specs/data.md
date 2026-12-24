@@ -1,4 +1,4 @@
-# Spec: Data, commands, deployment and sample data
+# Spec: Data, commands, code areas, deployment and sample data
 
 Part of the spec: see `docs/spec.md` for the summary and the index.
 
@@ -26,6 +26,13 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 - The tests use their own SQLite databases. They never touch Supabase, with or without the settings in `.env`, and they run without an internet connection.
 - The end-to-end tests and the `ui-check` agent sign in without anyone's real password and never touch Supabase.
 - CI needs no secrets.
+
+## Code areas
+
+- The code is split into business areas. Today there is one, the CRM, in `backend/app/crm/` and `frontend/src/crm/`. Later areas, such as products, settings and invoices, each get a folder of their own beside it.
+- The code that any area needs stays at the top level of `backend/app/` and `frontend/src/`, outside every area's folder. This includes the API's errors, who added and last changed a record and the check on its version, the checks on what's sent that aren't about one area, the database connection and the migrations, signing in, settings, dates and time zones, the page shell with the top bar and user menu, tables, form dialogs and showing a save's errors beside their fields.
+- An area may import shared code. Shared code never imports an area. Only the two files that put the app together import the CRM: `backend/app/main.py` and `frontend/src/App.tsx`. The test helpers that set up CRM data may import it too.
+- Layout tests, `backend/tests/test_layout.py` and `frontend/src/layout.test.ts`, fail if any other file outside `crm/` imports from it.
 
 ## Deployment
 
