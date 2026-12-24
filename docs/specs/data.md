@@ -18,7 +18,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index.
 
 - `npm run dev` starts the app.
 - `npm run seed` resets the data to the sample data. Before it resets Supabase, it names the database it will wipe, with enough detail to tell one Supabase project from another and never the password. It continues only after a typed confirmation. Anything else stops it and changes nothing. It doesn't touch people's sign-ins.
-- `npm run empty` deletes every record: organizations, contacts, deals, activities and products. It sets the company settings back to their defaults. It asks for the same typed confirmation as `npm run seed`, and anything else stops it and changes nothing. It doesn't touch people's sign-ins. The sample data doesn't come back the next time the app starts.
+- `npm run empty` deletes every record: organizations, contacts, deals, activities, products and quotes. It sets the company settings back to their defaults. It asks for the same typed confirmation as `npm run seed`, and anything else stops it and changes nothing. It doesn't touch people's sign-ins. The sample data doesn't come back the next time the app starts.
 - `npm run build` builds the frontend, and `npm start` then runs the built app the way Render does, at http://localhost:8000.
 - `npm run dev:test` starts the app at http://localhost:5183 for the end-to-end tests and the `ui-check` agent, with sample data of its own and a local stand-in for Supabase's sign-in.
 - `npm test` runs every test.
@@ -59,6 +59,7 @@ When the database is new, it is filled with sample data. After that, only `npm r
 - About 80 activities of every type, with some follow-ups overdue, some upcoming and some done.
 - Between 10 and 14 products with prices that fit the sample deals, such as licenses, support plans and training days, with at least one archived.
 - Company settings for a made-up software company that sells those products, with every field filled and the prefixes QT- and INV-.
+- About 20 quotes built from the sample products. The deals in Proposal and Negotiation have drafts and sent quotes, one or two of them expired, and one declined. Every deal won in the last three months has an accepted quote whose subtotal is exactly the deal's value. Deals lost in that time have a declined quote.
 - Dates are set relative to the day the data is loaded, so the dashboard always looks current.
 - The areas load in a fixed order: the CRM, products and company settings, then quotes, invoices and bills. Each can read what loaded before it, and works when an earlier one isn't built yet.
 - Sample records are added by a few made-up people with example.com emails, who can't sign in.

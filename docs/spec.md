@@ -14,7 +14,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 **Users:** a small sales team, each using it every day on their own computer, tablet or phone. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
 
-**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products.
+**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products. The Money menu adds Quotes.
 
 ## Summary
 
@@ -25,10 +25,11 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Timelines** show what happened on a record: the activities people logged and the entries the app adds itself.
 - **Pipeline** is a board with one column per stage, where deals are dragged from stage to stage. On smaller screens it shows one stage at a time, and deals move with a menu.
 - **Dashboard** shows the key figures, charts, follow-ups and recent activity.
-- **Search** in the top bar finds any organization, contact, deal or product by part of its name.
+- **Search** in the top bar finds any organization, contact, deal or product by part of its name, and any quote by part of its number.
 - **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System), the Settings page and signing out.
-- **Company settings** are the business's details for its future quotes and invoices: name, address, email, phone, tax label and rate, payment terms and number prefixes. There is one set for the team, and anyone can change it on the Settings page.
-- **Money** is the base for quotes, invoices and bills, which come next. Its menu in the top bar and its section on the dashboard stay hidden until one of them is built.
+- **Company settings** are the business's details for its quotes and future invoices: name, address, email, phone, tax label and rate, payment terms and number prefixes. There is one set for the team, and anyone can change it on the Settings page.
+- **Money** is the base for quotes, invoices and bills. Its menu in the top bar holds Quotes. Its section on the dashboard stays hidden until one of them adds a panel.
+- **Quotes** are the prices offered on an open deal, built from products, with a live preview and a PDF. A quote is draft, sent, accepted or declined, and a sent one expires after its valid-until date. Accepting one moves its deal to Won with the quote's value. Closing a deal declines its open quotes. Quotes are never deleted, and a deal or organization with quotes can't be deleted.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
 - **Screens** fit desktops, laptops, tablets and phones, from 375 px wide, in light and dark mode, and meet WCAG AA color contrast.
 - **Data** is kept in a Postgres database on Supabase, and the app needs an internet connection.
@@ -46,6 +47,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
 | `docs/specs/products.md` | Products: fields, prices, table, page, archiving and restoring |
 | `docs/specs/money.md` | Money: amounts, tax, lines, document numbers, the document's preview and PDF, statuses |
+| `docs/specs/quotes.md` | Quotes: fields, statuses, accepting, closing a deal, copying, the Quotes section, the quote page, panels, deleting, search |
 | `docs/specs/company-settings.md` | Company settings: fields and their rules, defaults, the Settings page |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
 | `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |

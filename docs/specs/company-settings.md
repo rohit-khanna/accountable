@@ -2,7 +2,7 @@
 
 Part of the spec: see `docs/spec.md` for the summary and the index. The user menu that opens the page is in `docs/specs/layout.md`.
 
-Company settings are the business's own details, for its quotes and invoices. Nothing uses them yet: quotes and invoices come later. They are not the settings in `.env` (see `docs/specs/data.md`).
+Company settings are the business's own details, for its quotes and invoices. Quotes use the company's details, the tax and the quote number prefix (see `docs/specs/quotes.md`). Invoices come later. They are not the settings in `.env` (see `docs/specs/data.md`).
 
 ## One set for the team
 
@@ -27,6 +27,7 @@ Company settings are the business's own details, for its quotes and invoices. No
 - Spaces at either end of a value are taken off before it is checked and saved.
 - The tax label and the tax rate don't depend on each other. A rate of 0 with a label is fine, and so is a rate above 0 with no label.
 - Prefixes are kept as typed, in upper or lower case. The two prefixes may be the same.
+- A change to the tax, the company's details or the quote prefix shows on draft quotes at once. A quote that has been sent keeps the details it was sent with, and every quote keeps the number it was given.
 - The backend checks every value, as well as the page. A value that breaks a rule is refused, through the page or the API, with a message beside its field:
   - "Enter a company name."
   - "Enter a company name of 200 characters or fewer." and the same for the address (500), phone (50) and tax label (50).

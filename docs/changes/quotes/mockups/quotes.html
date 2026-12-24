@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: quotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .light {
+    --bg: #f0f4f5; --panel: #fff; --ink: #073b4c; --muted: #46656f; --line: #e3eaec; --soft: #f7f9fa;
+    --green-t: #036b50; --link: #0c617d; --primary: #06d6a0; --on-primary: #073b4c;
+  }
+  .dark {
+    --bg: #04232e; --panel: #000; --ink: #cdd8db; --muted: #8fa6ad; --line: #173a45; --soft: #0b1d23;
+    --green-t: #06d6a0; --link: #6cc4e3; --primary: #06d6a0; --on-primary: #073b4c;
+  }
+  body { margin: 0; padding: 24px; background: #dfe6e8; font-family: "Instrument Sans", system-ui, sans-serif; color: #073b4c; }
+  h1.doc { font-size: 18px; margin: 0 0 4px; }
+  h2.doc { font-size: 15px; margin: 32px 0 6px; }
+  p.doc { color: #46656f; margin: 0 0 16px; max-width: 820px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .frame { background: var(--bg); color: var(--ink); border-radius: 12px; overflow: hidden; padding: 20px; box-sizing: border-box; }
+  .caption { font-size: 13px; color: #46656f; margin: 0 0 6px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  a { color: var(--link); text-decoration: none; font-weight: 500; }
+
+  .title { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .title h3 { margin: 0; font-size: 22px; }
+  .title .grow { flex: 1; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .btn { border-radius: 8px; padding: 8px 13px; font-size: 14px; font-weight: 600; background: var(--soft); color: var(--ink); border: 0; white-space: nowrap; }
+  .btn.primary { background: var(--primary); color: var(--on-primary); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .panel { background: var(--panel); border-radius: 14px; padding: 16px; }
+  .panel h4 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+
+  .chip { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+  .chip.neutral { background: #e3eaec; color: #073b4c; }
+  .chip.info { background: #0e7597; color: #fff; }
+  .chip.good { background: #06d6a0; color: #073b4c; }
+  .chip.closed { background: #9db0b6; color: #073b4c; }
+  .chip.alert { background: #bf3959; color: #fff; }
+
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .strip div.item { background: var(--panel); border-radius: 12px; padding: 12px 14px; }
+  .strip .lbl { font-size: 12px; color: var(--muted); }
+  .strip .val { font-family: "JetBrains Mono", monospace; font-size: 17px; font-weight: 500; margin: 2px 0; }
+  .strip .note { font-size: 12px; color: var(--muted); }
+
+  table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.data th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 8px; }
+  table.data td { padding: 9px 8px; border-top: 1px solid var(--line); }
+  table.data .r { text-align: right; }
+  .search { background: var(--soft); border-radius: 8px; padding: 8px 12px; color: var(--muted); font-size: 14px; width: 260px; margin-bottom: 8px; }
+
+  /* Draft editor */
+  .editor { display: grid; grid-template-columns: 1fr 470px; gap: 16px; align-items: start; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .input { background: var(--soft); border-radius: 8px; padding: 8px 10px; font-size: 14px; min-height: 18px; }
+  .err { color: #a7324e; font-size: 13px; margin-top: 4px; }
+  .dark .err { color: #f7849f; }
+  .line { background: var(--soft); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: grid;
+    grid-template-columns: 1.4fr 70px 110px auto; gap: 8px; align-items: end; font-size: 13px; }
+  .line .input { background: var(--panel); }
+  .line .wide { grid-column: 1 / -1; }
+  .line .lbl { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .remove { color: var(--muted); font-size: 13px; padding: 8px 4px; }
+  .meta-line { color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+  /* The document, as in the money foundation mockup */
+  .paper { background: #fff; color: #073b4c; border-radius: 6px; padding: 28px 30px; box-sizing: border-box;
+    font-size: 11px; line-height: 1.45; position: relative; }
+  .paper .head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .paper .co { font-weight: 700; font-size: 13px; }
+  .paper .addr { white-space: pre-line; color: #46656f; }
+  .paper .kind { font-size: 19px; font-weight: 700; letter-spacing: .04em; color: #036b50; text-align: right; }
+  .paper .num { font-family: "JetBrains Mono", monospace; text-align: right; }
+  .paper .meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .paper .lbl { color: #46656f; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+  .paper table { width: 100%; border-collapse: collapse; }
+  .paper th { text-align: left; font-size: 10px; color: #46656f; font-weight: 600; padding: 5px 0; border-bottom: 1px solid #cdd8db; }
+  .paper td { padding: 6px 0; border-bottom: 1px solid #e3eaec; vertical-align: top; }
+  .paper .r { text-align: right; font-family: "JetBrains Mono", monospace; }
+  .paper th.r { font-family: inherit; }
+  .paper .desc { color: #46656f; }
+  .paper .totals { margin-left: auto; width: 200px; margin-top: 10px; }
+  .paper .totals div { display: flex; justify-content: space-between; padding: 3px 0; }
+  .paper .totals .grand { font-weight: 700; font-size: 13px; border-top: 2px solid #073b4c; margin-top: 4px; padding-top: 6px; }
+  .paper .stamp { position: absolute; top: 120px; right: 50px; transform: rotate(-12deg); border: 3px solid #9db0b6;
+    color: #7c949b; font-weight: 700; font-size: 22px; padding: 3px 12px; border-radius: 8px; letter-spacing: .08em; }
+  .paper .stamp.expired { border-color: #a7324e; color: #a7324e; }
+  .paper .foot { margin-top: 22px; color: #46656f; font-size: 10px; }
+
+  .dialog { background: var(--panel); border-radius: 16px; padding: 22px; max-width: 440px; }
+  .dialog h3 { margin: 0 0 8px; font-size: 17px; }
+  .dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .radio { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--soft); margin-bottom: 6px; font-size: 14px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; }
+  .dot.on { border: 4px solid var(--link); }
+
+  /* Phone */
+  .phone { width: 375px; }
+  .list-item { padding: 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 14px; }
+  .list-item .sub { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1 class="doc">Mockup: quotes</h1>
+<p class="doc">The Quotes section, a quote's page as a draft and once sent, the panels on the deal and organization pages, and the dialogs. The top bar is left out for room. Quotes is the first page in the Money menu, which the money foundation added. The document is the one from the money foundation mockup.</p>
+
+<h2 class="doc">1. The Quotes section</h2>
+<p class="doc">Totals before tax, to match deal values. Sent leaves out expired quotes. No Add, Edit or Delete: a quote is created on its deal and opened from its number. Newest first.</p>
+<div class="frames">
+  <div>
+    <p class="caption">Light, 1280 px</p>
+    <div class="frame light" style="width:980px">
+      <div class="title"><h3>Quotes</h3></div>
+      <div class="strip">
+        <div class="item"><div class="lbl">Draft</div><div class="val">$18,240.00</div><div class="note">3 quotes</div></div>
+        <div class="item"><div class="lbl">Sent</div><div class="val">$42,900.00</div><div class="note">4 quotes</div></div>
+        <div class="item"><div class="lbl">Expired</div><div class="val">$6,500.00</div><div class="note">2 quotes</div></div>
+        <div class="item"><div class="lbl">Accepted</div><div class="val">$96,310.00</div><div class="note">7 quotes</div></div>
+        <div class="item"><div class="lbl">Declined</div><div class="val">$11,800.00</div><div class="note">2 quotes</div></div>
+      </div>
+      <div class="panel">
+        <div class="search">Search quotes</div>
+        <table class="data">
+          <thead><tr><th>Number &#9660;</th><th>Status</th><th>Deal</th><th>Organization</th><th>Valid until</th><th class="r">Subtotal</th><th class="r">Total</th></tr></thead>
+          <tbody>
+            <tr><td><a class="mono" href="#">QT-0018</a></td><td><span class="chip neutral">Draft</span></td><td><a href="#">Acme renewal</a></td><td><a href="#">Acme Corp</a></td><td class="mono">Jan 23, 2027 EST</td><td class="r mono">$12,399.01</td><td class="r mono">$13,173.95</td></tr>
+            <tr><td><a class="mono" href="#">QT-0017</a></td><td><span class="chip info">Sent</span></td><td><a href="#">Globex rollout</a></td><td><a href="#">Globex</a></td><td class="mono">Jan 10, 2027 CST</td><td class="r mono">$8,400.00</td><td class="r mono">$8,925.00</td></tr>
+            <tr><td><a class="mono" href="#">QT-0016</a></td><td><span class="chip alert">Expired</span></td><td><a href="#">Initech training</a></td><td><a href="#">Initech</a></td><td class="mono">Dec 20, 2026 PST</td><td class="r mono">$3,200.00</td><td class="r mono">$3,400.00</td></tr>
+            <tr><td><a class="mono" href="#">QT-0015</a></td><td><span class="chip good">Accepted</span></td><td><a href="#">Umbrella support</a></td><td><a href="#">Umbrella</a></td><td class="mono">Dec 30, 2026 GMT</td><td class="r mono">$15,000.00</td><td class="r mono">$15,937.50</td></tr>
+            <tr><td><a class="mono" href="#">QT-0014</a></td><td><span class="chip closed">Declined</span></td><td><a href="#">Hooli pilot</a></td><td><a href="#">Hooli</a></td><td class="mono">Dec 12, 2026 EST</td><td class="r mono">$5,800.00</td><td class="r mono">$6,162.50</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="doc">2. A draft quote</h2>
+<p class="doc">The form on the left and the live preview on the right, from 1280 px. The preview asks the backend for the whole quote 300 ms after the last change. Picking a product fills in the line's name, description and price, which can be changed. Errors show beside their field.</p>
+<div class="frames">
+  <div>
+    <p class="caption">Light, 1280 px</p>
+    <div class="frame light" style="width:1060px">
+      <div class="title">
+        <h3 class="mono">QT-0018</h3><span class="chip neutral">Draft</span>
+        <span class="sub">for <a href="#">Acme renewal</a> at <a href="#">Acme Corp</a></span>
+        <span class="grow"></span>
+        <div class="btns"><button class="btn primary">Save</button><button class="btn">Mark sent</button><button class="btn">Mark declined</button><button class="btn">Copy</button><button class="btn">Download PDF</button></div>
+      </div>
+      <div class="editor">
+        <div class="panel">
+          <div class="field" style="max-width:220px"><label>Valid until *</label><div class="input mono">Jan 23, 2027</div></div>
+          <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Lines</label>
+          <div class="line">
+            <div><div class="lbl">Product</div><div class="input">Analytics license &#9662;</div></div>
+            <div><div class="lbl">Qty</div><div class="input mono">10</div></div>
+            <div><div class="lbl">Unit price</div><div class="input mono">$1,140.00</div></div>
+            <span class="remove">Remove</span>
+            <div class="wide"><div class="lbl">Name</div><div class="input">Analytics license</div></div>
+            <div class="wide"><div class="lbl">Description</div><div class="input">One seat for a year</div></div>
+          </div>
+          <div class="line">
+            <div><div class="lbl">Product</div><div class="input">Onboarding day &#9662;</div></div>
+            <div><div class="lbl">Qty</div><div class="input mono">0</div><div class="err">Enter a whole number from 1 to 100,000.</div></div>
+            <div><div class="lbl">Unit price</div><div class="input mono">$999.01</div></div>
+            <span class="remove">Remove</span>
+            <div class="wide"><div class="lbl">Name</div><div class="input">Onboarding day</div></div>
+          </div>
+          <button class="btn">Add line</button>
+          <div class="field" style="margin-top:14px"><label>Note</label><div class="input" style="min-height:40px">Prices in US dollars. Training is booked within 60 days.</div></div>
+          <div class="meta-line">Created by jane.doe@acme.com on Dec 24, 2026 EST</div>
+        </div>
+        <div class="paper">
+          <div class="stamp">DRAFT</div>
+          <div class="head">
+            <div><div class="co">Lumen Works Software Inc.</div><div class="addr">200 Atlantic Ave, Suite 4
+Boston, MA 02110
+billing@lumenworks.example · (617) 555-0142</div></div>
+            <div><div class="kind">QUOTE</div><div class="num">QT-0018</div></div>
+          </div>
+          <div class="meta">
+            <div><div class="lbl">For</div><strong>Acme Corp</strong><br>Wile Coyote<br>wile@acme.example</div>
+            <div><div class="lbl">Date</div><span class="mono">Dec 24, 2026</span></div>
+            <div><div class="lbl">Valid until</div><span class="mono">Jan 23, 2027</span></div>
+          </div>
+          <table>
+            <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Analytics license<div class="desc">One seat for a year</div></td><td class="r">10</td><td class="r">$1,140.00</td><td class="r">$11,400.00</td></tr>
+              <tr><td>Onboarding day</td><td class="r">1</td><td class="r">$999.01</td><td class="r">$999.01</td></tr>
+            </tbody>
+          </table>
+          <div class="totals">
+            <div><span>Subtotal</span><span class="mono">$12,399.01</span></div>
+            <div><span>Sales tax (6.25%)</span><span class="mono">$774.94</span></div>
+            <div class="grand"><span>Total</span><span class="mono">$13,173.95</span></div>
+          </div>
+          <div class="foot">Prices in US dollars. Training is booked within 60 days.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="doc">While a line has an error, the preview keeps the last quote it could work out.</p>
+
+<h2 class="doc">3. A sent quote</h2>
+<p class="doc">It can't be changed. Its preview fills the width and uses the details it was sent with. Who sent it, and when, shows under it. An expired quote has the EXPIRED stamp and no Mark accepted button.</p>
+<div class="frames">
+  <div>
+    <p class="caption">Dark, 1280 px, expired</p>
+    <div class="frame dark" style="width:780px">
+      <div class="title">
+        <h3 class="mono">QT-0016</h3><span class="chip alert">Expired</span>
+        <span class="sub">for <a href="#">Initech training</a> at <a href="#">Initech</a></span>
+        <span class="grow"></span>
+        <div class="btns"><button class="btn">Mark declined</button><button class="btn">Copy</button><button class="btn">Download PDF</button></div>
+      </div>
+      <div class="paper" style="max-width:620px;margin:0 auto">
+        <div class="stamp expired">EXPIRED</div>
+        <div class="head">
+          <div><div class="co">Lumen Works Software Inc.</div><div class="addr">200 Atlantic Ave, Suite 4
+Boston, MA 02110</div></div>
+          <div><div class="kind">QUOTE</div><div class="num">QT-0016</div></div>
+        </div>
+        <div class="meta">
+          <div><div class="lbl">For</div><strong>Initech</strong><br>Bill Lumbergh</div>
+          <div><div class="lbl">Date</div><span class="mono">Nov 20, 2026</span></div>
+          <div><div class="lbl">Valid until</div><span class="mono">Dec 20, 2026</span></div>
+        </div>
+        <table>
+          <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead>
+          <tbody><tr><td>Training day<div class="desc">&lt;b&gt;On site&lt;/b&gt;</div></td><td class="r">4</td><td class="r">$800.00</td><td class="r">$3,200.00</td></tr></tbody>
+        </table>
+        <div class="totals">
+          <div><span>Subtotal</span><span class="mono">$3,200.00</span></div>
+          <div><span>Sales tax (6.25%)</span><span class="mono">$200.00</span></div>
+          <div class="grand"><span>Total</span><span class="mono">$3,400.00</span></div>
+        </div>
+      </div>
+      <div class="meta-line" style="text-align:center">Sent by sam.lee@acme.com on Nov 21, 2026 PST</div>
+    </div>
+  </div>
+  <div>
+    <p class="caption">Light, buttons for a sent quote that hasn't expired</p>
+    <div class="frame light" style="width:auto">
+      <div class="btns"><button class="btn primary">Mark accepted</button><button class="btn">Mark declined</button><button class="btn">Copy</button><button class="btn">Download PDF</button></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="doc">4. Dialogs</h2>
+<div class="frames">
+  <div class="frame light">
+    <div class="dialog">
+      <h3>Accept QT-0017?</h3>
+      <p>Globex rollout moves to Won with a value of $8,400, and its other open quotes are declined.</p>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Accept</button></div>
+    </div>
+  </div>
+  <div class="frame dark">
+    <div class="dialog">
+      <h3>Mark QT-0018 sent?</h3>
+      <p>It can't be changed after this.</p>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Mark sent</button></div>
+    </div>
+  </div>
+  <div class="frame light">
+    <div class="dialog">
+      <h3>Copy QT-0012</h3>
+      <p>Hooli pilot is Lost, so the copy goes on another open deal at Hooli.</p>
+      <div class="radio"><span class="dot on"></span>Hooli expansion <span class="chip neutral" style="margin-left:auto">Qualified</span></div>
+      <div class="radio"><span class="dot"></span>Hooli support renewal <span class="chip neutral" style="margin-left:auto">Proposal</span></div>
+      <div class="actions" style="margin-top:12px"><button class="btn">Cancel</button><button class="btn primary">Copy</button></div>
+    </div>
+  </div>
+  <div class="frame dark">
+    <div class="dialog">
+      <h3>Copy QT-0009</h3>
+      <p>Acme Corp has no open deal to copy this quote to.</p>
+      <div class="actions"><button class="btn">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="doc">5. Panels on the deal and organization pages</h2>
+<p class="doc">The deal's panel is below its details, and has New quote while the deal is open. The organization's lists the quotes on all its deals, after its deals.</p>
+<div class="frames">
+  <div class="frame light" style="width:520px">
+    <div class="panel">
+      <h4>Quotes <button class="btn">New quote</button></h4>
+      <table class="data">
+        <thead><tr><th>Number</th><th>Status</th><th>Valid until</th><th class="r">Total</th></tr></thead>
+        <tbody>
+          <tr><td><a class="mono" href="#">QT-0018</a></td><td><span class="chip neutral">Draft</span></td><td class="mono">Jan 23, 2027 EST</td><td class="r mono">$13,173.95</td></tr>
+          <tr><td><a class="mono" href="#">QT-0011</a></td><td><span class="chip alert">Expired</span></td><td class="mono">Dec 01, 2026 EST</td><td class="r mono">$12,750.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="frame dark" style="width:600px">
+    <div class="panel">
+      <h4>Quotes</h4>
+      <table class="data">
+        <thead><tr><th>Number</th><th>Deal</th><th>Status</th><th>Valid until</th><th class="r">Total</th></tr></thead>
+        <tbody>
+          <tr><td><a class="mono" href="#">QT-0018</a></td><td><a href="#">Acme renewal</a></td><td><span class="chip neutral">Draft</span></td><td class="mono">Jan 23, 2027 EST</td><td class="r mono">$13,173.95</td></tr>
+          <tr><td><a class="mono" href="#">QT-0007</a></td><td><a href="#">Acme expansion</a></td><td><span class="chip good">Accepted</span></td><td class="mono">Oct 30, 2026 EDT</td><td class="r mono">$21,250.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<h2 class="doc">6. Phones</h2>
+<p class="doc">One column. A draft's form comes first and its preview under it. Lists take the place of tables. The buttons wrap.</p>
+<div class="frames">
+  <div class="frame light phone">
+    <div class="title"><h3 class="mono">QT-0018</h3><span class="chip neutral">Draft</span></div>
+    <div class="btns" style="margin-bottom:12px"><button class="btn primary">Save</button><button class="btn">Mark sent</button><button class="btn">Mark declined</button><button class="btn">Copy</button><button class="btn">Download PDF</button></div>
+    <div class="panel">
+      <div class="field"><label>Valid until *</label><div class="input mono">Jan 23, 2027</div></div>
+      <div class="line" style="grid-template-columns:1fr 1fr">
+        <div class="wide"><div class="lbl">Product</div><div class="input">Analytics license &#9662;</div></div>
+        <div><div class="lbl">Qty</div><div class="input mono">10</div></div>
+        <div><div class="lbl">Unit price</div><div class="input mono">$1,140.00</div></div>
+        <div class="wide"><div class="lbl">Name</div><div class="input">Analytics license</div></div>
+        <span class="remove">Remove</span>
+      </div>
+      <button class="btn">Add line</button>
+    </div>
+    <p class="caption" style="margin-top:12px">The preview follows, scaled to fit the width.</p>
+  </div>
+  <div class="frame dark phone">
+    <div class="title"><h3>Quotes</h3></div>
+    <div class="panel">
+      <div class="list-item"><a class="mono" href="#">QT-0018</a><span class="mono">$13,173.95</span><span class="sub">Acme renewal · Acme Corp</span><span class="chip neutral">Draft</span></div>
+      <div class="list-item"><a class="mono" href="#">QT-0017</a><span class="mono">$8,925.00</span><span class="sub">Globex rollout · Globex</span><span class="chip info">Sent</span></div>
+      <div class="list-item"><a class="mono" href="#">QT-0016</a><span class="mono">$3,400.00</span><span class="sub">Initech training · Initech</span><span class="chip alert">Expired</span></div>
+    </div>
+  </div>
+</div>
+<p class="doc">On phones the totals strip wraps to two items a row.</p>
+</body>
+</html>
