@@ -28,7 +28,7 @@ Products are the price list: what the business sells, and for how much. Quotes a
 - With the switch on, an archived product shows an "Archived" chip beside its name.
 - The table's search box searches only the products that are shown.
 - Each active row has Edit and Archive buttons. Each archived row has a Restore button only.
-- Below 1280 px, each item in the list shows the name, the price, the chip if archived, and the same buttons.
+- Below 1280 px, each item in the list shows the name, the price, the description and the chip if archived. Tapping it opens the product's page, which has the buttons, as for other records.
 
 ## Page
 

@@ -35,11 +35,13 @@ const columns: Column<Product>[] = [
   },
 ]
 
+// The list's grid puts odd items on the left and even ones on the right, so the chip goes last, under the price.
 const item = (p: Product) => (
   <>
-    {name(p)}
-    <span>{formatPrice(p.price_cents)}</span>
+    <Link to={`/products/${p.id}`}>{p.name}</Link>
+    <span className="mono">{formatPrice(p.price_cents)}</span>
     <span className="sub">{p.description}</span>
+    {p.archived && <ArchivedChip />}
   </>
 )
 

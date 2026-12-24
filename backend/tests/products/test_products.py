@@ -87,7 +87,7 @@ def test_prices_from_nothing_to_a_million_dollars_are_taken(api, price_cents):
 
 @pytest.mark.parametrize(
     "price_cents,message",
-    [(-1, PRICE), (4950.5, PRICE), ("49.50", PRICE), (None, PRICE), (100_000_001, TOO_HIGH)],
+    [(-1, PRICE), (4950.5, PRICE), ("4950", PRICE), (True, PRICE), (None, PRICE), (100_000_001, TOO_HIGH)],
 )
 def test_other_prices_are_refused(api, price_cents, message):
     reply = add(api, price_cents=price_cents)
@@ -115,6 +115,13 @@ def test_an_archived_product_cannot_be_edited_until_it_is_restored(api):
     assert (reply.status_code, reply.json()["detail"]) == (409, "Restore this product before you edit it.")
     restored = api.ok(api.c.post(f"/api/products/{product['id']}/restore"))
     assert api.ok(edit(api, restored, name="Edited"))["name"] == "Edited"
+
+
+def test_an_edit_opened_before_someone_archived_it_says_to_restore_it(api, omar):
+    product = api.ok(add(api), 201)
+    omar.ok(omar.c.post(f"/api/products/{product['id']}/archive"))
+    reply = edit(api, product, name="Edited")
+    assert (reply.status_code, reply.json()["detail"]) == (409, "Restore this product before you edit it.")
 
 
 @pytest.mark.parametrize("request_", ["get", "put", "archive", "restore"])

@@ -44,7 +44,7 @@ export default function ProductForm({ product, save, onCancel }: Props) {
           {...invalid('product-name', errors.name)}
         />
       </Field>
-      <Field id="product-price" label="Unit price ($)" required error={errors.price_cents}>
+      <Field id="product-price" label="Unit price ($)" required error={errors.price_cents} wide>
         <input
           id="product-price"
           inputMode="decimal"

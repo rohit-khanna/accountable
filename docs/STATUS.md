@@ -155,6 +155,10 @@
 
 - CRM area, beyond the plan: the end-to-end tests import the CRM's types and run the sample data module, so `e2e/` changed too. `test_routes.py` reads the addresses from `app.openapi()`, because FastAPI 0.167 no longer lists included routers' routes in `app.routes`.
 
+- Products built, following `docs/changes/products/plan.md`. A sixth section, Products, is the price list: a name, a description and a unit price in dollars and cents, stored as whole cents. Products are archived and restored, never deleted, and archived ones are hidden until "Show archived" is switched on. A product page shows who added it and who last changed it. Products are an area of their own, in `backend/app/products/` and `frontend/src/products/`. The search box in the top bar is now shared code, and each area gives it its groups of results, so products show there too. `npm run seed` and the new `npm run empty` run `backend.app.commands`, and the layout tests now stop any area importing another.
+
+- Harness improved after products (`docs/IMPROVE.md`). Old paths of moved code were left in the docs for the second time (the blueprint, after the CRM area left them in `e2e/`), so `AGENTS.md` now says to search the whole repo for a moved file's old path. The review found nothing blocking. ui-check found the products spec asking for buttons in the phone list, which no list has, and prices not in JetBrains Mono there and in search; both are fixed.
+
 ## Next
 
 - Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.
@@ -163,6 +167,3 @@
 
 None.
 
-
-
-- Products built, following `docs/changes/products/plan.md`. A sixth section, Products, is the price list: a name, a description and a unit price in dollars and cents, stored as whole cents. Products are archived and restored, never deleted, and archived ones are hidden until "Show archived" is switched on. A product page shows who added it and who last changed it. Products are an area of their own, in `backend/app/products/` and `frontend/src/products/`. The search box in the top bar is now shared code, and each area gives it its groups of results, so products show there too. `npm run seed` and the new `npm run empty` run `backend.app.commands`, and the layout tests now stop any area importing another.

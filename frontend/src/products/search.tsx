@@ -8,7 +8,7 @@ function content({ name, price_cents, archived }: ProductSearchResult) {
   return (
     <>
       <span className="finder-text">
-        <span className="finder-name">{name}</span> <span className="finder-org">{formatPrice(price_cents)}</span>
+        <span className="finder-name">{name}</span> <span className="finder-org mono">{formatPrice(price_cents)}</span>
       </span>{' '}
       {archived && <ArchivedChip />}
     </>

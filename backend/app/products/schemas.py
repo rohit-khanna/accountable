@@ -1,6 +1,6 @@
 """Request models for products, with field checks. Messages are shown beside form fields."""
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, StrictInt, field_validator
 
 from ..checks import Edit, blank_to_none, required
 
@@ -18,7 +18,8 @@ FRIENDLY = {
 class ProductIn(BaseModel):
     name: str
     description: str | None = None
-    price_cents: int
+    # Strict, so only a whole number of cents is taken: not 49.5, "4950" or true.
+    price_cents: StrictInt
 
     _name = field_validator("name", mode="before")(required("Enter a name."))
     _optional = field_validator("description", mode="before")(blank_to_none)

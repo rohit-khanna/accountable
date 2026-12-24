@@ -32,6 +32,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 When you add or change a color for text, or a color that text sits on, add the pair to `TEXT_PAIRS` (or `HEADER_PAIRS` for large text) in `frontend/src/styles/tokens.test.ts`, so the contrast check covers it in both modes.
 
+When you move or rename a file, search the whole repo for its old path, docs included, and update everything that names it. Old paths were left in `e2e/` and in `docs/Project_Architecture_Blueprint.md` in more than one change.
+
 In end-to-end tests, wait for what the next step needs before doing it: the data on the page, or the focus on the right item before pressing a key. Tests that didn't wait have been flaky in more than one change.
 
 Run `npm run check` before you say a piece of work is done. It checks the order of the commits, and runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.

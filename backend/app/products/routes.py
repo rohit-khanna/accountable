@@ -52,9 +52,10 @@ def create_product(body: ProductIn, conn: DbConn, person: CurrentUser):
 @router.put("/{product_id}")
 def update_product(product_id: int, body: ProductEdit, conn: DbConn, person: CurrentUser):
     product = get_product(conn, product_id)
-    check_version(conn, product, body.version, get_product)
+    # Before the version check: if someone archived it meanwhile, this is the real reason the edit can't go through.
     if product["archived"]:
         raise ApiError(409, "Restore this product before you edit it.")
+    check_version(conn, product, body.version, get_product)
     _check_unique(conn, body.name, product_id)
     values = {**body.model_dump(exclude={"version"}), "name_key": checks.normalize_key(body.name)}
     save_change(conn, products, product_id, person, values, get_product, body.version)

@@ -124,3 +124,6 @@ Each new unit test runs in under a second. Old tests that change are timed again
 - Intent: the first draft didn't say how it changed the spec: prices with cents, active versus archived, and five links becoming six. The reviewer agent found these.
 - Design: the agreed intent asks for "Last changed by" on the product page, but `sign-in.md` said it is never shown. Rohit chose to show it on products only, so the intent stays as agreed.
 - Build: adding Products to the sections in `e2e/mobile.spec.ts` broke a check that ran after the loop and assumed Pipeline was the last section. `npm run check` caught it, and the check now runs inside the loop, on the Pipeline.
+- Finish: `products.md` said each list item below 1280 px has the same buttons as a table row, but no list in the app has buttons: tapping an item opens its page. ui-check found it. The spec now matches the other lists.
+- Finish: prices in the phone list and in search results weren't in JetBrains Mono, as money must be. ui-check found it.
+- Finish: the reviewer found `docs/Project_Architecture_Blueprint.md` still naming the old place of the moved search and seed code, the `docs/STATUS.md` entry under the wrong heading, an edit to a product archived meanwhile saying "This record has changed" before the real reason, and the API taking `"4950"` and `true` as a price. All four are fixed.
