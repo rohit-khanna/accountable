@@ -33,16 +33,17 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 ## Refresh icon
 
-- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the six sections and on record pages. It is not a button.
+- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the six sections, on record pages and on the Settings page. It is not a button.
 - It shows once a fetch has been running for 300 ms, and goes away when the fetch ends, whether it worked or failed. If a failed fetch is tried again by itself, the icon stays until the last try ends.
 - Only the page's own data counts. Search in the top bar does not show it. A form shows it only if it loads the same list as the page.
-- The Dashboard, the Pipeline and record pages show only a "Loading..." message until their data first arrives, without a title or the icon.
+- The Dashboard, the Pipeline, record pages and the Settings page show only a "Loading..." message until their data first arrives, without a title or the icon.
 - Nothing on the page moves when it appears or goes away.
 - It turns, unless the person has asked their device for reduced motion.
 
 ## User menu
 
-- The menu opens under the initials in the top bar, on every page. It shows the signed-in person's email, then the theme and "Sign out".
+- The menu opens under the initials in the top bar, on every page. It shows the signed-in person's email, then the theme, "Settings" and "Sign out".
+- **Settings** opens the company settings page (see `docs/specs/company-settings.md`).
 - **Theme:** Light, Dark or System, with the current choice marked. System follows the device's setting, and changes with it while the app is open.
 - System is the default until someone chooses a theme. A light or dark choice already saved in the browser is kept.
 - The choice takes effect at once. It is saved in the browser, so it is kept after a refresh, a restart or signing out. It belongs to the browser, not to the person.

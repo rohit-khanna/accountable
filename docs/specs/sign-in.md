@@ -28,6 +28,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 - A reopened deal is added by the person who reopened it. An entry the app adds to a timeline is added by the person whose action caused it.
 - "Added by" and the full email show in the details on every organization, contact, deal and product page, and on every timeline entry. For example: "Added by jane.doe@acme.com".
 - Who last changed a record is kept, but only a product page shows it, as "Last changed by".
+- The company settings record who last changed them and when, and the Settings page shows both (see `docs/specs/company-settings.md`). The defaults, which nobody entered, show "Accountable" instead of a person.
 - A record keeps the email of the person who added it, even after that person is removed from Supabase.
 
 ## Working at the same time
