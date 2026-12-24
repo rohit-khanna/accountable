@@ -159,3 +159,10 @@ test('ticking a follow-up marks it done, and unticks it if that fails', async ()
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not save.')
   expect(box).not.toBeChecked()
 })
+
+test('with no money panel built, the dashboard has no Money section', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Dashboard', level: 1 })
+  expect(screen.queryByRole('region', { name: 'Money' })).not.toBeInTheDocument()
+})

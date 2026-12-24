@@ -70,3 +70,18 @@ test('deleting the organization goes back to the list', async () => {
   await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
   expect(await screen.findByRole('heading', { name: 'Organizations', level: 1 })).toBeInTheDocument()
 })
+
+test('an organization another area stops from being deleted says why and offers only Close', async () => {
+  const reason = "Acme can't be deleted, because it has 2 quotes and 1 invoice."
+  const { sent } = fakeApi({
+    'GET /organizations/1': detail,
+    'GET /organizations/1/delete-preview': { contacts: 0, deals: 0, activities: 0, blocked: reason },
+  })
+  const { user } = renderApp('/organizations/1')
+  await user.click(await screen.findByRole('button', { name: 'Delete Acme' }))
+  const confirm = screen.getByRole('alertdialog')
+  expect(await within(confirm).findByText(reason)).toBeInTheDocument()
+  expect(within(confirm).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  await user.click(within(confirm).getByRole('button', { name: 'Close' }))
+  expect(sent('DELETE', '/organizations/1')).toEqual([])
+})

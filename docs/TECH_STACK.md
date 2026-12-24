@@ -7,6 +7,8 @@ The frontend gets its data from the backend's JSON API. The backend keeps the da
 
 Supabase Auth signs people in. The frontend uses `@supabase/supabase-js` for this only, and sends the token with every API request. The backend checks the token with PyJWT against Supabase's public keys.
 
+PDFs, such as quotes and invoices, are made with fpdf2, which is pure Python, so it installs with uv and runs on Render with no system packages. The tests read a PDF's text back with pypdf, a dev dependency only.
+
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
 The app is deployed to Render as one web service, described in `render.yaml`: the backend serves the API and the built frontend.

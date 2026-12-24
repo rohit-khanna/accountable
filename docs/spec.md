@@ -45,6 +45,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 | `docs/specs/activities.md` | Activities, follow-ups, timelines and the entries the app adds itself |
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
 | `docs/specs/products.md` | Products: fields, prices, table, page, archiving and restoring |
+| `docs/specs/money.md` | Money: amounts, tax, lines, document numbers, the document's preview and PDF, statuses |
 | `docs/specs/company-settings.md` | Company settings: fields and their rules, defaults, the Settings page |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
 | `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |

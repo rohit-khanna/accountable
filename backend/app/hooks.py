@@ -17,7 +17,8 @@ from .records import ApiError
 
 # Counts the records that stop a delete, for kind "organization" or "deal" and the record's id.
 CountBlocking = Callable[[Connection, str, int], int]
-# Called after a deal moves to Won or Lost, with the deal as it was before and who moved it.
+# Called after an existing deal moves to Won or Lost, with the deal as it was before and who moved it. A deal created
+# as Won or Lost isn't heard, since nothing can be linked to it yet.
 DealClosed = Callable[[Connection, dict, str], None]
 # Raises ApiError to refuse a save, given the record before and the values it will have after.
 SaveCheck = Callable[[Connection, dict, dict], None]

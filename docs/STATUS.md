@@ -165,6 +165,8 @@
 
 - Money foundation built, following `docs/changes/money-foundation/plan.md`, so quotes, invoices and bills can be built at the same time, each in its own folder. The app looks the same: the Money menu and the dashboard's Money section stay hidden until a feature adds a page or a panel. Areas now work together through shared hooks (`backend/app/hooks.py` and `frontend/src/components/Panels.tsx`), and the new `money` area holds amounts, document numbers, lines, the totals route and one document drawn as a preview and a PDF (fpdf2). The cents helpers moved to `frontend/src/lib/cents.ts`, and the 12-month helpers to `backend/app/timezones.py`.
 
+- Harness checked after the money foundation (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. The review found the spec leaving out the shared money pieces and the stack leaving out fpdf2; both are fixed. `ui-check` found nothing broken or off-brand, and the app looks as before. It noted that a deal with no logged activities says "Its 0 activities are deleted.", which comes from before this change.
+
 ## Next
 
 - Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.

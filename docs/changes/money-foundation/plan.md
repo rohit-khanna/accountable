@@ -1,6 +1,6 @@
 # Plan: money foundation
 
-The intent is in `intent.md`. The spec changes are in `docs/spec.md` and `docs/specs/` (`data.md`, `layout.md`, `dashboard.md`, `deals.md`, `organizations.md`, `search.md`). The mockup is `mockups/foundation.html`.
+The intent is in `intent.md`. The spec changes are in `docs/spec.md` and `docs/specs/` (a new `money.md`, and `data.md`, `layout.md`, `dashboard.md`, `deals.md`, `organizations.md`, `search.md`). The mockup is `mockups/foundation.html`.
 
 ## Approach
 
@@ -80,14 +80,13 @@ The money area is one code area, `money`, with a folder for each feature. What o
   - `test_totals.py`: the totals route, with and without a rate, and a signed-out request is refused.
   - `test_document.py`: a sample document's PDF holds the same text and totals as the dict the preview draws, read back with pypdf. Markup in a line shows as plain text.
   - `test_feature.py`: a test feature with one of each piece shows up in the routes, the search groups, the hooks and the sample data, without changing `main.py` or `commands.py`.
-  - `test_sample_data.py`: the order, and a missing feature being skipped.
+  - `test_sample_data.py`: clearing every feature's tables and restarting the counters. The order of the seeds, and a missing feature being skipped, are in `test_feature.py`.
 - `backend/tests/test_search.py` or the existing search tests: a test group found by a number column.
 - `frontend/src/components/Layout.test.tsx`: a menu with no links isn't drawn. A menu with links opens and shows them, and is highlighted on one of its pages.
-- `frontend/src/components/ConfirmDialog` and `crm/components/RecordDialogs.test.tsx`: a blocked delete shows the reason and only Close.
-- `frontend/src/crm/pages/DealPage.test.tsx`, `OrganizationPage.test.tsx` and `Dashboard.test.tsx`: a test panel shows. With none, the dashboard has no Money section.
+- `frontend/src/crm/pages/DealPage.test.tsx` and `OrganizationPage.test.tsx`: a blocked delete shows the reason and only Close, and sends no delete.
+- `frontend/src/money/feature.test.tsx`: a test feature's panels show on the deal and organization pages and in the dashboard's Money section. `crm/pages/Dashboard.test.tsx`: with none, the dashboard has no Money section.
 - `frontend/src/money/components/DocumentPreview.test.tsx` and `TotalsStrip.test.tsx`: new. The preview draws the lines, totals and mark it is given, and markup as text.
 - `frontend/src/styles/tokens.test.ts`: the new chip pairs.
-- `e2e/money.spec.ts`: new. The test app plugs in a test feature with one page. The Money menu shows and opens at 375, 768 and 1280 px, and fits on one line at 1280 px. Each step waits for the menu or the page it needs. The existing end-to-end tests prove the menu is hidden without a feature.
 
 ### Docs
 
@@ -120,8 +119,8 @@ The money area is one code area, `money`, with a folder for each feature. What o
 - `npm run check` passes.
 - Success criteria:
   - 1, 2 and 4: the existing tests and the layout tests.
-  - 3: `Layout.test.tsx` and `e2e/money.spec.ts`.
-  - 5: `test_feature.py`.
+  - 3: `Layout.test.tsx` and `money/feature.test.tsx`, and by eye for the widths.
+  - 5: `test_feature.py` and `money/feature.test.tsx`.
   - 6 and 7: `test_hooks.py` and the delete dialog tests.
   - 8: `test_lookups.py`.
   - 9: `test_amounts.py` and `test_totals.py`.
@@ -132,7 +131,7 @@ The money area is one code area, `money`, with a folder for each feature. What o
   - 14: `tokens.test.ts` and `TotalsStrip.test.tsx`.
   - 15: the dashboard tests.
   - 16: `test_document.py` and `DocumentPreview.test.tsx`.
-  - 17: `test_sample_data.py`.
+  - 17: `test_sample_data.py` and `test_feature.py`.
   - 18: the products tests.
 - Someone opens the app in a real browser, in light and dark mode, at desktop and phone widths, and sees no console errors. The `ui-check` agent checks it against the spec and the brand.
 
@@ -159,3 +158,5 @@ The money area is one code area, `money`, with a folder for each feature. What o
 - Build: a `vi.mock` factory can't use JSX, since it runs before the file's imports. The test feature uses `createElement`.
 - Build: ty refused keyword arguments passed through `**` to fpdf2's `multi_cell`. `_text` now names them.
 - Build: the backend and frontend document tests each keep their own sample with the same values, as the frontend can't read the backend's test files.
+- Finish, from the `reviewer` agent: the spec didn't describe the totals route, the rounding, the limits, document numbers, the document or the chips. A new `docs/specs/money.md` does, linked from the index. `docs/TECH_STACK.md` didn't name fpdf2 or pypdf.
+- Finish, from the `reviewer` agent: the plan still listed `e2e/money.spec.ts`, and its panel and delete dialog tests for the organization page and the dashboard. The plan is tidied, and those tests are added. `money/sample_data.clear` had no test.

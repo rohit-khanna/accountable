@@ -6,6 +6,7 @@ from ..hooks import Hooks
 from .records import add_entry, get_deal, get_organization
 from .routes.deals import lock_deal, move_open_deal
 
+# Keep these in step with the comments on Lookups in backend/app/hooks.py.
 DEAL_FIELDS = ("id", "name", "stage", "value", "organization_id", "time_zone", "version")
 ORGANIZATION_FIELDS = ("id", "name", "time_zone")
 
