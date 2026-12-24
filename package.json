@@ -19,7 +19,7 @@
     "check:changes": "uv run python scripts/check_changes.py",
     "check:biome": "biome check --error-on-warnings",
     "check:ruff": "uv run ruff format --check backend scripts && uv run ruff check backend scripts",
-    "check:types": "tsc -p frontend && uv run ty check backend scripts",
+    "check:types": "tsc -p frontend && tsc -p e2e && uv run ty check backend scripts",
     "check:secrets": "gitleaks dir . --redact --no-banner",
     "test:coverage": "npm run test:backend -- --cov && npm run test -w frontend -- --coverage",
     "format": "biome check --write --linter-enabled=false && uv run ruff check --select I --fix backend scripts && uv run ruff format backend scripts"

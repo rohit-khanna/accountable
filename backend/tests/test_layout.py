@@ -1,4 +1,7 @@
-"""Shared code never imports an area, so a new area can be built without the CRM. See docs/specs/data.md."""
+"""Shared code never imports an area, so a new area can be built without the CRM. See docs/specs/data.md.
+
+Only import statements are checked. The code has no imports by name at run time, such as importlib.import_module.
+"""
 
 import ast
 from pathlib import Path

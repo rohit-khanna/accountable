@@ -106,3 +106,5 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 - Build: `layout.test.ts` first exported its helper, and Biome refuses exports from a test file. `npm run check` caught it.
 - Build: the plan missed that the end-to-end tests in `e2e/` import the CRM's types from `frontend/src/types`. `npm run check` doesn't type-check `e2e/`, so I found it by reading the files.
 - Build: `e2e/test-app.mts` still ran `python -m backend.app.seed`. The end-to-end tests caught it.
+- Intent: the intent was committed on `master`, not on a branch. I had put `git switch -c crm-area` in the commands, but didn't say clearly that it mattered when the commit landed on `master`. You noticed it.
+- Finish: the reviewer found that the "Code areas" section called the data table component "tables", which reads like the database tables, and said test helpers may import the CRM when only the frontend allows it. It also asked for a note that the layout tests read only import statements and relative paths.

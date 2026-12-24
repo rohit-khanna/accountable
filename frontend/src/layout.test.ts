@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { expect, test } from 'vitest'
 
 // Shared code never imports an area, so a new area can be built without the CRM. See docs/specs/data.md.
+// Only relative paths are checked, as the frontend has no path aliases.
 const SRC = import.meta.dirname
 const CRM = join(SRC, 'crm')
 // App.tsx puts the app together, and test-utils.tsx makes CRM test data and draws the whole app.
