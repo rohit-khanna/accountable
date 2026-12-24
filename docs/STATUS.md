@@ -87,7 +87,7 @@
 - `npm run dev:test` runs the app with test data at http://localhost:5183, without Supabase.
 - `npm run check` runs every check and test; `npm run check:quick` skips the end-to-end tests; `npm run format` fixes formatting.
 - `npm test` runs every test. Or run one set: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
-- The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and ports 5183, 8010 and 8020, so they can run while `npm run dev` is running.
+- The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and free ports that the computer picks for each run, so they can run while `npm run dev` is running, and in several worktrees at once.
 
 ## Test results
 

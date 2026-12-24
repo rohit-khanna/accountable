@@ -1,7 +1,28 @@
+import { execFileSync } from 'node:child_process'
 import { defineConfig } from '@playwright/test'
 import { SIGNED_IN } from './helpers'
 
-const WEB_PORT = 5183
+const PORT_SETTINGS = ['E2E_WEB_PORT', 'E2E_API_PORT', 'E2E_AUTH_PORT']
+// Asks the OS for free ports, holding them all at once so that they differ from each other.
+const FIND_FREE_PORTS = `
+const net = require('node:net')
+const servers = Array.from({ length: ${PORT_SETTINGS.length} }, () => net.createServer().listen(0, '127.0.0.1'))
+Promise.all(servers.map((s) => new Promise((ready) => s.on('listening', ready)))).then(() => {
+  console.log(servers.map((s) => s.address().port).join(' '))
+  for (const s of servers) s.close()
+})`
+
+/**
+ * Each run uses free ports, so that test runs in several worktrees don't use each other's app. The workers and the
+ * test app inherit them, and the workers load this file again, so the ports are chosen only once.
+ */
+if (!process.env.E2E_WEB_PORT) {
+  const ports = execFileSync(process.execPath, ['-e', FIND_FREE_PORTS], { encoding: 'utf-8' }).trim().split(' ')
+  PORT_SETTINGS.forEach((name, i) => {
+    process.env[name] = ports[i]
+  })
+}
+const WEB_PORT = process.env.E2E_WEB_PORT
 const STARTUP_TIMEOUT_MS = 60_000
 const SMALL_SCREENS = 'mobile.spec.ts'
 const small = (width: number, height: number) => ({

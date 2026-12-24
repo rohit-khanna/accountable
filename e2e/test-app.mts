@@ -9,17 +9,18 @@ import concurrently from 'concurrently'
  */
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DATABASE = 'data/test.db'
-const WEB_PORT = 5183
-const API_PORT = 8010
-const AUTH_PORT = 8020
+// The end-to-end tests pass ports of their own. On its own, as for ui-check, the app uses these fixed ones.
+const WEB_PORT = process.env.E2E_WEB_PORT ?? '5183'
+const API_PORT = process.env.E2E_API_PORT ?? '8010'
+const AUTH_PORT = process.env.E2E_AUTH_PORT ?? '8020'
 
 const env = {
   ...process.env,
   DATABASE_URL: `sqlite:///${DATABASE}`,
   SUPABASE_URL: `http://127.0.0.1:${AUTH_PORT}`,
   SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
-  API_PORT: String(API_PORT),
-  WEB_PORT: String(WEB_PORT),
+  API_PORT,
+  WEB_PORT,
 }
 
 rmSync(path.join(ROOT, DATABASE), { force: true })

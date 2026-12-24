@@ -18,7 +18,6 @@ export const TEST_EMAIL = 'jane.doe@example.com'
 export const OTHER_EMAIL = 'omar@example.com'
 /** The stand-in for Supabase Auth signs in any example.com email with this password. */
 const TEST_PASSWORD = 'test-password'
-const AUTH_URL = 'http://127.0.0.1:8020/auth/v1'
 const THIS_COMPUTER = ['127.0.0.1', 'localhost']
 
 /** Blocks any request to another computer, and returns the addresses asked for. */
@@ -36,7 +35,9 @@ async function keepLocal(context: BrowserContext): Promise<string[]> {
 
 /** Calls the backend signed in as a person, without a page. */
 export async function requestAs(playwright: PlaywrightWorkerArgs['playwright'], email: string, baseURL?: string) {
-  const response = await fetch(`${AUTH_URL}/token?grant_type=password`, {
+  // Read here, not when this file loads: the config imports it before it chooses the ports.
+  const authUrl = `http://127.0.0.1:${process.env.E2E_AUTH_PORT}/auth/v1`
+  const response = await fetch(`${authUrl}/token?grant_type=password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password: TEST_PASSWORD }),

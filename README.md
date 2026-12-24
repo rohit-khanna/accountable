@@ -49,7 +49,7 @@ Add each person in Supabase, under Authentication, then Users.
 
 `npm run dev` works on the same records as the deployed app.
 
-The tests never touch Supabase and don't need `.env`. The end-to-end tests use their own database (`data/test.db`) and ports 5183, 8010 and 8020, so they can run while `npm run dev` is running. To use Edge instead of Chrome: `E2E_CHANNEL=msedge npm run test:e2e`.
+The tests never touch Supabase and don't need `.env`. The end-to-end tests use their own database (`data/test.db`) and free ports that the computer picks for each run, so they can run while `npm run dev` is running, and in several worktrees at once. To use Edge instead of Chrome: `E2E_CHANNEL=msedge npm run test:e2e`.
 
 ## Deploy
 
