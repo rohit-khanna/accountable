@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { PlusIcon } from '../../components/Icons'
+import { usePanels } from '../../components/Panels'
 import { Detail, NotFound, RecordHeader } from '../../components/RecordPage'
 import { money } from '../../lib/format'
 import { api } from '../api'
@@ -19,6 +20,7 @@ export default function OrganizationPage() {
   })
   const { zones } = useLookups()
   const [dialog, setDialog] = useState<ReactNode>(null)
+  const { organizationPanels } = usePanels()
   const close = () => setDialog(null)
   if (isError) return <NotFound what="organization" />
   if (!data) return <p className="loading">Loading...</p>
@@ -119,6 +121,11 @@ export default function OrganizationPage() {
               </ul>
             )}
           </section>
+          {organizationPanels.map((Panel, i) => (
+            // The list never changes while the app runs, so its order is a steady key.
+            // biome-ignore lint/suspicious/noArrayIndexKey: see above
+            <Panel key={i} organization={data} />
+          ))}
         </div>
         <section className="panel">
           <h2 className="ph">Timeline</h2>

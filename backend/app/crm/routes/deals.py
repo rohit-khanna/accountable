@@ -4,6 +4,7 @@ from sqlalchemy import Connection, bindparam, delete, func, insert, or_, select,
 from ... import checks, timezones
 from ...auth import CurrentUser
 from ...db import DbConn
+from ...hooks import hooks
 from ...records import ApiError, check_version, not_found, now_naive, save_change
 from .. import rules
 from ..records import add_entry, deal_list, deal_timeline, get_contact, get_deal
@@ -104,6 +105,22 @@ def _move(
     add_entry(conn, f"Moved from {labels[deal['stage']]} to {labels[new_stage]}", person, deal_id=deal["id"])
     if new_stage == "won":
         _make_customer(conn, after["main_contact_id"], after["name"], person)
+    if not rules.is_open(new_stage):
+        hooks.close_deal(conn, dict(deal), person)
+
+
+def lock_deal(conn: Connection, deal_id: int) -> None:
+    """Hold one deal until the request is saved, for another area that checks a rule on it."""
+    conn.execute(select(deals.c.id).where(deals.c.id == deal_id).with_for_update())
+
+
+def move_open_deal(conn: Connection, deal_id: int, stage: str, person: str, edits: dict | None = None) -> None:
+    """Move an open deal for another area, by the same rules as the board. A closed deal is refused."""
+    _lock(conn, stage, deal_id)
+    deal = _row(conn, deal_id)
+    if rules.move_kind(deal["stage"], stage) != "move":
+        raise _refusal(deal, stage)
+    _move(conn, deal, stage, person, edits=edits)
 
 
 def _reopen(conn: Connection, deal, new_stage: str, person: str, values: DealIn | None) -> int:
@@ -220,6 +237,7 @@ def update_deal(deal_id: int, body: DealEdit, conn: DbConn, person: CurrentUser)
     # when the stage changed, or no change otherwise.
     if body.probability is not None:
         edits["probability"] = body.probability
+    hooks.check(hooks.deal_checks, conn, dict(deal), {**deal, **edits, "stage": body.stage})
     if kind == "move":
         _move(conn, deal, body.stage, person, edits=edits, version=body.version)
     else:
@@ -264,13 +282,16 @@ def _preview(conn: Connection, deal_id: int) -> dict:
 
 @router.get("/{deal_id}/delete-preview")
 def delete_preview(deal_id: int, conn: DbConn):
-    _row(conn, deal_id)
-    return _preview(conn, deal_id)
+    deal = _row(conn, deal_id)
+    blocked = hooks.why_blocked(conn, "deal", deal_id, deal["name"])
+    # Only there when something blocks the delete, so the reply is as it was before other areas could block it.
+    return {**_preview(conn, deal_id), **({"blocked": blocked} if blocked else {})}
 
 
 @router.delete("/{deal_id}")
 def delete_deal(deal_id: int, conn: DbConn, person: CurrentUser):
-    _row(conn, deal_id)
+    deal = _row(conn, deal_id)
+    hooks.refuse_blocked_delete(conn, "deal", deal_id, deal["name"])
     unlink_reopened(conn, deal_id, person)
     conn.execute(delete(deals).where(deals.c.id == deal_id))
     return {"ok": True}

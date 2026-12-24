@@ -407,9 +407,13 @@ The second migration needs one test changed: `test_postgres_tables_match_the_one
 4. Add the calls to the area's `api.ts`, then a form, a dialog using `useSave`, the pages, and the routes in `App.tsx`.
 5. Add it to the area's links, to `DeleteDialog`, and to the area's search groups if people should find it.
 
-A new business area, such as invoices, gets a folder of its own beside `crm/`, `products/` and `company/` in `backend/app/` and `frontend/src/`. It imports shared code and never another area. Only `main.py`, `commands.py` and `App.tsx` import it: they add its routes, its search groups, its links, its user menu items and its sample data.
+A new business area gets a folder of its own beside `crm/`, `products/`, `company/` and `money/` in `backend/app/` and `frontend/src/`. It imports shared code and never another area. Only `main.py`, `commands.py` and `App.tsx` import it: they add its routes, its search groups, its links, its user menu items and its sample data.
 
 `company/` holds the company settings: one row that always exists, created by its migration. It has only `GET` and `PUT` routes, and `npm run empty` puts its defaults back instead of leaving it empty.
+
+Areas work together through `backend/app/hooks.py`, never by importing each other. Each area's `offer.py` fills in `hooks.lookups` with the data and actions it offers: a deal, an organization, an active product, the company settings, moving and locking a deal, and adding a timeline entry. Other areas can block an organization's or deal's delete, hear when a deal closes, and refuse a deal or organization save. On the frontend, `components/Panels.tsx` lets them add panels to the deal and organization pages and to the dashboard's Money section.
+
+`money/` holds what quotes, invoices and bills share: amounts (`amounts.py`), lines that keep a product as it was (`lines.py`), document numbers (`numbers.py`), the totals route, and the document drawn as a preview (`DocumentPreview.tsx`) and as a PDF (`pdf.py`, with fpdf2 and the brand fonts in `money/fonts/`). Each feature fills in only its own `quotes/`, `invoices/` or `bills/` folder: a `feature.py` and a `feature.tsx` list its routes, Money menu pages, search groups, panels, hooks, tables and sample data, and `money/plug_in.py` and `money/features.ts` hand them to the app. The Money menu and the dashboard's Money section stay hidden until a feature adds a page or a panel.
 
 ### Add an outside service
 

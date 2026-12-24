@@ -4,6 +4,7 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 from ... import checks
 from ...auth import CurrentUser
 from ...db import DbConn
+from ...hooks import hooks
 from ...records import ApiError, change_marks, check_version, now_naive, save_change
 from .. import rules
 from ..records import add_entry, contact_list, deal_list, get_organization, organization_list, organization_timeline
@@ -58,9 +59,11 @@ def create_organization(body: OrganizationIn, conn: DbConn, person: CurrentUser)
 
 @router.put("/{org_id}")
 def update_organization(org_id: int, body: OrganizationEdit, conn: DbConn, person: CurrentUser):
-    check_version(conn, get_organization(conn, org_id), body.version, get_organization)
+    org = get_organization(conn, org_id)
+    check_version(conn, org, body.version, get_organization)
     _check_unique(conn, body.name, org_id)
     values = {**body.model_dump(exclude={"version"}), "name_key": checks.normalize_key(body.name)}
+    hooks.check(hooks.organization_checks, conn, org, {**org, **values})
     save_change(conn, organizations, org_id, person, values, get_organization, body.version)
     return get_organization(conn, org_id)
 
@@ -79,13 +82,16 @@ def _preview(conn: Connection, org_id: int) -> dict:
 
 @router.get("/{org_id}/delete-preview")
 def delete_preview(org_id: int, conn: DbConn):
-    get_organization(conn, org_id)
-    return _preview(conn, org_id)
+    org = get_organization(conn, org_id)
+    blocked = hooks.why_blocked(conn, "organization", org_id, org["name"])
+    # Only there when something blocks the delete, so the reply is as it was before other areas could block it.
+    return {**_preview(conn, org_id), **({"blocked": blocked} if blocked else {})}
 
 
 @router.delete("/{org_id}")
 def delete_organization(org_id: int, conn: DbConn, person: CurrentUser):
     org = get_organization(conn, org_id)
+    hooks.refuse_blocked_delete(conn, "organization", org_id, org["name"])
     for contact_id in conn.execute(select(contacts.c.id).where(contacts.c.organization_id == org_id)).scalars():
         add_entry(conn, f"Organization {org['name']} was deleted", person, contact_id=contact_id)
     conn.execute(

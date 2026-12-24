@@ -1,6 +1,6 @@
 import type { SearchGroup } from '../components/SearchBox'
+import { formatPrice } from '../lib/cents'
 import { ArchivedChip } from './components/Chips'
-import { formatPrice } from './lib/price'
 import type { ProductSearchResult } from './types'
 
 /** A product's name with its price, and the chip on the right if it is archived. */

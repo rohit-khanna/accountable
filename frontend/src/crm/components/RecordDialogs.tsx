@@ -146,6 +146,12 @@ export type DeleteTarget =
   | { kind: 'deal'; record: Deal }
   | { kind: 'activity'; record: Entry }
 
+/** What the delete dialog is told: counts of linked records, and why it can't be deleted, if another area stops it. */
+interface DeletePreview {
+  counts: Record<string, number>
+  blocked?: string
+}
+
 function deleteText(target: DeleteTarget, preview: Record<string, number> | undefined): string {
   if (target.kind === 'activity') return 'This activity is deleted for good.'
   if (!preview) return 'Checking what is linked to it...'
@@ -188,6 +194,15 @@ function deleteTitle(target: DeleteTarget): string {
 /** The day an entry happened, in its zone ("2026-12-10"). */
 const localDay = (e: Entry) => toLocalInput(e.happened_at, e.time_zone).slice(0, 10)
 
+type PreviewReply = { blocked?: string } & { [count: string]: number | string | undefined }
+
+function loadPreview({ kind, record }: DeleteTarget): Promise<PreviewReply> {
+  if (kind === 'organization') return api.organizationPreview(record.id)
+  if (kind === 'contact') return api.contactPreview(record.id)
+  if (kind === 'deal') return api.dealPreview(record.id)
+  return Promise.resolve({})
+}
+
 /** Asks before a delete and says what happens to linked records, with counts. */
 export function DeleteDialog({
   target,
@@ -203,14 +218,11 @@ export function DeleteDialog({
   const { kind, record } = target
   const preview = useQuery({
     queryKey: ['delete-preview', kind, record.id],
-    queryFn: (): Promise<Record<string, number>> =>
-      kind === 'organization'
-        ? api.organizationPreview(record.id)
-        : kind === 'contact'
-          ? api.contactPreview(record.id)
-          : kind === 'deal'
-            ? api.dealPreview(record.id)
-            : Promise.resolve({}),
+    queryFn: async (): Promise<DeletePreview> => {
+      const { blocked, ...counts } = await loadPreview(target)
+      // Every field but blocked is a count.
+      return { counts: counts as Record<string, number>, blocked }
+    },
     gcTime: 0,
   })
   return (
@@ -218,7 +230,8 @@ export function DeleteDialog({
       open
       danger
       title={deleteTitle(target)}
-      description={deleteText(target, preview.data)}
+      description={deleteText(target, preview.data?.counts)}
+      blocked={preview.data?.blocked}
       confirmLabel="Delete"
       onCancel={onClose}
       onConfirm={async () => {

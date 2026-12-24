@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatPrice, PRICE_MESSAGE, parsePrice, priceInput, TOO_HIGH_MESSAGE } from './price'
+import { formatPrice, PRICE_MESSAGE, parsePrice, priceInput, TOO_HIGH_MESSAGE } from './cents'
 
 test('a price always shows its cents', () => {
   expect(formatPrice(4950)).toBe('$49.50')

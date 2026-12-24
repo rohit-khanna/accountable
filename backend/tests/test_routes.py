@@ -23,6 +23,7 @@ ROUTES = [
     "GET /api/deals/{deal_id}/delete-preview",
     "POST /api/deals/{deal_id}/move",
     "POST /api/deals/{deal_id}/reopen",
+    "POST /api/money/totals",
     "GET /api/organizations",
     "POST /api/organizations",
     "DELETE /api/organizations/{org_id}",

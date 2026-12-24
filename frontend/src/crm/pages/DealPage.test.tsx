@@ -90,3 +90,19 @@ test('deleting the deal goes back to the list', async () => {
   await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
   expect(await screen.findByRole('heading', { name: 'Deals', level: 1 })).toBeInTheDocument()
 })
+
+test('a deal another area stops from being deleted says why and offers only Close', async () => {
+  const reason = "Acme renewal can't be deleted, because it has 1 quote."
+  const { sent } = fakeApi({
+    'GET /deals/10': detail,
+    'GET /deals/10/delete-preview': { activities: 1, reopened: 0, blocked: reason },
+  })
+  const { user } = renderApp('/deals/10')
+  await user.click(await screen.findByRole('button', { name: 'Delete Acme renewal' }))
+  const confirm = screen.getByRole('alertdialog')
+  expect(await within(confirm).findByText(reason)).toBeInTheDocument()
+  expect(within(confirm).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  await user.click(within(confirm).getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  expect(sent('DELETE', '/deals/10')).toEqual([])
+})

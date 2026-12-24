@@ -25,7 +25,9 @@ export const api = {
   updateOrganization: (id: number, body: OrganizationInput, version: number | null) =>
     edit<Organization>(`/organizations/${id}`, body, version),
   organizationPreview: (id: number) =>
-    get<{ contacts: number; deals: number; activities: number }>(`/organizations/${id}/delete-preview`),
+    get<{ contacts: number; deals: number; activities: number; blocked?: string }>(
+      `/organizations/${id}/delete-preview`,
+    ),
   deleteOrganization: (id: number) => request('DELETE', `/organizations/${id}`),
 
   contacts: () => get<Contact[]>('/contacts'),
@@ -44,7 +46,8 @@ export const api = {
     request<Deal>('POST', `/deals/${id}/move`, { stage, index: index ?? null }),
   reopenDeal: (id: number, stage: Stage, values?: DealInput) =>
     request<Deal>('POST', `/deals/${id}/reopen`, { stage, values: values ?? null }),
-  dealPreview: (id: number) => get<{ activities: number; reopened: number }>(`/deals/${id}/delete-preview`),
+  dealPreview: (id: number) =>
+    get<{ activities: number; reopened: number; blocked?: string }>(`/deals/${id}/delete-preview`),
   deleteDeal: (id: number) => request('DELETE', `/deals/${id}`),
 
   createActivity: (body: ActivityInput) => request<Entry>('POST', '/activities', body),

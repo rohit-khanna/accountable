@@ -3,10 +3,10 @@ import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import DataTable, { type Column } from '../../components/DataTable'
 import PageTitle from '../../components/PageTitle'
+import { formatPrice } from '../../lib/cents'
 import { api } from '../api'
 import { ArchivedChip } from '../components/Chips'
 import { ProductDialog, useArchive } from '../components/ProductDialogs'
-import { formatPrice } from '../lib/price'
 import type { Product } from '../types'
 
 const name = (p: Product) => (

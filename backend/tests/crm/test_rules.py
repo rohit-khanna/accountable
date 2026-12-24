@@ -95,9 +95,3 @@ def test_late_depends_on_zone():
     planned = date(2026, 12, 10)
     assert not rules.is_late("new", planned, timezones.today_in("America/New_York", now))
     assert rules.is_late("new", planned, timezones.today_in("Asia/Tokyo", now))
-
-
-def test_last_months():
-    months = rules.last_months(date(2026, 2, 15))
-    assert len(months) == 12
-    assert months[0] == "2025-03" and months[-1] == "2026-02"

@@ -57,9 +57,9 @@ def test_late_reopened_and_closed_spread(conn):
     ]
     assert len(late) >= 1
     assert any(d["reopened_from_id"] for d in data["deals"])
-    won_months = {rules.month_key(d["actual_close_date"]) for d in data["deals"] if d["stage"] == "won"}
+    won_months = {timezones.month_key(d["actual_close_date"]) for d in data["deals"] if d["stage"] == "won"}
     assert len(won_months) == 12
-    assert rules.month_key(timezones.today_in(DEFAULT_ZONE, NOW)) in won_months
+    assert timezones.month_key(timezones.today_in(DEFAULT_ZONE, NOW)) in won_months
     future = [
         d
         for d in data["deals"]

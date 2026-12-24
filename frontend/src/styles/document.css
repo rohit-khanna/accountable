@@ -1,0 +1,104 @@
+/* Money: a quote or invoice as the customer sees it. It is white paper in both modes, as it prints,
+   so its colors are fixed rather than taken from the theme. */
+.doc {
+  --doc-ink: #073b4c;
+  --doc-muted: #46656f;
+  --doc-accent: #036b50;
+  --doc-mark: #a7324e;
+  --doc-rule: #cdd8db;
+  --doc-line: #e3eaec;
+  position: relative;
+  max-width: 595px;
+  background: #fff;
+  color: var(--doc-ink);
+  border-radius: 6px;
+  padding: 40px 44px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.doc-head,
+.doc-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.doc-company {
+  font-weight: 700;
+  font-size: 15px;
+}
+.doc-address,
+.doc-desc,
+.doc-foot {
+  color: var(--doc-muted);
+  white-space: pre-line;
+}
+.doc-title {
+  text-align: right;
+}
+.doc-kind {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--doc-accent);
+}
+.doc-label {
+  color: var(--doc-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.doc-mark {
+  position: absolute;
+  top: 150px;
+  right: 60px;
+  transform: rotate(-12deg);
+  border: 3px solid var(--doc-mark);
+  color: var(--doc-mark);
+  font-weight: 700;
+  font-size: 26px;
+  padding: 4px 14px;
+  border-radius: 8px;
+  letter-spacing: 0.08em;
+}
+.doc-lines {
+  width: 100%;
+  border-collapse: collapse;
+}
+.doc-lines th {
+  text-align: left;
+  font-size: 11px;
+  color: var(--doc-muted);
+  font-weight: 600;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--doc-rule);
+}
+.doc-lines td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--doc-line);
+  vertical-align: top;
+}
+.doc-lines .r {
+  text-align: right;
+}
+.doc-totals {
+  margin-left: auto;
+  width: 230px;
+  margin-top: 14px;
+}
+.doc-totals > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.doc-totals .doc-grand {
+  font-weight: 700;
+  font-size: 14px;
+  border-top: 2px solid var(--doc-ink);
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.doc-foot {
+  margin-top: 30px;
+  font-size: 11px;
+}

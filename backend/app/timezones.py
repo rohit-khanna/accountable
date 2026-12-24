@@ -54,3 +54,24 @@ def utc_iso(value: datetime | None) -> str | None:
 def local_date(value: datetime, zone: str | None) -> date:
     """The date of a stored (naive UTC) time in a zone."""
     return value.replace(tzinfo=UTC).astimezone(ZoneInfo(zone_or_default(zone))).date()
+
+
+def has_passed(day: date, zone: str | None, now: datetime | None = None) -> bool:
+    """Whether a date is over in a zone. Something due today has not passed: it passes the day after."""
+    return day < today_in(zone, now)
+
+
+def month_key(day: date) -> str:
+    return f"{day.year:04d}-{day.month:02d}"
+
+
+def last_months(today: date, count: int = 12) -> list[str]:
+    """Month keys, oldest first, ending with today's month."""
+    year, month = today.year, today.month
+    keys = []
+    for _ in range(count):
+        keys.append(f"{year:04d}-{month:02d}")
+        month -= 1
+        if month == 0:
+            year, month = year - 1, 12
+    return list(reversed(keys))

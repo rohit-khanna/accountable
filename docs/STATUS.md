@@ -163,6 +163,8 @@
 
 - Harness improved after products (`docs/IMPROVE.md`). Old paths of moved code were left in the docs for the second time (the blueprint, after the CRM area left them in `e2e/`), so `AGENTS.md` now says to search the whole repo for a moved file's old path. The review found nothing blocking. ui-check found the products spec asking for buttons in the phone list, which no list has, and prices not in JetBrains Mono there and in search; both are fixed.
 
+- Money foundation built, following `docs/changes/money-foundation/plan.md`, so quotes, invoices and bills can be built at the same time, each in its own folder. The app looks the same: the Money menu and the dashboard's Money section stay hidden until a feature adds a page or a panel. Areas now work together through shared hooks (`backend/app/hooks.py` and `frontend/src/components/Panels.tsx`), and the new `money` area holds amounts, document numbers, lines, the totals route and one document drawn as a preview and a PDF (fpdf2). The cents helpers moved to `frontend/src/lib/cents.ts`, and the 12-month helpers to `backend/app/timezones.py`.
+
 ## Next
 
 - Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.

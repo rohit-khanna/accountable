@@ -12,6 +12,7 @@ from sqlalchemy import Connection, delete
 from .company import sample_data as company_sample_data
 from .crm import sample_data as crm_sample_data
 from .db import get_engine, metadata, migrate
+from .money import sample_data as money_sample_data
 from .products import sample_data as products_sample_data
 from .sample import confirm_wipe
 from .settings import database_url
@@ -20,10 +21,13 @@ WHAT_IS_DELETED = "This deletes every organization, contact, deal, activity and 
 
 
 def seed(conn: Connection, now: datetime | None = None) -> None:
-    """Replace every area's records with its sample data."""
+    """Replace every area's records with its sample data. Money's records point at the others', so they are
+    cleared first and loaded last."""
+    money_sample_data.clear(conn)
     crm_sample_data.seed(conn, now)
     products_sample_data.seed(conn, now)
     company_sample_data.seed(conn, now)
+    money_sample_data.seed(conn, now)
 
 
 def empty(conn: Connection) -> None:

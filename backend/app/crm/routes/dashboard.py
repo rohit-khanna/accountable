@@ -22,7 +22,7 @@ def _months_back(day: date, today: date) -> int:
 @router.get("/dashboard")
 def dashboard(conn: DbConn):
     today = timezones.today_in(DEFAULT_ZONE)
-    month_keys = rules.last_months(today)
+    month_keys = timezones.last_months(today)
 
     rows = (
         conn.execute(

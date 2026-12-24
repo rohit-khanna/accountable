@@ -61,3 +61,9 @@ test('on a phone, every link keeps its name, and a button opens and closes the s
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   expect(opener).toHaveFocus()
 })
+
+test('the Money menu is hidden while no money page is built', () => {
+  fakeApi({})
+  renderApp('/nowhere')
+  expect(screen.queryByRole('button', { name: 'Money' })).not.toBeInTheDocument()
+})

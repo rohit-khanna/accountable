@@ -87,19 +87,3 @@ def follow_up_state(follow_up_date: date | None, done: bool, today: date) -> str
 
 def expected_revenue(value: int, probability: int) -> int:
     return (value * probability + 50) // 100
-
-
-def month_key(day: date) -> str:
-    return f"{day.year:04d}-{day.month:02d}"
-
-
-def last_months(today: date, count: int = 12) -> list[str]:
-    """Month keys, oldest first, ending with today's month."""
-    year, month = today.year, today.month
-    keys = []
-    for _ in range(count):
-        keys.append(f"{year:04d}-{month:02d}")
-        month -= 1
-        if month == 0:
-            year, month = year - 1, 12
-    return list(reversed(keys))

@@ -1,5 +1,6 @@
+import * as Menu from '@radix-ui/react-dropdown-menu'
 import type { ComponentType, ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { usePhone } from '../lib/narrow'
 import { type IconProps, Logo } from './Icons'
 import Today from './Today'
@@ -20,15 +21,52 @@ export interface MenuLink {
   Icon: ComponentType<IconProps>
 }
 
-/** The page shell. Each area gives it its links, its menu items and the search box, so the shell names no area. */
+/** A menu in the top bar after the links, such as Money, which opens a list of an area's pages. */
+export interface NavMenu {
+  label: string
+  Icon: ComponentType<IconProps>
+  links: MenuLink[]
+}
+
+/** A menu that looks like a link, and is highlighted while one of its pages is open. One with no pages isn't drawn. */
+function NavMenuButton({ label, Icon, links }: NavMenu) {
+  const { pathname } = useLocation()
+  if (links.length === 0) return null
+  const on = links.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+  return (
+    <Menu.Root modal={false}>
+      <Menu.Trigger className={`nav-a${on ? ' on' : ''}`} aria-label={label}>
+        <Icon size={18} />
+        <span data-label={label}>{label}</span>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content className="menu" align="start" sideOffset={6}>
+          {links.map(({ to, label: linkLabel, Icon: LinkIcon }) => (
+            <Menu.Item key={to} asChild className="menu-item">
+              <Link to={to}>
+                <LinkIcon size={16} />
+                {linkLabel}
+              </Link>
+            </Menu.Item>
+          ))}
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
+
+/** The page shell. Each area gives it its links, its menus, its user menu items and the search box,
+ * so the shell names no area. */
 export default function Layout({
   email,
   links,
+  menus = [],
   menuLinks,
   search,
 }: {
   email: string
   links: NavItem[]
+  menus?: NavMenu[]
   menuLinks: MenuLink[]
   search: ReactNode
 }) {
@@ -46,6 +84,9 @@ export default function Layout({
               <Icon size={18} />
               <span data-label={label}>{label}</span>
             </NavLink>
+          ))}
+          {menus.map((menu) => (
+            <NavMenuButton key={menu.label} {...menu} />
           ))}
         </nav>
         {search}

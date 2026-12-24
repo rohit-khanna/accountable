@@ -7,12 +7,23 @@ interface Props {
   description: ReactNode
   confirmLabel: string
   danger?: boolean
+  /** Why it can't be done. The dialog then shows this instead of the description, and only a Close button. */
+  blocked?: string
   onConfirm: () => unknown
   onCancel: () => void
 }
 
 /** Asks before something that can't be undone: deletes and reopening. */
-export default function ConfirmDialog({ open, title, description, confirmLabel, danger, onConfirm, onCancel }: Props) {
+export default function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  danger,
+  blocked,
+  onConfirm,
+  onCancel,
+}: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,15 +45,22 @@ export default function ConfirmDialog({ open, title, description, confirmLabel, 
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="dialog narrow" role="alertdialog">
           <Dialog.Title>{title}</Dialog.Title>
-          <Dialog.Description className="desc">{description}</Dialog.Description>
+          <Dialog.Description className="desc">{blocked ?? description}</Dialog.Description>
           {error && <p className="form-error">{error}</p>}
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={onCancel}>
-              Cancel
+              {blocked ? 'Close' : 'Cancel'}
             </button>
-            <button type="button" className={`btn ${danger ? 'danger' : 'primary'}`} onClick={confirm} disabled={busy}>
-              {confirmLabel}
-            </button>
+            {!blocked && (
+              <button
+                type="button"
+                className={`btn ${danger ? 'danger' : 'primary'}`}
+                onClick={confirm}
+                disabled={busy}
+              >
+                {confirmLabel}
+              </button>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

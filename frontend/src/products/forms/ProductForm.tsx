@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { errorsFrom, Field, FormButtons, invalid } from '../../components/FormDialog'
-import { parsePrice, priceInput } from '../lib/price'
+import { parsePrice, priceInput } from '../../lib/cents'
 import type { Product, ProductInput } from '../types'
 
 interface Props {

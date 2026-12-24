@@ -147,3 +147,15 @@ The money area is one code area, `money`, with a folder for each feature. What o
   - The order of the sample data was not set.
   - The success criteria didn't cover every shared piece, didn't say quotes and invoices count separately, and "looks like its preview" couldn't be tested.
   - A few constraints were vague, and the list of spec files was incomplete.
+- Build: the delete preview first always carried `blocked`, which would have changed the existing preview tests. It now carries it only when something blocks, and as the whole message, so the backend and the dialog share one wording.
+- Build: `npm run seed` would have failed once money had records, since the CRM and products replace theirs first and money's records point at them. Each feature now lists its tables, and money clears them before the others load. `npm run empty` deletes the counters too, and the first number after it starts the counter again, so `test_commands.py` didn't change.
+- Build: `test_routes.py` lists every route the app answers, so it gained `POST /api/money/totals`. This is an existing test that changed for a reason other than moved code.
+- Build: the example path in `layout.test.ts` stays `../lib/price`. It is a made-up file in the products area, not the moved one.
+- Build: the person chose to drop `e2e/money.spec.ts`, since it would need test-only code in the frontend build. `money/feature.test.tsx` covers the menu with a test feature, and whether the menu fits at 375, 768 and 1280 px is checked by eye and by `ui-check` once quotes adds a real page.
+- Build: the chips use color pairs that the contrast check already covers, so no new tokens or pairs were needed.
+- Build: Biome found the document's table styles less specific than `table.data` in `brand.css`. The document's styles are now in `frontend/src/styles/document.css`, which `DocumentPreview.tsx` imports.
+- Build: the PDF fonts were converted from the `@fontsource` files already installed, using fontTools, rather than downloaded.
+- Build: `money/features.ts` and the feature files imported each other. The `MoneyFeature` type moved to `money/feature.ts`.
+- Build: a `vi.mock` factory can't use JSX, since it runs before the file's imports. The test feature uses `createElement`.
+- Build: ty refused keyword arguments passed through `**` to fpdf2's `multi_cell`. `_text` now names them.
+- Build: the backend and frontend document tests each keep their own sample with the same values, as the frontend can't read the backend's test files.

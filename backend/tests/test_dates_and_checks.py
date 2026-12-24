@@ -87,3 +87,25 @@ def test_naive_time_is_read_in_the_zone():
     assert timezones.to_utc_naive(datetime(2026, 12, 10, 9, 0), "America/New_York") == datetime(2026, 12, 10, 14, 0)
     assert timezones.to_utc_naive(datetime(2026, 12, 10, 9, 0), "Asia/Kolkata") == datetime(2026, 12, 10, 3, 30)
     assert timezones.utc_iso(datetime(2026, 12, 10, 14, 0)) == "2026-12-10T14:00:00Z"
+
+
+def test_last_months():
+    months = timezones.last_months(date(2026, 2, 15))
+    assert len(months) == 12
+    assert months[0] == "2025-03" and months[-1] == "2026-02"
+
+
+@pytest.mark.parametrize(
+    ("zone", "now", "passed"),
+    [
+        # 23:30 on Dec 9 in New York is Dec 10 in Sydney, so Dec 9 has passed there.
+        ("Australia/Sydney", utc(2026, 12, 10, 4, 30), True),
+        ("America/New_York", utc(2026, 12, 10, 4, 30), False),
+        # 13:30 on Dec 10 in UTC is still 3:30 on Dec 10 in Honolulu.
+        ("Pacific/Honolulu", utc(2026, 12, 10, 13, 30), False),
+        ("Pacific/Honolulu", utc(2026, 12, 11, 10, 30), True),
+    ],
+)
+def test_a_date_has_passed_the_day_after_it(zone, now, passed):
+    day = date(2026, 12, 9) if zone != "Pacific/Honolulu" else date(2026, 12, 10)
+    assert timezones.has_passed(day, zone, now) is passed

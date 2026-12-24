@@ -10,12 +10,17 @@ from .auth import current_user
 from .commands import seed
 from .company import routes as company
 from .company import schemas as company_schemas
+from .company.offer import offer as company_offer
 from .crm import schemas as crm_schemas
+from .crm.offer import offer as crm_offer
 from .crm.routes import activities, contacts, dashboard, deals, organizations
 from .crm.sample_data import is_new_database
 from .crm.search import SEARCH_GROUPS as CRM_SEARCH_GROUPS
+from .hooks import hooks
+from .money import plug_in as money
 from .products import routes as products
 from .products import schemas as products_schemas
+from .products.offer import offer as products_offer
 from .products.search import SEARCH_GROUPS as PRODUCTS_SEARCH_GROUPS
 from .records import ApiError
 from .search import search_router
@@ -23,7 +28,19 @@ from .timezones import DEFAULT_ZONE, ZONES
 from .web import add_frontend
 
 # The friendly message for each field that pydantic checks itself, from every area.
-FRIENDLY = {**checks.FRIENDLY, **crm_schemas.FRIENDLY, **products_schemas.FRIENDLY, **company_schemas.FRIENDLY}
+FRIENDLY = {
+    **checks.FRIENDLY,
+    **crm_schemas.FRIENDLY,
+    **products_schemas.FRIENDLY,
+    **company_schemas.FRIENDLY,
+    **money.friendly(),
+}
+
+# Each area offers the others its data, and the money features plug in. See backend/app/hooks.py.
+crm_offer(hooks)
+products_offer(hooks)
+company_offer(hooks)
+money.plug_in(hooks)
 
 # Postgres error codes that start with this mean two transactions blocked each other.
 ROLLBACK_CLASS = "40"
@@ -90,10 +107,11 @@ for router in (
     dashboard.router,
     products.router,
     company.router,
+    *money.routers(),
 ):
     api.include_router(router)
 # The groups of search results, in the order the search box shows them.
-api.include_router(search_router({**CRM_SEARCH_GROUPS, **PRODUCTS_SEARCH_GROUPS}))
+api.include_router(search_router({**CRM_SEARCH_GROUPS, **PRODUCTS_SEARCH_GROUPS, **money.search_groups()}))
 
 
 @api.get("/time-zones")

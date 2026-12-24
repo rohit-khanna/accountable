@@ -1458,3 +1458,55 @@ table.data td.row-actions .btn {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* Money: status chips. Each uses a color pair the contrast check already covers. */
+.chip.good {
+  background: var(--green);
+  color: var(--midnight);
+}
+.chip.due {
+  background: var(--mari);
+  color: var(--midnight);
+}
+.chip.part {
+  background: var(--stage-proposal);
+  color: var(--midnight);
+}
+.chip.closed {
+  background: var(--lost-header);
+  color: var(--lost-header-text);
+}
+
+/* Money: the dashboard's section, below both columns and across the full width. */
+.money-section {
+  margin-top: 24px;
+}
+.money-h {
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+.money-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Money: the totals above a list. */
+.totals-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+.totals-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.totals-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+.totals-note {
+  color: var(--muted);
+  font-size: 12px;
+}

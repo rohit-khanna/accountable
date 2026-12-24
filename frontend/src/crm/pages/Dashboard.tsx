@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import PageTitle from '../../components/PageTitle'
+import { usePanels } from '../../components/Panels'
 import Today from '../../components/Today'
 import { formatDate, formatDateTime, money, moneyShort, monthName, plural } from '../../lib/format'
 import { usePhone } from '../../lib/narrow'
@@ -48,6 +49,7 @@ function useChartColors() {
 export default function Dashboard() {
   const { data, isFetching } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard })
   const phone = usePhone()
+  const { dashboardPanels } = usePanels()
   if (!data) return <p className="loading">Loading the dashboard...</p>
   const last = monthName(data.months[LAST_MONTH].month, 'long')
 
@@ -116,6 +118,20 @@ export default function Dashboard() {
           </section>
         </div>
       </div>
+      {dashboardPanels.length > 0 && (
+        <section className="money-section" aria-labelledby="money-h">
+          <h2 className="money-h" id="money-h">
+            Money
+          </h2>
+          <div className="money-panels">
+            {dashboardPanels.map((Panel, i) => (
+              // The list never changes while the app runs, so its order is a steady key.
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              <Panel key={i} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }

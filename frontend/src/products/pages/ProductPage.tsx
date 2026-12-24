@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Detail, NotFound, RecordHeader } from '../../components/RecordPage'
+import { formatPrice } from '../../lib/cents'
 import { api } from '../api'
 import { ArchivedChip } from '../components/Chips'
 import { ProductDialog, useArchive } from '../components/ProductDialogs'
-import { formatPrice } from '../lib/price'
 
 export default function ProductPage() {
   const id = Number(useParams().id)
