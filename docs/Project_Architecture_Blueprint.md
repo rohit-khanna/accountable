@@ -53,7 +53,8 @@ An arrow means "imports". The CRM is in `crm/`, and the code any area needs is a
 flowchart TD
   main[main.py] --> routes[crm/routes/*]
   main --> web[web.py]
-  main --> sample[crm/sample_data.py]
+  main --> sample[commands.py]
+  sample --> crmsample[crm/sample_data.py]
   routes --> auth[auth.py]
   routes --> schemas[crm/schemas.py]
   routes --> crmrecords[crm/records.py]
@@ -80,7 +81,7 @@ flowchart TD
   main[main.tsx] --> app[App.tsx]
   app --> pages[crm/pages/*]
   app --> layout[components/Layout]
-  app --> search[crm/components/SearchBox]
+  app --> search[components/SearchBox]
   pages --> dialogs[crm/components/RecordDialogs]
   pages --> shared[components: tables, record pages, page titles]
   pages --> crmapi[crm/api.ts]
@@ -88,7 +89,7 @@ flowchart TD
   dialogs --> save[lib/save.ts]
   dialogs --> crmapi
   forms --> field[components/FormDialog]
-  search --> crmapi
+  search --> api
   crmapi --> api[api.ts]
   api --> session[lib/session.ts]
   session --> supabase[lib/supabase.ts]
@@ -141,11 +142,11 @@ The CRM, in `backend/app/crm/`:
 | `rules.py` | CRM rules with no database access, such as `move_kind` and `is_late` |
 | `schemas.py` | Request models and the messages shown beside the CRM's form fields |
 | `tables.py` | The CRM's tables |
-| `sample_data.py` | Sample data, and a typed confirmation before it wipes a shared database |
+| `sample_data.py` | The CRM's sample data. `commands.py` loads it, after the typed confirmation in `sample.py` |
 
 ### Layer rules
 
-1. Shared code never imports an area. Only `main.py` imports `crm/`. `backend/tests/test_layout.py` checks this.
+1. Shared code never imports an area, and an area never imports another. Only `main.py` and `commands.py` import an area. `backend/tests/test_layout.py` checks this.
 2. `crm/rules.py` never imports the database or FastAPI.
 3. `crm/records.py` never imports from `crm/routes/`.
 4. Routes get the connection and the person through `DbConn` and `CurrentUser`. They don't create them.
@@ -174,10 +175,10 @@ Apart from the first, no tool enforces these rules. They hold today, and review 
 | `crm/pages/` | One component per screen. Loads its data with `useQuery`. |
 | `crm/forms/` | Fields and their state. A form gets `save` as a prop and doesn't call the API. |
 | `crm/components/RecordDialogs.tsx` | Joins forms to the API, and handles deletes |
-| `crm/components/` | The CRM's parts: timeline, chips, search, pipeline cards and icons |
+| `crm/components/` | The CRM's parts: timeline, chips, pipeline cards and icons. Its search groups are in `crm/search.tsx` |
 | `crm/lib/stages.ts` | Stages and statuses |
 
-Only `App.tsx` and the test helper `test-utils.tsx` import `crm/`. `frontend/src/layout.test.ts` checks this.
+Only `App.tsx` and the test helper `test-utils.tsx` import an area. `frontend/src/layout.test.ts` checks this.
 
 ### State
 
@@ -394,7 +395,7 @@ For new decisions, the `adr` skill can write a record in `docs/architecture/deci
 4. Return it from the list function in the area's `records.py`.
 5. If the route lists its values by name, as `crm/routes/deals.py` does on create, add it there.
 6. Add it to the area's `types.ts`, the form and the page.
-7. Update `crm/sample_data.py` and the tests.
+7. Update the area's `sample_data.py`, such as `crm/sample_data.py`, and the tests.
 
 The second migration needs one test changed: `test_postgres_tables_match_the_ones_in_the_code` compares whole `CREATE TABLE` statements, as its own comment explains.
 
@@ -404,9 +405,9 @@ The second migration needs one test changed: `test_postgres_tables_match_the_one
 2. Add list and get functions in the area's `records.py`. Pass the get function as `load` to `check_version` and `save_change`.
 3. Add a file in the area's `routes/`, and its router to the list in `main.py`. The sign-in check then applies by itself.
 4. Add the calls to the area's `api.ts`, then a form, a dialog using `useSave`, the pages, and the routes in `App.tsx`.
-5. Add it to the area's links, to `DeleteDialog`, and to search if people should find it.
+5. Add it to the area's links, to `DeleteDialog`, and to the area's search groups if people should find it.
 
-A new business area, such as products or invoices, gets a folder of its own beside `crm/` in `backend/app/` and `frontend/src/`. It imports shared code and never `crm/`. Only `main.py` and `App.tsx` import it.
+A new business area, such as invoices, gets a folder of its own beside `crm/` and `products/` in `backend/app/` and `frontend/src/`. It imports shared code and never another area. Only `main.py`, `commands.py` and `App.tsx` import it: they add its routes, its search groups, its links and its sample data.
 
 ### Add an outside service
 

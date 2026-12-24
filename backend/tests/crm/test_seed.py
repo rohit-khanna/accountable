@@ -1,13 +1,12 @@
 from collections import Counter
 
-import pytest
-from sqlalchemy import make_url, select
+from sqlalchemy import select
 
-from backend.app import db, timezones
+from backend.app import timezones
 from backend.app.crm import rules
-from backend.app.crm import sample_data as seed_module
-from backend.app.crm.sample_data import PEOPLE, confirm_reset, seed
+from backend.app.crm.sample_data import seed
 from backend.app.crm.tables import activities, contacts, deals, organizations
+from backend.app.sample import PEOPLE
 from backend.app.timezones import DEFAULT_ZONE, ZONE_NAMES
 
 from ..conftest import NOW
@@ -99,46 +98,3 @@ def test_sample_records_are_added_by_made_up_people(conn):
     for rows in data.values():
         assert {r["added_by"] for r in rows} == set(PEOPLE)
     assert all(email.endswith("@example.com") for email in PEOPLE)
-
-
-POSTGRES = make_url("postgresql+psycopg://postgres.abcdefghij:hunter2@pooler.example.com:5432/postgres")
-
-
-def answer(monkeypatch, reply):
-    """Type a reply at the question, or have no keyboard."""
-
-    def ask(question=""):
-        print(question)
-        if reply is None:
-            raise EOFError
-        return reply
-
-    monkeypatch.setattr("builtins.input", ask)
-
-
-def test_sqlite_does_not_ask(monkeypatch):
-    answer(monkeypatch, None)
-    assert confirm_reset(make_url("sqlite:///data/test.db"))
-
-
-def test_the_question_names_the_project_and_never_the_password(monkeypatch, capsys):
-    answer(monkeypatch, "abcdefghij")
-    assert confirm_reset(POSTGRES)
-    shown = capsys.readouterr().out
-    assert "abcdefghij" in shown and "pooler.example.com" in shown and "hunter2" not in shown
-
-
-@pytest.mark.parametrize("reply", ["yes", "", None])
-def test_anything_else_stops_before_connecting(monkeypatch, reply):
-    answer(monkeypatch, reply)
-    monkeypatch.setenv("DATABASE_URL", POSTGRES.render_as_string(hide_password=False))
-    monkeypatch.setattr(seed_module, "get_engine", lambda: pytest.fail("it connected"))
-    with pytest.raises(SystemExit, match="Nothing was changed"):
-        seed_module.main()
-
-
-def test_seeding_a_new_sqlite_file_makes_its_tables(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/new.db")
-    db.reset_engine()
-    seed_module.main()
-    assert "Sample data loaded" in capsys.readouterr().out

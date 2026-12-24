@@ -1,5 +1,5 @@
 import { accessToken, signOut } from './lib/session'
-import type { Tracked, Zone } from './types'
+import type { SearchResults, Tracked, Zone } from './types'
 
 export class ApiError extends Error {
   status: number
@@ -56,4 +56,5 @@ export const edit = <T>(path: string, body: object, version: number | null) =>
 
 export const api = {
   timeZones: () => get<{ default: string; zones: Zone[] }>('/time-zones'),
+  search: (text: string) => get<SearchResults>(`/search?q=${encodeURIComponent(text)}`),
 }

@@ -18,6 +18,7 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data, after a typed confirmation
+- `npm run empty` deletes every record, after the same typed confirmation
 - `npm run build` builds the frontend, and `npm start` runs the built app the way Render does
 - `npm run dev:test` starts the app with test data and a local stand-in for Supabase Auth
 

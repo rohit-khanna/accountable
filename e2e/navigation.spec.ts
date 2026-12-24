@@ -4,8 +4,8 @@ import { boxOf, expect, test } from './helpers'
 const NARROWEST = { width: 1280, height: 800 }
 // September has the longest name, so its date takes the most room.
 const LONGEST_DATE = new Date('2026-09-30T16:00:00Z')
-const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline']
-const HINT = 'Search organizations, contacts and deals'
+const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products']
+const HINT = 'Search organizations, contacts, deals and products'
 
 const topBar = (page: Page) => page.getByRole('banner')
 const mainLinks = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link')

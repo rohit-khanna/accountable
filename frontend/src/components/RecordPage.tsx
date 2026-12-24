@@ -1,22 +1,16 @@
 import type { ReactNode } from 'react'
 import PageTitle from './PageTitle'
 
-/** Header for a record page: name, key details and Edit and Delete. */
-export function RecordHeader({
-  crumb,
-  title,
-  fetching,
-  children,
-  onEdit,
-  onDelete,
-}: {
-  crumb: ReactNode
-  title: string
-  fetching: boolean
-  children?: ReactNode
-  onEdit: () => void
-  onDelete: () => void
-}) {
+/** The header's buttons: Edit and Delete, or buttons of the page's own, such as Archive and Restore. */
+type HeaderButtons =
+  | { onEdit: () => void; onDelete: () => void; actions?: never }
+  | { actions: ReactNode; onEdit?: never; onDelete?: never }
+
+/** Header for a record page: name, key details and its buttons. */
+export function RecordHeader(
+  props: { crumb: ReactNode; title: string; fetching: boolean; children?: ReactNode } & HeaderButtons,
+) {
+  const { crumb, title, fetching, children } = props
   return (
     <div className="page-h">
       <div>
@@ -27,12 +21,16 @@ export function RecordHeader({
         </PageTitle>
       </div>
       <div className="actions">
-        <button type="button" className="btn" onClick={onEdit} aria-label={`Edit ${title}`}>
-          Edit
-        </button>
-        <button type="button" className="btn danger" onClick={onDelete} aria-label={`Delete ${title}`}>
-          Delete
-        </button>
+        {props.actions ?? (
+          <>
+            <button type="button" className="btn" onClick={props.onEdit} aria-label={`Edit ${title}`}>
+              Edit
+            </button>
+            <button type="button" className="btn danger" onClick={props.onDelete} aria-label={`Delete ${title}`}>
+              Delete
+            </button>
+          </>
+        )}
       </div>
     </div>
   )

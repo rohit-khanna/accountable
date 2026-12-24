@@ -1,11 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fakeApi, makeContact, makeDealDetail, refuse, renderApp, setWidth } from '../../test-utils'
-import type { SearchGroup, SearchResults } from '../types'
+import { fakeApi, makeContact, makeDealDetail, refuse, renderApp, setWidth } from '../test-utils'
+import type { SearchResultGroup, SearchResults } from '../types'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const NONE: SearchGroup = { total: 0, results: [] }
+const NONE: SearchResultGroup = { total: 0, results: [] }
 const nothing: SearchResults = { organizations: NONE, contacts: NONE, deals: NONE }
 const acme: SearchResults = {
   organizations: {
@@ -20,7 +20,7 @@ const dealPage = { 'GET /deals/10': makeDealDetail(), 'GET /contacts/5': { ...ma
 async function searchFor(text: string, routes: Record<string, unknown>) {
   const backend = fakeApi({ ...dealPage, ...routes })
   const { user } = renderApp('/nowhere')
-  const box = screen.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+  const box = screen.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
   await user.type(box, text)
   return { user, box, backend }
 }
@@ -132,4 +132,20 @@ test('on a phone, the shortcut opens the box, which shows no hint', () => {
   fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
   expect(screen.getByRole('combobox')).toHaveFocus()
   expect(screen.queryByText('Ctrl K')).not.toBeInTheDocument()
+})
+
+test('a product shows its price, and an archived one its chip', async () => {
+  const products = {
+    total: 2,
+    results: [
+      { id: 7, name: 'Online training pack', price_cents: 60_000, archived: true },
+      { id: 8, name: 'Training day', price_cents: 185_000, archived: false },
+    ],
+  }
+  await searchFor('training', { 'GET /search?q=training': { ...nothing, products } })
+  const group = await screen.findByRole('group', { name: 'Products' })
+  const [pack, day] = within(group).getAllByRole('option')
+  expect(pack).toHaveTextContent('Online training pack $600.00 Archived')
+  expect(day).toHaveTextContent('Training day $1,850.00')
+  expect(day).not.toHaveTextContent('Archived')
 })

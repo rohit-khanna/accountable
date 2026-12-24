@@ -1,4 +1,5 @@
-"""Shared code never imports an area, so a new area can be built without the CRM. See docs/specs/data.md.
+"""Shared code never imports an area, and an area never imports another, so each area can be built alone.
+See docs/specs/data.md.
 
 Only import statements are checked. The code has no imports by name at run time, such as importlib.import_module.
 """
@@ -8,10 +9,9 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
 ROOT = BACKEND.parent
-CRM = "backend.app.crm"
-CRM_FOLDERS = [BACKEND / "app" / "crm", BACKEND / "tests" / "crm"]
-# The file that puts the app together adds the CRM's routes and start-up.
-ALLOWED = {BACKEND / "app" / "main.py"}
+AREAS = ["crm", "products"]
+# The files that put the app together: the app itself, and the seed and empty commands.
+ALLOWED = {BACKEND / "app" / "main.py", BACKEND / "app" / "commands.py"}
 
 
 def module_name(path: Path) -> str:
@@ -35,23 +35,30 @@ def imported_modules(source: str, package: str) -> list[str]:
     return names
 
 
-def crm_imports(source: str, package: str) -> list[str]:
-    return [name for name in imported_modules(source, package) if name == CRM or name.startswith(f"{CRM}.")]
-
-
-def shared_files() -> list[Path]:
+def area_imports(source: str, package: str, own_area: str | None) -> list[str]:
+    """The imports of any area other than the file's own."""
+    others = [f"backend.app.{area}" for area in AREAS if area != own_area]
     return [
-        path
-        for path in BACKEND.rglob("*.py")
-        if not any(path.is_relative_to(folder) for folder in CRM_FOLDERS) and path not in ALLOWED
+        name
+        for name in imported_modules(source, package)
+        if any(name == area or name.startswith(f"{area}.") for area in others)
     ]
 
 
-def test_shared_code_does_not_import_the_crm():
+def area_of(path: Path) -> str | None:
+    """The area a file is in, from its folder in backend/app/ or backend/tests/, or None for shared code."""
+    for area in AREAS:
+        if path.is_relative_to(BACKEND / "app" / area) or path.is_relative_to(BACKEND / "tests" / area):
+            return area
+    return None
+
+
+def test_no_file_imports_an_area_it_is_not_in():
     found = {
         str(path.relative_to(ROOT)): names
-        for path in shared_files()
-        if (names := crm_imports(path.read_text(encoding="utf-8"), module_name(path)))
+        for path in BACKEND.rglob("*.py")
+        if path not in ALLOWED
+        and (names := area_imports(path.read_text(encoding="utf-8"), module_name(path), area_of(path)))
     }
     assert found == {}
 
@@ -60,7 +67,7 @@ def test_an_import_of_the_crm_is_caught():
     example = (
         "from backend.app.crm.rules import STAGES\nfrom .crm import tables\nfrom . import crm\nimport backend.app.crm\n"
     )
-    assert crm_imports(example, "backend.app") == [
+    assert area_imports(example, "backend.app", None) == [
         "backend.app.crm.rules",
         "backend.app.crm.rules.STAGES",
         "backend.app.crm",
@@ -71,11 +78,23 @@ def test_an_import_of_the_crm_is_caught():
 
 
 def test_a_relative_import_from_a_deeper_folder_is_caught():
-    assert crm_imports("from ..crm.schemas import FRIENDLY\n", "backend.app.other") == [
+    assert area_imports("from ..crm.schemas import FRIENDLY\n", "backend.app.other", None) == [
         "backend.app.crm.schemas",
         "backend.app.crm.schemas.FRIENDLY",
     ]
 
 
+def test_one_area_importing_another_is_caught():
+    assert area_imports("from ..crm.tables import deals\n", "backend.app.products", "products") == [
+        "backend.app.crm.tables",
+        "backend.app.crm.tables.deals",
+    ]
+
+
+def test_an_area_importing_itself_and_shared_code_is_not_caught():
+    source = "from .tables import products\nfrom ..records import ApiError\nimport ast\n"
+    assert area_imports(source, "backend.app.products", "products") == []
+
+
 def test_shared_imports_are_not_caught():
-    assert crm_imports("from .records import ApiError\nfrom . import checks\nimport ast\n", "backend.app") == []
+    assert area_imports("from .records import ApiError\nfrom . import checks\nimport ast\n", "backend.app", None) == []

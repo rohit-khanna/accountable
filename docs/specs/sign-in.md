@@ -22,12 +22,12 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 
 ## Who added and changed a record
 
-- Each organization, contact, deal and activity records who added it and who last changed it. The app sets both from the signed-in person. Nobody can enter or edit them.
+- Each organization, contact, deal, activity and product records who added it and who last changed it. The app sets both from the signed-in person. Nobody can enter or edit them.
 - Until a record is changed, the person who last changed it is the person who added it.
 - A change the app makes because of what someone did counts as that person's change. For example, winning a deal makes its main contact a customer, so the contact was last changed by the person who won the deal. Moving a card within its own pipeline column doesn't count as a change to the deal.
 - A reopened deal is added by the person who reopened it. An entry the app adds to a timeline is added by the person whose action caused it.
-- "Added by" and the full email show in the details on every organization, contact and deal page, and on every timeline entry. For example: "Added by jane.doe@acme.com".
-- Who last changed a record is kept but not shown.
+- "Added by" and the full email show in the details on every organization, contact, deal and product page, and on every timeline entry. For example: "Added by jane.doe@acme.com".
+- Who last changed a record is kept, but only a product page shows it, as "Last changed by".
 - A record keeps the email of the person who added it, even after that person is removed from Supabase.
 
 ## Working at the same time
@@ -36,7 +36,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 - Other people's changes show the next time the app loads the data, for example after a refresh.
 - **Edit forms warn before overwriting someone else's change.** If the record was changed after the form was opened, saving doesn't go through. A message says: "This record has changed since you opened it." The person can choose "Load the latest", which replaces what is in the form, or "Save anyway", which overwrites the other change.
 - The backend makes this check as part of the save itself, so a change made at the last moment is caught too.
-- Moving a deal on the pipeline and ticking a follow-up as done don't show this warning. They apply to the record as it is now, following the usual stage rules.
+- Moving a deal on the pipeline, ticking a follow-up as done, and archiving or restoring a product don't show this warning. They apply to the record as it is now, following the usual stage rules.
 
 ## Security
 

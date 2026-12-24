@@ -1,31 +1,33 @@
 import { useQuery } from '@tanstack/react-query'
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
-import { CrossIcon, SearchIcon } from '../../components/Icons'
-import { plural } from '../../lib/format'
-import { usePhone } from '../../lib/narrow'
-import { isSearchShortcut, searchShortcut } from '../../lib/shortcut'
 import { api } from '../api'
+import { plural } from '../lib/format'
+import { usePhone } from '../lib/narrow'
+import { isSearchShortcut, searchShortcut } from '../lib/shortcut'
 import type { SearchResult, SearchResults } from '../types'
-import { StageChip } from './Chips'
-import '../../styles/search.css'
+import { CrossIcon, SearchIcon } from './Icons'
+import '../styles/search.css'
 
-const LABEL = 'Search organizations, contacts and deals'
 // Shorter than the label, to leave room for the shortcut.
 const PLACEHOLDER = 'Search all records'
 // Long enough that a word typed at a normal speed is one search.
 const WAIT_MS = 200
 
-const GROUPS: { kind: keyof SearchResults; label: string }[] = [
-  { kind: 'organizations', label: 'Organizations' },
-  { kind: 'contacts', label: 'Contacts' },
-  { kind: 'deals', label: 'Deals' },
-]
+/** A group of results that an area gives the search box. Its kind names the group in the reply from /api/search,
+ *  and is the start of each result's address, such as /deals/12. */
+export interface SearchGroup<T extends SearchResult = SearchResult> {
+  kind: string
+  label: string
+  /** What a result shows: its name, and anything that tells apart records with the same name. */
+  content(result: T): ReactNode
+}
 
-interface Option extends SearchResult {
+interface Option {
   /** The address of the record's page, which also names the option. */
   path: string
+  content: ReactNode
 }
 
 const optionId = (path: string) => `search-${path}`
@@ -59,18 +61,28 @@ interface Group {
   options: Option[]
 }
 
-function toGroups(data: SearchResults | undefined): Group[] {
+function toGroups(searchGroups: SearchGroup[], data: SearchResults | undefined): Group[] {
   if (!data) return []
-  return GROUPS.map(({ kind, label }) => ({
-    label,
-    total: data[kind].total,
-    options: data[kind].results.map((r) => ({ ...r, path: `/${kind}/${r.id}` })),
-  })).filter((g) => g.options.length > 0)
+  return searchGroups
+    .filter(({ kind }) => data[kind])
+    .map(({ kind, label, content }) => ({
+      label,
+      total: data[kind].total,
+      options: data[kind].results.map((r) => ({ path: `/${kind}/${r.id}`, content: content(r) })),
+    }))
+    .filter((g) => g.options.length > 0)
 }
 
-/** Finds any organization, contact or deal by part of its name. Focus stays in the box; the arrow keys move a highlight.
- *  On a phone, a button opens the box across the header. */
-export default function SearchBox() {
+/** "Search organizations, contacts and deals", from the labels of the groups. */
+export function boxLabel(searchGroups: SearchGroup[]): string {
+  const names = searchGroups.map((g) => g.label.toLowerCase())
+  const last = names.pop()
+  return `Search ${names.length > 0 ? `${names.join(', ')} and ${last}` : last}`
+}
+
+/** Finds any record by part of its name, in the groups the areas give it. Focus stays in the box; the arrow keys
+ *  move a highlight. On a phone, a button opens the box across the header. */
+export default function SearchBox({ groups: searchGroups }: { groups: SearchGroup[] }) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
@@ -91,7 +103,7 @@ export default function SearchBox() {
     retry: false,
   })
 
-  const groups = toGroups(data)
+  const groups = toGroups(searchGroups, data)
   const showing = open && words !== ''
   // While typing, the last answer is for other words, so there is nothing to pick yet.
   const options = showing && !settling ? groups.flatMap((g) => g.options) : []
@@ -149,7 +161,7 @@ export default function SearchBox() {
     <search className="finder" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && close()}>
       <label className="search">
         <SearchIcon size={16} />
-        <span className="sr-only">{LABEL}</span>
+        <span className="sr-only">{boxLabel(searchGroups)}</span>
         <input
           ref={input}
           type="text"
@@ -264,8 +276,6 @@ function ResultGroup({
 }
 
 function ResultOption({ option, selected, onChoose }: { option: Option; selected: boolean; onChoose: () => void }) {
-  const { name, organization_name, stage } = option
-  const organization = organization_name && <span className="finder-org">{organization_name}</span>
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard is handled in the search box, which keeps the focus
     <div
@@ -278,11 +288,7 @@ function ResultOption({ option, selected, onChoose }: { option: Option; selected
       onMouseDown={(e) => e.preventDefault()}
       onClick={onChoose}
     >
-      <span className="finder-text">
-        <span className="finder-name">{name}</span> {stage && organization}
-      </span>{' '}
-      {/* A deal's stage takes the right side, so its organization goes under its name. */}
-      {stage ? <StageChip stage={stage} /> : organization}
+      {option.content}
     </div>
   )
 }

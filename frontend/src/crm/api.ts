@@ -12,14 +12,12 @@ import type {
   Organization,
   OrganizationDetail,
   OrganizationInput,
-  SearchResults,
   Stage,
 } from './types'
 
 export const api = {
   ...sharedApi,
   dashboard: () => get<Dashboard>('/dashboard'),
-  search: (text: string) => get<SearchResults>(`/search?q=${encodeURIComponent(text)}`),
 
   organizations: () => get<Organization[]>('/organizations'),
   organization: (id: number) => get<OrganizationDetail>(`/organizations/${id}`),

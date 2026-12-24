@@ -26,7 +26,12 @@ export interface Column<T> {
   searchable?: boolean
 }
 
-interface Props<T extends { id: number }> {
+/** Each row's buttons: Edit and Delete, or buttons of the page's own, such as Archive and Restore. */
+type RowButtons<T> =
+  | { onEdit: (row: T) => void; onDelete: (row: T) => void; actions?: never }
+  | { actions: (row: T) => ReactNode; onEdit?: never; onDelete?: never }
+
+type Props<T extends { id: number }> = RowButtons<T> & {
   label: string
   rows: T[]
   columns: Column<T>[]
@@ -34,8 +39,6 @@ interface Props<T extends { id: number }> {
   item: (row: T) => ReactNode
   addLabel: string
   onAdd: () => void
-  onEdit: (row: T) => void
-  onDelete: (row: T) => void
   rowName: (row: T) => string
   /** Extra controls beside the search box, such as a filter. */
   tools?: ReactNode
@@ -49,7 +52,7 @@ const features = tableFeatures({
 
 /** Shared table: search, sort, add, edit, delete and an empty state. On small screens it is a list. */
 export default function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { label, rows, columns, item, addLabel, onAdd, onEdit, onDelete, rowName, tools } = props
+  const { label, rows, columns, item, addLabel, onAdd, rowName, tools } = props
   const [search, setSearch] = useState('')
   const narrow = useNarrow()
 
@@ -161,22 +164,28 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
                   </td>
                 ))}
                 <td className="row-actions">
-                  <button
-                    type="button"
-                    className="btn small"
-                    onClick={() => onEdit(row.original)}
-                    aria-label={`Edit ${rowName(row.original)}`}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="btn small danger"
-                    onClick={() => onDelete(row.original)}
-                    aria-label={`Delete ${rowName(row.original)}`}
-                  >
-                    Delete
-                  </button>
+                  {props.actions ? (
+                    props.actions(row.original)
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn small"
+                        onClick={() => props.onEdit(row.original)}
+                        aria-label={`Edit ${rowName(row.original)}`}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small danger"
+                        onClick={() => props.onDelete(row.original)}
+                        aria-label={`Delete ${rowName(row.original)}`}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}
