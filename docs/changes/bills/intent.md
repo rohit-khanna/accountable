@@ -10,11 +10,11 @@ Accountable will track the money customers owe us once invoices are built, but n
 
 A Bills section, in the Money area, records the bills the business receives: the supplier, the supplier's own bill number, the bill date, the due date, the amount before tax, the tax, a category and notes. You mark a bill paid when you pay it. The list shows what's unpaid, what's overdue and what's been paid, with each category in its own color. Each organization of type supplier or both shows its bills.
 
-The dashboard's Money section, added by the invoices change, also shows the total of unpaid bills and how much of it is overdue, a timeline of the bills due in the next 30 days, and spending by category for each of the last 12 months. Spending counts each bill in the month it was paid, and the chart says so.
+The dashboard's Money section, shared with the invoices change, also shows the total of unpaid bills and how much of it is overdue, a timeline of the bills due in the next 30 days, and spending by category for each of the last 12 months. Spending counts each bill in the month it was paid, and the chart says so.
 
 ## Constraints
 
-- This change comes after invoices.
+- This change builds on the money foundation change, and can be built at the same time as quotes and invoices. It uses the foundation's shared pieces instead of building its own. Its panels go in the dashboard's Money section that the money foundation adds, beside the invoices change's panels.
 - Organizations get a new type field: customer, supplier or both. Existing and new organizations start as customer, and the person changes real suppliers by hand. The organizations table, form and filter show the type.
 - A bill's supplier must be an organization of type supplier or both. An organization with bills can't change to customer.
 - A deal needs an organization of type customer or both. A contact can belong to an organization of any type.

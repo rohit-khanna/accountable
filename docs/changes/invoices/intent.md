@@ -10,11 +10,11 @@ Once a deal is won, billing happens outside Accountable. Nobody can see what cus
 
 For a won deal, you can create an invoice: pick products, set quantities, and adjust each line's description or price. The invoice adds up its lines and applies the tax from Settings. While you edit, a live preview beside the form shows the invoice exactly as the customer will see it. When it's ready, you issue it: it gets its number, its due date comes from the payment terms in Settings, and you can download it as a PDF that looks like the preview. You record payments against an issued invoice as they arrive, in full or in part, and the invoice shows a bar of how much is paid and what's still owed. Part paid, paid, overdue and void invoices carry a clear mark on the preview and the PDF.
 
-The invoices look the way the business wants. In Settings, a new Documents section lets you choose one of three invoice designs, pick an accent color and upload the company's logo, with a preview of a sample invoice that updates as you choose. Quote PDFs and previews use the same design, accent color and logo, so this change restyles them.
+The invoices look the way the business wants. In Settings, a new Documents section lets you choose one of three invoice designs, pick an accent color and upload the company's logo, with a preview of a sample invoice that updates as you choose. Quote PDFs and previews use the same design, accent color and logo, through the shared document from the money foundation.
 
-An Invoices section, in the Money area that the quotes change added, lists every invoice with its status and balance, and each deal and organization shows its invoices. Search in the top bar finds an invoice by its number.
+An Invoices section, in the Money area that the money foundation adds, lists every invoice with its status and balance, and each deal and organization shows its invoices. Search in the top bar finds an invoice by its number.
 
-A new Money section on the dashboard, full width below the sales charts, shows:
+The dashboard's Money section, full width below the sales charts, shows:
 
 - what customers owe;
 - how much of it is overdue, and how late: not yet due, 1 to 30, 31 to 60, 61 to 90 and over 90 days;
@@ -22,7 +22,7 @@ A new Money section on the dashboard, full width below the sales charts, shows:
 
 ## Constraints
 
-- This change comes after quotes and before bills. The bills change adds its panels to the dashboard's Money section made here.
+- This change builds on the money foundation change, and can be built at the same time as quotes and bills. It uses the foundation's shared pieces instead of building its own. Its panels go in the dashboard's Money section that the money foundation adds, beside the bills change's panels.
 - A won deal can have more than one invoice, for example to bill in stages. The subtotals of a deal's invoices that aren't void, before tax, can't add up to more than the deal's value. This is checked when a draft is saved and again when it's issued. A won deal's value can't be lowered below that total.
 - A deal or organization that has invoices can't be deleted, and the delete dialog says why.
 - Dates are worked out in the organization's time zone.
@@ -40,7 +40,7 @@ A new Money section on the dashboard, full width below the sales charts, shows:
 - Any PDF library must install with uv and run on Render's native Python runtime with no system packages.
 - The three designs are distinct, professional and readable in print. The accent color must have a contrast of at least 4.5:1 against white, and the page refuses one that doesn't.
 - The logo is a PNG or JPEG of up to 1 MB and no more than 4,000 px on either side, kept in the database, since Render's disk doesn't keep files. The backend checks that the file really is an image of that type, whatever its name says, and refuses anything else, including SVG. Anyone can change the logo.
-- This change updates `docs/spec.md`, `docs/specs/company-settings.md`, `docs/specs/dashboard.md`, `docs/specs/layout.md`, `docs/specs/deals.md`, `docs/specs/organizations.md`, `docs/specs/search.md`, `docs/specs/data.md` and the quotes area file, and adds an area file for invoices.
+- This change updates `docs/spec.md`, `docs/specs/company-settings.md`, `docs/specs/dashboard.md`, `docs/specs/layout.md`, `docs/specs/deals.md`, `docs/specs/organizations.md`, `docs/specs/search.md`, `docs/specs/data.md` and the quotes area file if it exists by then, and adds an area file for invoices.
 - The sample data includes invoices for the won deals of the last 12 months. A deal's invoice subtotals add up to its value, and match its accepted quote where there is one: most paid, some part paid, some overdue by different amounts, and a few drafts, so every panel and chart looks full from the first visit. The sample company has a logo and a design chosen.
 - Every unit test, old and new, runs in under a second on this computer, because CI runs on a much slower machine.
 - No new dependencies unless the plan makes the case for one.

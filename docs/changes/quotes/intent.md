@@ -12,7 +12,7 @@ On any open deal, you can create a quote: pick products, set quantities, and cha
 
 ## Constraints
 
-- Quotes sit in a new Money area in the navigation, which works the same way as the CRM area. It holds Quotes for now. Invoices and bills will join it in later changes.
+- This change builds on the money foundation change, and can be built at the same time as invoices and bills. Quotes sit in the Money area and its menu in the top bar, which the money foundation adds, and use its shared pieces instead of building their own.
 - Amounts are stored as whole cents. A line's amount is its quantity times its unit price. Tax is worked out once, on the subtotal, and rounded to the nearest cent, with halves rounding up.
 - A quote's number is the quote prefix from Settings followed by a sequence, such as QT-0001, given when the quote is created, with no gaps or repeats, even when two people create quotes at the same moment. The quote keeps the prefix it was created with. The sequence keeps counting when the prefix changes, and goes to five digits after 9999.
 - A quote is valid for 30 days from when it's created, unless you change the date.
