@@ -62,10 +62,12 @@ test('the funnel matches the open columns on the Pipeline board', async ({ page,
   await expect(page.getByTestId('funnel-lost')).toHaveText(money(d.lost_value_total))
   for (const [i, f] of d.funnel.entries()) {
     await expect(rows.nth(i).locator('.lf-val')).toHaveText(money(f.value))
+    await expect(rows.nth(i).locator('.lf-name span')).toHaveText(`${f.count} deal${f.count === 1 ? '' : 's'}`)
   }
   await page.goto('/pipeline')
   for (const f of d.funnel) {
     await expect(page.getByTestId(`total-${f.stage}`)).toHaveText(money(f.value))
+    await expect(page.locator(`.col-${f.stage} .col-h .n [aria-hidden="true"]`)).toHaveText(String(f.count))
   }
 })
 

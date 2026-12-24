@@ -128,7 +128,7 @@ export function makeDashboard(fields: Partial<Dashboard> = {}): Dashboard {
     funnel: [
       { stage: 'new', count: 1, value: 100000 },
       { stage: 'qualified', count: 8, value: 80000 },
-      { stage: 'proposal', count: 5, value: 0 },
+      { stage: 'proposal', count: 5, value: 0 }, // deals with no value yet: a row with no bar
       { stage: 'negotiation', count: 0, value: 0 },
     ],
     overdue: [],

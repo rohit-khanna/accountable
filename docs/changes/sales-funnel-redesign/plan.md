@@ -51,3 +51,4 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 ## Corrections
 
 - Intent: the first draft did not name the totals for the boxes, the label "Lost, 12 months", the singular "1 deal", what an empty stage shows, or where the mockup lives. The reviewer caught this.
+- Build: the end-to-end test compared only each stage's value with the Pipeline board, but the intent says the count must match too. The reviewer caught this, and the test now checks both.
