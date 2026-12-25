@@ -220,6 +220,8 @@ def accept_quote(quote_id: int, body: Edit, conn: DbConn, person: CurrentUser):
 
 @router.post("/{quote_id}/decline")
 def decline_quote(quote_id: int, body: Edit, conn: DbConn, person: CurrentUser):
+    # The deal is locked before the quote, in the same order as a deal move, so the two can't wait for each other.
+    hooks.lookups.lock_deal(conn, quote_row(conn, quote_id)["deal_id"])
     row = quote_row(conn, quote_id, lock=True)
     deal = hooks.lookups.deal(conn, row["deal_id"])
     _refuse(rules.decline_refusal(row["number"], _shown(row, deal)))

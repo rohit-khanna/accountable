@@ -55,7 +55,7 @@ def _foreign_keys_on(dbapi_connection, _record):
 def _begin_immediate(conn: Connection) -> None:
     """SQLite takes its write lock at a transaction's first write. Two requests that read and then write would each
     wait for the other, so SQLite refuses one at once. Taking the lock at the start makes them wait in turn, as
-    Postgres's row locks do."""
+    Postgres's row locks do. Reads wait in turn too, which is fine for SQLite's use here: development and tests."""
     conn.exec_driver_sql("BEGIN IMMEDIATE")
 
 
