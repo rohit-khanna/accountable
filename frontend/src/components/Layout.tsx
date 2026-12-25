@@ -1,7 +1,7 @@
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import type { ComponentType, ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import { usePhone } from '../lib/narrow'
+import { useCompact, usePhone } from '../lib/narrow'
 import { type IconProps, Logo } from './Icons'
 import Today from './Today'
 import UserMenu from './UserMenu'
@@ -31,13 +31,15 @@ export interface NavMenu {
 /** A menu that looks like a link, and is highlighted while one of its pages is open. One with no pages isn't drawn. */
 function NavMenuButton({ label, Icon, links }: NavMenu) {
   const { pathname } = useLocation()
+  const compact = useCompact()
   if (links.length === 0) return null
   const on = links.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+  // Below 1440 px it is an icon only, to leave room in the top bar. The label still names it.
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className={`nav-a${on ? ' on' : ''}`} aria-label={label}>
+      <Menu.Trigger className={`nav-a${on ? ' on' : ''}`} aria-label={label} title={compact ? label : undefined}>
         <Icon size={18} />
-        <span data-label={label}>{label}</span>
+        {!compact && <span data-label={label}>{label}</span>}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="menu" align="start" sideOffset={6}>

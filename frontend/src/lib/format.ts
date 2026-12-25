@@ -57,6 +57,11 @@ export function fullDate(at: Date, zone: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, dateStyle: 'long' }).format(at)
 }
 
+/** A day with the month short, such as "Sep 30, 2026". */
+export function shortDate(at: Date, zone: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: zone, dateStyle: 'medium' }).format(at)
+}
+
 /** Month name from a key such as "2026-12". */
 export function monthName(key: string, style: 'short' | 'long' | 'narrow' = 'short'): string {
   const [y, m] = key.split('-').map(Number)

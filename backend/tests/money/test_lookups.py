@@ -15,6 +15,7 @@ def test_the_money_area_can_read_a_deal_and_its_organization(api):
             "stage": "proposal",
             "value": 12000,
             "organization_id": org["id"],
+            "main_contact_id": None,
             "time_zone": "Asia/Tokyo",
             "version": deal["version"],
         }
@@ -40,7 +41,52 @@ def test_an_active_product_and_the_company_settings(api):
     assert {"tax_rate_thousandths", "payment_terms_days", "name", "address"} <= settings.keys()
 
 
-@pytest.mark.parametrize("lookup", ["deal", "organization"])
+def test_a_deals_main_contact_and_an_organizations_open_deals(api):
+    org = api.org("Acme Corp")
+    other = api.org("Globex")
+    jane = api.contact("Jane Doe", email="jane@acme.test", organization_id=org["id"])
+    deal = api.deal(org["id"], name="Acme renewal", stage="proposal", main_contact_id=jane["id"])
+    api.deal(org["id"], name="Acme add-on", stage="new")
+    api.deal(org["id"], name="Acme old", stage="won")
+    api.deal(other["id"], name="Globex rollout", stage="new")
+    with get_engine().begin() as conn:
+        assert hooks.lookups.deal(conn, deal["id"])["main_contact_id"] == jane["id"]
+        assert hooks.lookups.contact(conn, jane["id"]) == {
+            "id": jane["id"],
+            "name": "Jane Doe",
+            "email": "jane@acme.test",
+        }
+        open_deals = hooks.lookups.open_deals(conn, org["id"])
+    assert [(d["name"], d["stage"]) for d in open_deals] == [("Acme add-on", "new"), ("Acme renewal", "proposal")]
+
+
+def test_summaries_of_many_deals_at_once(api):
+    org = api.org("Acme Corp", time_zone="Asia/Tokyo")
+    first = api.deal(org["id"], name="Acme renewal", stage="proposal")
+    second = api.deal(org["id"], name="Acme add-on", stage="won")
+    with get_engine().begin() as conn:
+        found = hooks.lookups.deal_summaries(conn, [first["id"], second["id"], 999])
+    assert found == {
+        first["id"]: {
+            "id": first["id"],
+            "name": "Acme renewal",
+            "stage": "proposal",
+            "organization_id": org["id"],
+            "organization_name": "Acme Corp",
+            "time_zone": "Asia/Tokyo",
+        },
+        second["id"]: {
+            "id": second["id"],
+            "name": "Acme add-on",
+            "stage": "won",
+            "organization_id": org["id"],
+            "organization_name": "Acme Corp",
+            "time_zone": "Asia/Tokyo",
+        },
+    }
+
+
+@pytest.mark.parametrize("lookup", ["deal", "organization", "contact"])
 def test_a_missing_record_is_refused(lookup):
     with get_engine().begin() as conn, pytest.raises(ApiError) as refused:
         getattr(hooks.lookups, lookup)(conn, 999)

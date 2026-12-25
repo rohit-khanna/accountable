@@ -35,7 +35,7 @@
     height: 60px;
   }
   .topbar .finder {
-    flex: 0 1 340px;
+    flex: 0 1 280px;
   }
   .nav {
     order: 1;
@@ -143,7 +143,8 @@
     flex-wrap: wrap;
   }
   .record-grid,
-  .dash {
+  .dash,
+  .quote-editor {
     grid-template-columns: minmax(0, 1fr);
   }
   .tl-fu label {
@@ -246,7 +247,7 @@
     font-size: 16px;
   }
 
-  /* Header: the links are icons, and only the current one shows its name. */
+  /* Header: the links are icons only, as seven names don't fit. The current one is highlighted. */
   .topbar {
     gap: 0 4px;
     padding: 0 12px 0 16px;
@@ -262,7 +263,7 @@
     justify-content: center;
     min-width: 48px;
   }
-  .nav-a:not(.on) span {
+  .nav-a span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -461,5 +462,13 @@
   .stages button {
     padding: 0 8px;
     font-size: 13px;
+  }
+
+  /* A quote's line: the product on its own row, then quantity, price and Remove. */
+  .quote-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .quote-line .field:first-child {
+    grid-column: 1 / -1;
   }
 }

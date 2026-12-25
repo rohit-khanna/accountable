@@ -4,6 +4,12 @@
   min-width: 0;
   margin-left: auto;
 }
+/* Narrower below 1440 px, to leave room for the Money menu. The same width as useCompact in lib/narrow.ts. */
+@media (max-width: 1439.98px) {
+  .finder {
+    flex-basis: 280px;
+  }
+}
 .finder .search {
   width: 100%;
   gap: 6px;

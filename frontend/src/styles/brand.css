@@ -1510,3 +1510,89 @@ table.data td.row-actions .btn {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Quotes */
+.totals-strip + .panel {
+  margin-top: 16px;
+}
+.quote-h .actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.status-error {
+  margin-bottom: 12px;
+}
+.quote-for {
+  margin: -12px 0 16px;
+}
+/* A draft's form beside its live preview. Below 1280 px the preview goes under the form (narrow.css). */
+.quote-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 640px;
+  gap: 16px;
+  align-items: start;
+}
+.quote-form .valid-until {
+  max-width: 220px;
+}
+.quote-form .lines-title {
+  margin: 16px 0 8px;
+  font-size: 13px;
+}
+.quote-lines {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.quote-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 80px 120px auto;
+  gap: 10px 8px;
+  align-items: end;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  background: var(--panel-soft);
+}
+.quote-line .field.wide {
+  grid-column: 1 / -1;
+}
+.quote-line .remove {
+  margin-bottom: 14px;
+}
+.quote-form > .field.wide {
+  margin-top: 14px;
+}
+/* The document keeps its paper width, so its lines never wrap. FitDocument scales it down to a narrower box. */
+.doc-fit {
+  overflow: hidden;
+}
+.doc-fit-paper {
+  width: 595px;
+  margin: 0 auto;
+  transform-origin: top left;
+}
+.doc-fit-paper .doc {
+  max-width: none;
+}
+.quote-sent .sub {
+  margin-top: 12px;
+  text-align: center;
+}
+.deal-choices {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.deal-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  border-radius: var(--r-control);
+  background: var(--panel-soft);
+}
+.deal-choice .chip {
+  margin-left: auto;
+}

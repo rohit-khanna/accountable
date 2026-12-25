@@ -167,6 +167,8 @@
 
 - Harness checked after the money foundation (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. The review found the spec leaving out the shared money pieces and the stack leaving out fpdf2; both are fixed. `ui-check` found nothing broken or off-brand, and the app looks as before. It noted that a deal with no logged activities says "Its 0 activities are deleted.", which comes from before this change.
 
+- Quotes built, following `docs/changes/quotes/plan.md`. On an open deal you can make a quote from products, see a live preview drawn by the backend, mark it sent, download it as a PDF, and mark it accepted, which moves the deal to Won with the quote's value rounded up to the dollar. A Quotes page in the Money menu shows the totals in each status, and deals, organizations and search show quotes. Sample data includes about 20 quotes. Shared changes on the way: two new lookups and a third for many deals at once, field errors in a list named by their path (such as `lines.2.quantity`), `DataTable` without Add or row buttons, a data router for the frontend, and `BEGIN IMMEDIATE` on SQLite.
+
 ## Next
 
 - Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.

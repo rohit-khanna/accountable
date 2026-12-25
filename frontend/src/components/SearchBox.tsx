@@ -4,14 +4,15 @@ import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { plural } from '../lib/format'
-import { usePhone } from '../lib/narrow'
+import { useCompact, usePhone } from '../lib/narrow'
 import { isSearchShortcut, searchShortcut } from '../lib/shortcut'
 import type { SearchResult, SearchResults } from '../types'
 import { CrossIcon, SearchIcon } from './Icons'
 import '../styles/search.css'
 
-// Shorter than the label, to leave room for the shortcut.
+// Shorter than the label, to leave room for the shortcut. Below 1440 px the top bar has room only for the short one.
 const PLACEHOLDER = 'Search all records'
+const SHORT_PLACEHOLDER = 'Search'
 // Long enough that a word typed at a normal speed is one search.
 const WAIT_MS = 200
 
@@ -88,6 +89,7 @@ export default function SearchBox({ groups: searchGroups }: { groups: SearchGrou
   const [open, setOpen] = useState(false)
   const [highlighted, setHighlighted] = useState(-1)
   const phone = usePhone()
+  const compact = useCompact()
   const [expanded, setExpanded] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
@@ -171,7 +173,7 @@ export default function SearchBox({ groups: searchGroups }: { groups: SearchGrou
           aria-autocomplete="list"
           aria-activedescendant={current && optionId(current.path)}
           autoComplete="off"
-          placeholder={PLACEHOLDER}
+          placeholder={compact ? SHORT_PLACEHOLDER : PLACEHOLDER}
           aria-keyshortcuts={shortcut.ariaKeys}
           value={text}
           onChange={(e) => {

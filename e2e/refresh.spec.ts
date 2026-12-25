@@ -94,7 +94,7 @@ test('a slow search in the top bar does not show the icon', async ({ page }) => 
   await expect(icon(page)).toHaveCount(0)
   const release = await hold(page, '/search**')
   const asked = page.waitForRequest('**/api/search**')
-  await page.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' }).fill('acme')
+  await page.getByRole('combobox', { name: 'Search organizations, contacts, deals, products and quotes' }).fill('acme')
   await asked
   // Longer than the 300 ms after which the icon would show.
   await page.waitForTimeout(600)

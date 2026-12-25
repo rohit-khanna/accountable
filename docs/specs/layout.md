@@ -10,7 +10,7 @@ The app works at any width from 375 px, at the same addresses, and no page scrol
 |---|---|---|---|
 | 1280 px and up: desktop | One row | Table | Six columns, with dragging |
 | 768 to 1279 px: tablets and small windows | Two rows, with the links in the second | List | One stage at a time, with the cards side by side |
-| Under 768 px: phones | Two rows. The links are icons, and only the current one shows its name. | List | One stage at a time, with one card per row |
+| Under 768 px: phones | Two rows. The links are icons only, and the current one is highlighted. | List | One stage at a time, with one card per row |
 
 Below 1280 px:
 
@@ -24,9 +24,9 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 - One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
 - On its left are the logo and the Accountable name, then six links: Dashboard, Organizations, Contacts, Deals, Pipeline, Products. The current page is highlighted.
-- After Products, a Money menu opens a list of the Money pages. Today it has Quotes. It is highlighted while one of its pages is open, including a quote's page. On phones it shows its icon only, like the links, and its name while one of its pages is open.
-- On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
-- Everything in the bar fits on one line from 1280 px wide.
+- After Products, a Money menu opens a list of the Money pages. Today it has Quotes. It is highlighted while one of its pages is open, including a quote's page. Below 1440 px it shows its icon only, with its name as a tooltip, to leave room in the bar.
+- On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), such as "September 30, 2026", then a button with the signed-in person's initials that opens the user menu.
+- Everything in the bar fits on one line from 1280 px wide. To make room, below 1440 px the date is short, such as "Sep 30, 2026", the search box is narrower, and its hint says "Search" instead of "Search all records".
 - On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
 - Signed in, the app opens on the Dashboard. Signed out, it shows the sign-in screen (see `docs/specs/sign-in.md`).
 - Each record has its own page with its own address, so the browser's back button and refresh work as expected.
