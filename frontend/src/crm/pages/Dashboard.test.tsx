@@ -167,3 +167,27 @@ test("the Money section holds the money area's panels", async () => {
   expect(within(section).getByRole('heading', { name: 'What customers owe' })).toBeInTheDocument()
   expect(within(section).getByRole('heading', { name: 'Payments received' })).toBeInTheDocument()
 })
+
+test('the panels come in rows: the charts, then follow-ups and recent activity, then Money', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Payments received' })
+  // The key figures have no heading, so their strip is found by its label and stands in the list as "Key figures".
+  const keyFigures = screen.getByRole('region', { name: 'Key figures' })
+  const headings = [...document.querySelectorAll('h2, [aria-label="Key figures"]')].map((el) =>
+    el === keyFigures ? 'Key figures' : (el.textContent ?? ''),
+  )
+  const order = [
+    /^Revenue won in/,
+    /^Key figures$/,
+    /^Won and lost by month$/,
+    /^Deals won and lost$/,
+    /^Sales funnel$/,
+    /^Follow-ups$/,
+    /^Recent activity$/,
+    /^Money$/,
+    /^What customers owe$/,
+  ].map((name) => headings.findIndex((h) => name.test(h)))
+  expect(order).not.toContain(-1)
+  expect(order).toEqual([...order].sort((a, b) => a - b))
+})

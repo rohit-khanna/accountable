@@ -108,7 +108,7 @@ test('nothing moves when the icon goes away', async ({ page }) => {
   for (const size of [{ width: 1440, height: 900 }, PHONE]) {
     await page.setViewportSize(size)
     const release = await comeBack(page, '/', 'Dashboard', '/dashboard')
-    const places = async () => [await boxOf(title(page, 'Dashboard')), await boxOf(page.locator('.dash'))]
+    const places = async () => [await boxOf(title(page, 'Dashboard')), await boxOf(page.locator('.headline'))]
     await expect(icon(page)).toBeVisible()
     const before = await places()
     release()

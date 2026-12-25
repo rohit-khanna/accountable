@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import type { Dashboard } from '../frontend/src/crm/types'
 import { Api, expect, money, test, textOf, todayIn, unique } from './helpers'
 
@@ -117,4 +118,68 @@ test('recent activity shows 10 entries that link to their records', async ({ pag
   const name = await textOf(link)
   await link.click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText(name)
+})
+
+/** The space between two rows of the dashboard, from the stylesheet. */
+const ROW_GAP = 16
+
+/** The box of a dashboard panel, found by its heading. */
+async function panelBox(page: Page, heading: string) {
+  const panel = page.locator('section.panel').filter({ has: page.getByRole('heading', { name: heading, exact: true }) })
+  const box = await panel.boundingBox()
+  if (!box) throw new Error(`The ${heading} panel has no box`)
+  return box
+}
+
+const bottom = (box: { y: number; height: number }) => box.y + box.height
+
+/** Waits for the panels that load last, so the rows have their final height. */
+async function openDashboard(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10)
+  await expect(page.getByTestId('lost-total')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Payments received' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bills to pay' })).toBeVisible()
+}
+
+test('at 1440 px, the panels in each row end at the same line', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openDashboard(page)
+  for (const [left, right] of [
+    ['Deals won and lost', 'Sales funnel'],
+    ['Follow-ups', 'Recent activity'],
+    ['What customers owe', 'Payments received'],
+  ]) {
+    const a = await panelBox(page, left)
+    const b = await panelBox(page, right)
+    expect(Math.abs(bottom(a) - bottom(b)), `${left} and ${right}`).toBeLessThanOrEqual(1)
+    expect(a.x + a.width).toBeLessThan(b.x)
+  }
+})
+
+test('at 1440 px, follow-ups and recent activity sit right below the charts', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openDashboard(page)
+  const funnel = await panelBox(page, 'Sales funnel')
+  const followUps = await panelBox(page, 'Follow-ups')
+  const recent = await panelBox(page, 'Recent activity')
+  expect(Math.abs(followUps.y - (bottom(funnel) + ROW_GAP))).toBeLessThanOrEqual(1)
+  expect(Math.abs(recent.y - followUps.y)).toBeLessThanOrEqual(1)
+  expect(Math.abs(followUps.width - recent.width)).toBeLessThanOrEqual(1)
+})
+
+test('at 1024 px, follow-ups come above recent activity, and the funnel row stays side by side', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await openDashboard(page)
+  const wonLost = await panelBox(page, 'Deals won and lost')
+  const funnel = await panelBox(page, 'Sales funnel')
+  expect(wonLost.x + wonLost.width).toBeLessThan(funnel.x)
+  expect(Math.abs(bottom(wonLost) - bottom(funnel))).toBeLessThanOrEqual(1)
+  const chart = await panelBox(page, 'Won and lost by month')
+  const followUps = await panelBox(page, 'Follow-ups')
+  const recent = await panelBox(page, 'Recent activity')
+  expect(recent.y).toBeGreaterThan(bottom(followUps))
+  for (const box of [followUps, recent]) {
+    expect(Math.abs(box.width - chart.width)).toBeLessThanOrEqual(1)
+  }
 })
