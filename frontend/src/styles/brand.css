@@ -1584,6 +1584,10 @@ table.data td.row-actions .btn {
   color: var(--muted);
   font-size: 13px;
 }
+/* For a read-only person the line sits under the values, with no Save beside it. */
+.details + .settings-changed {
+  margin: 16px 0 0;
+}
 
 /* Money: status chips. Each uses a color pair the contrast check already covers. */
 .chip.good {

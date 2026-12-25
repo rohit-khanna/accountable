@@ -110,7 +110,6 @@ export default function Pipeline() {
     await refresh()
   }
 
-  /** Ask the rules what a move means, and act on it. */
   // A read-only person can't add or move deals, so the board gets neither (see docs/specs/pipeline.md).
   const editing = readOnly
     ? undefined
@@ -119,6 +118,7 @@ export default function Pipeline() {
         moveDeal: request,
       }
 
+  /** Ask the rules what a move means, and act on it. */
   function request(deal: Deal, stage: Stage, index?: number) {
     const kind = moveKind(deal.stage, stage)
     if (kind === 'refused') {

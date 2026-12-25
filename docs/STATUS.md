@@ -101,6 +101,10 @@
 - `npm test` runs every test. Or run one set: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
 - The end-to-end tests use installed Chrome. To use Edge instead: `E2E_CHANNEL=msedge npm run test:e2e`. They use their own database (`data/test.db`) and free ports that the computer picks for each run, so they can run while `npm run dev` is running, and in several worktrees at once.
 
+- Read-only role built for issue #25 (part of #14), following `docs/changes/readonly-role/plan.md`. A person with `{"role": "readonly"}` in their Supabase `app_metadata` sees every page and value but can't change any data. The backend refuses every request that changes data from them with a 403, except the three POSTs that only read (the totals and the two previews), and a new route is closed to them by default. The screens hide every button, menu and form that changes data, Settings shows plain values, drafts open as their documents, and a "Read-only" note sits in the top bar. The README has the SQL to set the role. The review found no way around the backend check.
+
+- Harness checked after the read-only role (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. The plan's file list was out of step with the code once more, but `AGENTS.md` already says to update it before the review; one line was missed because an edit to the plan did not apply.
+
 ## Test results
 
 - Backend and scripts (pytest): 247 passed.
@@ -139,6 +143,7 @@
 - Refresh icon, in the test app in Chrome: the Dashboard, the Pipeline, a deal and an organization with a long name were checked by eye at 375 px and 1280 px, in light and dark mode, with no console errors. The Dashboard's date stays beside its title at 375 px.
 - Sales funnel, in the test app in Chrome by the `ui-check` agent: the Dashboard at 375 px and 1280 px, in light and dark mode, with no console errors. The funnel lines up with "Deals won and lost" on desktop, and nothing scrolls sideways on a phone. 768 px was not checked.
 - CRM area, in the test app in Chrome by the `ui-check` agent: every page and the sign-in screen in light and dark mode at 1440 px, most pages at 375 px, and an organization at 768 px and 1280 px. The top bar, search, the user menu, an edit form and a delete dialog looked and worked as before, with no console errors and no sideways scrolling. Once, a page opened scrolled down after typing in the search box; it could not be repeated, and the change does not touch scrolling.
+- Read-only role, in the test app in Chrome by the `ui-check` agent, signed in as `readonly@example.com`: every section and one record page of each kind, in light and dark mode, at 1440 px, 1280 px and 375 px, and the main pages at 768 px. No buttons that change data were left, the top bar stays on one line at 1280 px, and there was no sideways scrolling. The only console error was a stale refresh token before signing in. Signed in as Jane again, the buttons were back. The "Last changed by" line on the read-only Settings page was given space above it after this check.
 
 ## Not done
 
@@ -155,6 +160,7 @@
 
 - Firefox and Safari: skipped by choice.
 - B8 (5,000 records stay fast): skipped by choice.
+- Read-only role, still to check by a person, because it needs the real Supabase project: run the README's SQL for a test login, sign in, and check that the "Read-only" note shows and that a change is refused. Then check that the role is gone after running the SQL that undoes it and signing in again.
 
 ## Notes on the plan
 

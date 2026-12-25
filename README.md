@@ -40,7 +40,7 @@ To give someone a read-only login, which can see everything but change nothing, 
 update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role": "readonly"}' where email = 'viewer@example.com';
 ```
 
-To give them full access again, run it with `raw_app_meta_data - 'role'` in place of `raw_app_meta_data || '{"role": "readonly"}'`. The change takes effect when they sign in again, or within an hour.
+To give them full access again, run it with `raw_app_meta_data - 'role'` in place of `raw_app_meta_data || '{"role": "readonly"}'`. The change takes effect when they sign in again, or when Supabase next renews their sign-in token.
 
 ## Commands
 

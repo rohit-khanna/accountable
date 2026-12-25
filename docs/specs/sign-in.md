@@ -17,6 +17,8 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 
 - There is no sign-up page, and nobody can create their own account. People are added in Supabase's dashboard.
 - Everyone who is signed in can see, add, change and delete everything, except a read-only person.
+- People are shown by their full email, for example "jane.doe@acme.com".
+- A person's initials come from the part of their email before the @: the first letter of each of its first two parts, split at the dots, in capitals. That gives JD for jane.doe@acme.com and J for jane@acme.com.
 
 ## Read-only people
 
@@ -24,10 +26,8 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 - They can sign in and out, open every page, search, filter and sort the tables, open any record, see quote and invoice previews and download their PDFs.
 - Every button, menu and form that changes data is hidden from them. Each area file says which.
 - A small "Read-only" note in the top bar says why (see `docs/specs/layout.md`).
-- The role is set in the person's `app_metadata` as `{"role": "readonly"}`, with the SQL in the README, run in Supabase's SQL editor. Only an admin can change `app_metadata`. A change takes effect when the person signs in again, or within an hour, when their sign-in is renewed. The role is never read from `user_metadata`, which people can change themselves.
+- The role is set in the person's `app_metadata` as `{"role": "readonly"}`, with the SQL in the README, run in Supabase's SQL editor. Only an admin can change `app_metadata`. A change takes effect when the person signs in again, or when Supabase next renews their sign-in token. The role is never read from `user_metadata`, which people can change themselves.
 - A person with no role, or any other role, has full access.
-- People are shown by their full email, for example "jane.doe@acme.com".
-- A person's initials come from the part of their email before the @: the first letter of each of its first two parts, split at the dots, in capitals. That gives JD for jane.doe@acme.com and J for jane@acme.com.
 
 ## Who added and changed a record
 

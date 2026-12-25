@@ -46,7 +46,7 @@ No new packages and no migration are needed. The role lives in Supabase, not in 
    - `crm/components/EditableTimeline.tsx`: shows the plain timeline, with no Edit, Delete or done box.
    - `crm/pages/Dashboard.tsx`: follow-ups without the done box.
 9. Products
-   - `products/pages/ProductPage.tsx`, `products/pages/Products.tsx`: hide Archive and Restore.
+   - `products/pages/ProductPage.tsx`: hide Edit, Archive and Restore. `Products.tsx` needs no change: the table covers it.
 10. Money
     - `money/quotes/pages/QuotePage.tsx`, `money/quotes/components/StatusButtons.tsx`, `money/quotes/components/QuotePanel.tsx`: hide Copy, the status buttons and "New quote"; a draft shows as its document, like a sent quote.
     - `money/quotes/pages/NewQuotePage.tsx`: show "This account is read-only." instead of the form.
@@ -78,7 +78,7 @@ No new packages and no migration are needed. The role lives in Supabase, not in 
 - `e2e/read-only.spec.ts` (new), signed in as `readonly@example.com`, waiting for each page's data before checking:
   - the "Read-only" note shows, on a desktop and a phone;
   - Organizations, Contacts, Deals, Products and Bills have no Add, Edit or Delete, in the table and on a record page;
-  - a deal page has no Reopen, "New quote", "New invoice" or "Log activity", and its timeline has no Edit, Delete or done box;
+  - a deal page has no Edit, Delete, "New quote" or "Log activity", a won deal has no "New invoice", and the timeline has no Edit, Delete or done box;
   - the dashboard's follow-ups have no done box;
   - the pipeline has no "Add deal" or "Move to", and dragging a card doesn't move it;
   - a draft quote and a draft invoice show their preview with no form or buttons, and "Download PDF" works;
@@ -105,3 +105,5 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 - Build: `RecordHeader` first hid all its buttons for a read-only person, which also hid an invoice's Download PDF. It now hides only its own Edit and Delete, and pages with their own buttons hide those themselves.
 - Build: the organization and contact pages have "Add contact" and "Add deal" buttons the plan missed. They are hidden, and the spec says so.
 - Build: complexity limits in `Pipeline.tsx` and `DataTable.tsx` were passed, so the pipeline's add and move are grouped under one check, and the table's empty text is a small function.
+- Finish: the review found the new "Read-only people" section had split the "People" list in `sign-in.md`, the README and spec promised a role change "within an hour", which depends on a Supabase setting, and the plan still listed `Products.tsx`. All three were fixed.
+- Finish: `ui-check` found the "Last changed by" line on the read-only Settings page sat right under the values. It now has space above it.

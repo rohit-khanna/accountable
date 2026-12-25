@@ -25,6 +25,7 @@ SIGN_IN_MESSAGE = "Sign in to continue."
 READ_ONLY_ROLE = "readonly"
 READING_METHODS = {"GET", "HEAD", "OPTIONS"}
 # POST routes that only read, such as the live previews, so a read-only person can use them.
+# backend/tests/test_read_only.py checks that each one is a real POST route.
 READ_ONLY_POSTS = {"/api/money/totals", "/api/quotes/preview", "/api/invoices/{invoice_id}/preview"}
 # The same routes as patterns for an address: each {name} matches one part of the path, with no slash in it.
 _READ_ONLY_POST_PATTERNS = [re.compile(re.sub(r"{\w+}", "[^/]+", path)) for path in READ_ONLY_POSTS]
