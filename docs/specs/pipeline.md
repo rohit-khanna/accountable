@@ -29,3 +29,7 @@ Below 1280 px, the pipeline shows one stage at a time, and cards are not dragged
 - "Add deal", beside the title, opens the deal form with the chosen stage set.
 - Each card has a "Details" control, which opens the same facts as the details panel, and a "Move to" button, which opens the same menu as on a desktop.
 - After a move, a message says where the deal went, for example "Acme renewal moved to Won.", because its card leaves the screen.
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add deal" and the "Move to" button. Cards can't be dragged, with a mouse, by touch or with the keyboard. The "Details" control still shows.

@@ -39,3 +39,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. What all tab
 
 - **Organization:** "Delete Acme Corp? Its 3 contacts stay but lose their organization. Its 2 deals and their 9 activities are deleted." Each former contact gets an "Organization ... was deleted" entry. Any deal reopened from one of the deleted deals follows the rule for deleting a deal in `docs/specs/deals.md`.
 - Another area can stop an organization from being deleted (see "Deletes" in `docs/specs/layout.md`): it can't be deleted while one of its deals has quotes or invoices.
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add organization", Edit and Delete in the table and on the organization page.

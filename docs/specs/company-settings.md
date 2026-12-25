@@ -8,7 +8,7 @@ Company settings are the business's own details, for its quotes and invoices, wi
 
 - There is one set of company settings for the whole team, kept in the database. Everyone who signs in sees the same ones.
 - It always exists. A new database starts with the sample company (see "Sample data" in `docs/specs/data.md`). A database that was there before this change gets the defaults below, and so does `npm run empty`.
-- Everyone who is signed in can see and change it. There are no roles.
+- Everyone who is signed in can see and change it, except a read-only person (see `docs/specs/sign-in.md`). For them, the Settings page shows each value as plain text, with no fields and no Save button, and the Documents panel shows the chosen design, accent color and logo without the controls to change them.
 
 ## Fields
 

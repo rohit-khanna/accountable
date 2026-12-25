@@ -72,3 +72,7 @@ Accepting a quote also moves a deal to Won, by these rules, and sets its value f
 - **Deal:** "Delete Acme renewal? Its 4 activities are deleted." Any deal reopened from it stays, loses its link and gets an "Original deal ... was deleted" entry.
 - Another area can stop a deal from being deleted (see "Deletes" in `docs/specs/layout.md`): a deal with quotes or invoices can't be deleted.
 - A won deal with invoices can't have its value lowered below their total, or move to another organization (see "Rules" in `docs/specs/invoices.md`).
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add deal", Edit, Delete and "Reopen" in the table and on the deal page.

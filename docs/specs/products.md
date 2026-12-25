@@ -42,3 +42,7 @@ Products are the price list: what the business sells, and for how much. Quotes a
 - Archiving or restoring counts as a change by the person who did it.
 - Like moving a deal on the pipeline, they don't show the warning for a record changed by someone else. They apply to the product as it is now.
 - Archived products still show in the top-bar search, marked "Archived" (see `docs/specs/search.md`).
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add product", Edit, Archive and Restore in the table and on the product page.

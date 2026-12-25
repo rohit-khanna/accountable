@@ -37,3 +37,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. What all tab
 ## Deleting
 
 - **Contact:** "Delete Jane Doe? 2 deals stay, with no main contact. Her 5 activities are deleted." Each of those deals gets a "Main contact ... was deleted" entry. Activities logged on her deals are kept.
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add contact", Edit and Delete in the table and on the contact page.
