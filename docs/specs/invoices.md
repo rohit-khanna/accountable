@@ -109,3 +109,7 @@ The dashboard's Money section (see `docs/specs/dashboard.md`) gets two panels, s
 
 - **What customers owe:** the balance of every issued invoice, and "$9,180.00 of it is overdue, on 4 invoices". A bar splits the balance into five groups, by days past the due date in the organization's time zone: Not yet due (due today included), 1 to 30 days, 31 to 60 days, 61 to 90 days and Over 90 days, in Sea Green, Marigold, Coral, Raspberry and deep Raspberry. Under the bar, the groups are a list, one row each, with the dot and the label on the left and the amount on the right. With nothing owed, the panel says "Nothing is owed." and has no bar.
 - **Payments received:** a column chart of the payments in each of the last 12 months, including this one, by payment date, with the 12-month total in the header. The current month is hatched and labeled "so far". The best month has its amount. Hovering a month shows its amount, and with the keyboard the chart is one stop, with the left and right arrow keys moving between the months, as in the chart of won and lost value.
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "New invoice" on a deal, Edit, Delete, Issue, Void, "Record payment" and deleting a payment. A draft opens as its preview, not as the form. The preview and "Download PDF" still show.

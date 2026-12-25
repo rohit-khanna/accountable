@@ -1,3 +1,4 @@
+import type { Session } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { SESSION_STORAGE_KEY, supabase } from './supabase'
 
@@ -7,13 +8,23 @@ export const NO_CONNECTION = 'Could not sign in. Check your internet connection 
 // Supabase's answer to a wrong email, a wrong password, or one left empty.
 const BAD_REQUEST = 400
 
+// The role Supabase keeps in a read-only person's app_metadata, which only an admin can change.
+const READ_ONLY_ROLE = 'readonly'
+
 let email: string | null = null
+let readOnly = false
 const listeners = new Set<() => void>()
 
-function setEmail(next: string | null) {
-  if (next === email) return
-  email = next
+function setPerson(nextEmail: string | null, nextReadOnly = false) {
+  if (nextEmail === email && nextReadOnly === readOnly) return
+  email = nextEmail
+  readOnly = nextReadOnly
   for (const listener of listeners) listener()
+}
+
+/** Follows the person in a sign-in. The role is read from app_metadata only, never user_metadata. */
+function setSession(session: Session | null) {
+  setPerson(session?.user.email ?? null, session?.user.app_metadata?.role === READ_ONLY_ROLE)
 }
 
 function subscribe(listener: () => void) {
@@ -25,13 +36,16 @@ function subscribe(listener: () => void) {
 
 /** Reads the sign-in saved in this browser, then follows it as it changes, in other tabs too. */
 export async function startSession() {
-  supabase.auth.onAuthStateChange((_event, session) => setEmail(session?.user.email ?? null))
+  supabase.auth.onAuthStateChange((_event, session) => setSession(session))
   const { data } = await supabase.auth.getSession()
-  setEmail(data.session?.user.email ?? null)
+  setSession(data.session)
 }
 
 /** The signed-in person's email, or null when signed out. */
 export const useSession = (): string | null => useSyncExternalStore(subscribe, () => email)
+
+/** True when the signed-in person can see everything but change nothing. */
+export const useReadOnly = (): boolean => useSyncExternalStore(subscribe, () => readOnly)
 
 /** Calls back each time the person is signed out. */
 export function onSignedOut(callback: () => void) {
@@ -57,5 +71,5 @@ export async function signOut() {
   const { error } = await supabase.auth.signOut({ scope: 'local' })
   // Supabase keeps the sign-in if it can't be reached. Forget it anyway: the person asked to leave.
   if (error) localStorage.removeItem(SESSION_STORAGE_KEY)
-  setEmail(null)
+  setPerson(null)
 }

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import type { DealPanelProps, OrganizationPanelProps } from '../../../components/Panels'
 import { formatPrice } from '../../../lib/cents'
 import { useNarrow } from '../../../lib/narrow'
+import { useReadOnly } from '../../../lib/session'
 import { MoneyStatusChip } from '../../components/Chips'
 import { api } from '../api'
 import { plainDate } from '../dates'
@@ -87,13 +88,15 @@ function QuotePanel({ filter, showDeal, button }: { filter: string; showDeal: bo
   )
 }
 
-/** On a deal's page, with "New quote" while the deal is open. */
+/** On a deal's page, with "New quote" while the deal is open, except for a read-only person. */
 export function DealQuotes({ deal }: DealPanelProps) {
-  const button = CLOSED_STAGES.includes(deal.stage) ? undefined : (
-    <Link className="btn small" to={`/deals/${deal.id}/quotes/new`}>
-      New quote
-    </Link>
-  )
+  const readOnly = useReadOnly()
+  const button =
+    readOnly || CLOSED_STAGES.includes(deal.stage) ? undefined : (
+      <Link className="btn small" to={`/deals/${deal.id}/quotes/new`}>
+        New quote
+      </Link>
+    )
   return <QuotePanel filter={`?deal_id=${deal.id}`} showDeal={false} button={button} />
 }
 

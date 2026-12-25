@@ -18,7 +18,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ## Summary
 
-- **Sign-in:** everyone signs in with an email and a password. Signed out, nothing but the sign-in screen can be seen. Each record and activity shows who added it.
+- **Sign-in:** everyone signs in with an email and a password. Signed out, nothing but the sign-in screen can be seen. Each record and activity shows who added it. A read-only person sees everything but can't change any data.
 - **Records:** organizations, contacts, deals and activities. An organization is a customer, a supplier or both. A contact can belong to one organization of any type, a deal always belongs to a customer, and an activity belongs to one contact or one deal.
 - **Products** are the price list: a name, a description and a unit price in dollars and cents. They are archived, never deleted, and archiving can be undone.
 - **Deals** move through the stages New, Qualified, Proposal, Negotiation, Won and Lost. Winning a deal makes its main contact a customer. A closed deal is reopened as a new deal.
@@ -62,7 +62,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ## Not built yet
 
-Roles and permissions; a sign-up page; signing in with Google or magic links; password reset; moving data from an earlier local SQLite file to Supabase; showing other people's changes without loading the data again; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
+An admin role and other permissions; a sign-up page; signing in with Google or magic links; password reset; moving data from an earlier local SQLite file to Supabase; showing other people's changes without loading the data again; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; a contact in more than one organization, or a history of the organizations a contact has belonged to; changing the pipeline stages; importing or exporting data.
 
 ## Quality bar
 

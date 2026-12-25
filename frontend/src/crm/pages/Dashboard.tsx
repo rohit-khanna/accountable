@@ -16,6 +16,7 @@ import { usePanels } from '../../components/Panels'
 import Today from '../../components/Today'
 import { formatDate, formatDateTime, money, moneyShort, monthName, plural } from '../../lib/format'
 import { usePhone } from '../../lib/narrow'
+import { useReadOnly } from '../../lib/session'
 import { readToken, useTheme } from '../../lib/theme'
 import { api } from '../api'
 import { OverdueChip } from '../components/Chips'
@@ -590,6 +591,8 @@ function Funnel({ data }: { data: Figures }) {
 function FollowUps({ data }: { data: Figures }) {
   const client = useQueryClient()
   const [error, setError] = useState<string | null>(null)
+  // A read-only person sees the follow-ups as a plain list, with no box to tick.
+  const readOnly = useReadOnly()
   async function done(e: Entry, box: HTMLInputElement) {
     setError(null)
     try {
@@ -607,11 +610,13 @@ function FollowUps({ data }: { data: Figures }) {
       <ul className="fu-list">
         {items.map((e) => (
           <li key={e.id} className="fu">
-            <input
-              type="checkbox"
-              aria-label={`Mark done: ${e.description}`}
-              onChange={(ev) => done(e, ev.currentTarget)}
-            />
+            {!readOnly && (
+              <input
+                type="checkbox"
+                aria-label={`Mark done: ${e.description}`}
+                onChange={(ev) => done(e, ev.currentTarget)}
+              />
+            )}
             <div className="fu-b">
               <div className="fu-t">{e.description}</div>
               <div className="meta">

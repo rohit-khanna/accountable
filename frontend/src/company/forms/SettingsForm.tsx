@@ -1,5 +1,6 @@
 import { type FormEvent, type RefObject, useRef, useState } from 'react'
 import { ConflictMessage, errorsFrom, Field, invalid } from '../../components/FormDialog'
+import { Detail } from '../../components/RecordPage'
 import { formatDateTime } from '../../lib/format'
 import { useSave } from '../../lib/save'
 import { api } from '../api'
@@ -180,5 +181,31 @@ function Fields({
         </span>
       </div>
     </form>
+  )
+}
+
+/** The company settings as plain values, for a read-only person, who can't change them. */
+export function SettingsDetails({ settings }: { settings: CompanySettings }) {
+  return (
+    <>
+      <dl className="details">
+        <Detail label="Company name" wide>
+          {settings.name}
+        </Detail>
+        <Detail label="Address" wide>
+          {settings.address}
+        </Detail>
+        <Detail label="Email">{settings.email}</Detail>
+        <Detail label="Phone">{settings.phone}</Detail>
+        <Detail label="Tax label">{settings.tax_label}</Detail>
+        <Detail label="Tax rate (%)">{formatTaxRate(settings.tax_rate_thousandths)}</Detail>
+        <Detail label="Payment terms (days)">{String(settings.payment_terms_days)}</Detail>
+        <Detail label="Quote number prefix">{settings.quote_prefix}</Detail>
+        <Detail label="Invoice number prefix">{settings.invoice_prefix}</Detail>
+      </dl>
+      <p className="settings-changed">
+        Last changed by {settings.changed_by} on {formatDateTime(settings.changed_at, APP_ZONE)}
+      </p>
+    </>
   )
 }

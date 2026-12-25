@@ -5,6 +5,7 @@ import { get } from '../../../api'
 import { errorsFrom } from '../../../components/FormDialog'
 import PageTitle from '../../../components/PageTitle'
 import { useRefresh } from '../../../lib/save'
+import { useReadOnly } from '../../../lib/session'
 import { api } from '../api'
 import LivePreview from '../components/LivePreview'
 import { useDraft } from '../components/useDraft'
@@ -73,10 +74,17 @@ function NewQuoteForm({ deal }: { deal: DealForQuote }) {
 
 export default function NewQuotePage() {
   const dealId = Number(useParams().id)
+  const readOnly = useReadOnly()
   const { data: deal, isFetching } = useQuery({
     queryKey: ['deals', dealId],
     queryFn: () => get<DealForQuote>(`/deals/${dealId}`),
   })
+  if (readOnly)
+    return (
+      <div className="panel empty">
+        <strong>This account is read-only.</strong>
+      </div>
+    )
   if (!deal)
     return (
       <>

@@ -46,3 +46,7 @@ Entries the app adds itself are deleted along with their record.
 ## Deleting
 
 - **Activity:** "Delete this call from Dec 10, 2026 EST?"
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Log activity", editing or deleting one on a timeline, and the box to tick a follow-up as done, on timelines and on the dashboard. The follow-ups show as a plain list.

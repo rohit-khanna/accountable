@@ -5,6 +5,7 @@ import { PlusIcon } from '../../components/Icons'
 import { usePanels } from '../../components/Panels'
 import { Detail, NotFound, RecordHeader } from '../../components/RecordPage'
 import { formatDate, money } from '../../lib/format'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
 import { LateChip, StageChip } from '../components/Chips'
 import { EditableTimeline } from '../components/EditableTimeline'
@@ -20,6 +21,7 @@ export default function DealPage() {
     retry: false,
   })
   const [dialog, setDialog] = useState<ReactNode>(null)
+  const readOnly = useReadOnly()
   const { dealPanels } = usePanels()
   const close = () => setDialog(null)
   if (isError) return <NotFound what="deal" />
@@ -105,21 +107,23 @@ export default function DealPage() {
         <section className="panel">
           <div className="ph">
             <h2>Timeline</h2>
-            <button
-              type="button"
-              className="btn small primary"
-              onClick={() =>
-                setDialog(
-                  <ActivityDialog
-                    target={{ contact_id: null, deal_id: id, time_zone: data.time_zone }}
-                    onClose={close}
-                  />,
-                )
-              }
-            >
-              <PlusIcon size={14} />
-              Log activity
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={() =>
+                  setDialog(
+                    <ActivityDialog
+                      target={{ contact_id: null, deal_id: id, time_zone: data.time_zone }}
+                      onClose={close}
+                    />,
+                  )
+                }
+              >
+                <PlusIcon size={14} />
+                Log activity
+              </button>
+            )}
           </div>
           <EditableTimeline entries={data.timeline} current={{ deal_id: id }} setDialog={setDialog} />
         </section>

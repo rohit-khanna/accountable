@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useReadOnly } from '../../../lib/session'
 import type { Bill } from '../types'
 import { BillDialog, PaidDialog } from './BillDialogs'
 
@@ -13,6 +14,8 @@ interface Props {
 export default function BillButtons({ bill, setDialog, markUnpaid, small }: Props) {
   const className = small ? 'btn small' : 'btn'
   const close = () => setDialog(null)
+  // A read-only person can't change a bill (see docs/specs/bills.md).
+  if (useReadOnly()) return null
   if (bill.status === 'paid') {
     return (
       <button

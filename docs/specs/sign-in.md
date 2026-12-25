@@ -16,9 +16,18 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 ## People
 
 - There is no sign-up page, and nobody can create their own account. People are added in Supabase's dashboard.
-- Everyone who is signed in can see, add, change and delete everything. There are no roles.
+- Everyone who is signed in can see, add, change and delete everything, except a read-only person.
 - People are shown by their full email, for example "jane.doe@acme.com".
 - A person's initials come from the part of their email before the @: the first letter of each of its first two parts, split at the dots, in capitals. That gives JD for jane.doe@acme.com and J for jane@acme.com.
+
+## Read-only people
+
+- A read-only person sees every page and every value that other people see, but can't change any data. We give a login like this to people outside the team, such as UX reviewers.
+- They can sign in and out, open every page, search, filter and sort the tables, open any record, see quote and invoice previews and download their PDFs.
+- Every button, menu and form that changes data is hidden from them. Each area file says which.
+- A small "Read-only" note in the top bar says why (see `docs/specs/layout.md`).
+- The role is set in the person's `app_metadata` as `{"role": "readonly"}`, with the SQL in the README, run in Supabase's SQL editor. Only an admin can change `app_metadata`. A change takes effect when the person signs in again, or when Supabase next renews their sign-in token. The role is never read from `user_metadata`, which people can change themselves.
+- A person with no role, or any other role, has full access.
 
 ## Who added and changed a record
 
@@ -42,5 +51,6 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 ## Security
 
 - Every API route refuses a request without a valid sign-in. The backend checks the sign-in token on every request and takes the person from it, never from anything else in the request.
+- The backend takes the role from the sign-in token too. It refuses every request that changes data from a read-only person, with a 403 and the message "This account is read-only." Requests that only read are allowed even when they use POST: the document previews and their totals.
 - The browser holds only Supabase's publishable key. That key gives no access to the records: only the backend can read or change them.
 - The tests sign in as a test person, without anyone's real password (see `docs/specs/data.md`). That way of signing in doesn't work in the deployed app.

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { PlusIcon } from '../../components/Icons'
 import { Detail, NotFound, RecordHeader } from '../../components/RecordPage'
 import { money } from '../../lib/format'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
 import { LateChip, StageChip, StatusChip } from '../components/Chips'
 import { EditableTimeline } from '../components/EditableTimeline'
@@ -18,6 +19,7 @@ export default function ContactPage() {
     retry: false,
   })
   const [dialog, setDialog] = useState<ReactNode>(null)
+  const readOnly = useReadOnly()
   const close = () => setDialog(null)
   if (isError) return <NotFound what="contact" />
   if (!data) return <p className="loading">Loading...</p>
@@ -72,22 +74,24 @@ export default function ContactPage() {
           <section className="panel">
             <div className="ph">
               <h2>Deals as main contact</h2>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() =>
-                  setDialog(
-                    <DealDialog
-                      organizationId={data.organization_id ?? undefined}
-                      mainContactId={id}
-                      onClose={close}
-                    />,
-                  )
-                }
-              >
-                <PlusIcon size={14} />
-                Add deal
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() =>
+                    setDialog(
+                      <DealDialog
+                        organizationId={data.organization_id ?? undefined}
+                        mainContactId={id}
+                        onClose={close}
+                      />,
+                    )
+                  }
+                >
+                  <PlusIcon size={14} />
+                  Add deal
+                </button>
+              )}
             </div>
             {data.deals.length === 0 ? (
               <p className="fu-none">Not the main contact on any deal.</p>
@@ -117,21 +121,23 @@ export default function ContactPage() {
         <section className="panel">
           <div className="ph">
             <h2>Timeline</h2>
-            <button
-              type="button"
-              className="btn small primary"
-              onClick={() =>
-                setDialog(
-                  <ActivityDialog
-                    target={{ contact_id: id, deal_id: null, time_zone: data.time_zone }}
-                    onClose={close}
-                  />,
-                )
-              }
-            >
-              <PlusIcon size={14} />
-              Log activity
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                className="btn small primary"
+                onClick={() =>
+                  setDialog(
+                    <ActivityDialog
+                      target={{ contact_id: id, deal_id: null, time_zone: data.time_zone }}
+                      onClose={close}
+                    />,
+                  )
+                }
+              >
+                <PlusIcon size={14} />
+                Log activity
+              </button>
+            )}
           </div>
           <EditableTimeline entries={data.timeline} current={{ contact_id: id }} setDialog={setDialog} />
         </section>

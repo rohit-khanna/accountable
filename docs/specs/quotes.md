@@ -105,3 +105,7 @@ A quote is the prices we offer a customer on a deal. It belongs to one deal, and
 
 - Search in the top bar finds a quote by part of its number, ignoring case. `12` and `qt-0012` both find QT-0012.
 - Quotes come after Products. Each result shows the number, its status chip, and the deal and organization under it.
+
+## Read-only
+
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "New quote" on a deal, Edit, Copy, Send, Accept and Decline. A draft opens as its preview, not as the form. The preview and "Download PDF" still show. The address for a new quote shows "This account is read-only." instead of the form.

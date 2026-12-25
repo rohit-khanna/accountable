@@ -1,7 +1,16 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { auth, SESSION_STORAGE_KEY, setTestSession, TEST_EMAIL, TEST_TOKEN } from '../test-session'
-import { accessToken, NO_CONNECTION, onSignedOut, signIn, signOut, useSession, WRONG_PASSWORD } from './session'
+import {
+  accessToken,
+  NO_CONNECTION,
+  onSignedOut,
+  signIn,
+  signOut,
+  useReadOnly,
+  useSession,
+  WRONG_PASSWORD,
+} from './session'
 
 afterEach(() => vi.clearAllMocks())
 
@@ -54,4 +63,17 @@ test('the token is the saved one; failing to renew it is an error and not a sign
   auth.getSession.mockResolvedValueOnce({ data: { session: null }, error: { message: 'Failed to fetch' } })
   await expect(accessToken()).rejects.toMatchObject({ message: 'Failed to fetch' })
   expect(result.current).toBe(TEST_EMAIL)
+})
+
+test('only the readonly role in app_metadata makes a person read-only', () => {
+  const { result } = renderHook(() => useReadOnly())
+  expect(result.current).toBe(false)
+  act(() => setTestSession('viewer@acme.com', { role: 'readonly' }))
+  expect(result.current).toBe(true)
+  act(() => setTestSession('viewer@acme.com', { role: 'admin' }))
+  expect(result.current).toBe(false)
+  act(() => setTestSession('viewer@acme.com', { role: 'readonly' }))
+  act(() => setTestSession(null))
+  expect(result.current).toBe(false)
+  act(() => setTestSession(TEST_EMAIL))
 })

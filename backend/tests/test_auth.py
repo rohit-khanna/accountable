@@ -10,7 +10,7 @@ from backend.app import auth
 from backend.app.main import app
 
 from .conftest import JANE, SUPABASE_URL, client_for
-from .tokens import KEY_ID, make_token
+from .tokens import KEY_ID, READ_ONLY_METADATA, make_token
 
 PLAIN_SECRET = "a-shared-secret-that-is-long-enough-for-hs256"
 
@@ -82,3 +82,20 @@ def test_503_when_the_public_keys_cannot_be_fetched(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", no_network)
     auth._public_keys.cache_clear()
     assert status(make_token(JANE, "https://unreachable.test")) == 503
+
+
+def can_add(token: str) -> int:
+    headers = {"Authorization": f"Bearer {token}"}
+    return client_for(None).post("/api/organizations", json={"name": "Acme"}, headers=headers).status_code
+
+
+def test_the_read_only_role_comes_from_app_metadata_only():
+    read_only = make_token(JANE, SUPABASE_URL, app_metadata=READ_ONLY_METADATA)
+    assert status(read_only) == 200
+    assert can_add(read_only) == 403
+    assert can_add(make_token(JANE, SUPABASE_URL, user_metadata=READ_ONLY_METADATA)) == 201
+
+
+@pytest.mark.parametrize("app_metadata", [None, {}, {"role": "admin"}, {"role": "READONLY"}, "readonly"])
+def test_no_role_or_another_role_keeps_full_access(app_metadata):
+    assert can_add(make_token(JANE, SUPABASE_URL, app_metadata=app_metadata)) == 201

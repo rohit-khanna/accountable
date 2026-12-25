@@ -2,13 +2,15 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import PageTitle from '../../components/PageTitle'
 import { usePanels } from '../../components/Panels'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
-import SettingsForm from '../forms/SettingsForm'
+import SettingsForm, { SettingsDetails } from '../forms/SettingsForm'
 
 export default function SettingsPage() {
   const { data, isError, isFetching } = useQuery({ queryKey: ['company-settings'], queryFn: api.settings })
   const [saved, setSaved] = useState(false)
   const { settingsPanels } = usePanels()
+  const readOnly = useReadOnly()
   if (isError)
     return (
       <div className="panel empty">
@@ -24,8 +26,12 @@ export default function SettingsPage() {
       <div className="stack">
         <section className="panel">
           <h2 className="ph">Company details</h2>
-          {/* A new version draws a new form, filled from the saved settings. */}
-          <SettingsForm key={data.version} settings={data} saved={saved} onSaved={() => setSaved(true)} />
+          {readOnly ? (
+            <SettingsDetails settings={data} />
+          ) : (
+            // A new version draws a new form, filled from the saved settings.
+            <SettingsForm key={data.version} settings={data} saved={saved} onSaved={() => setSaved(true)} />
+          )}
         </section>
         {settingsPanels.map((Panel, i) => (
           // The list never changes while the app runs, so its order is a steady key.

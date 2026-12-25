@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from . import checks, db, settings
-from .auth import current_user
+from .auth import current_user, refuse_read_only_changes
 from .commands import seed
 from .company import routes as company
 from .company import schemas as company_schemas
@@ -98,7 +98,8 @@ def validation_error(_request: Request, exc: RequestValidationError):
 
 
 # Every route added here needs a sign-in.
-api = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
+# A read-only person is refused any change on every route too.
+api = APIRouter(prefix="/api", dependencies=[Depends(current_user), Depends(refuse_read_only_changes)])
 
 for router in (
     organizations.router,
