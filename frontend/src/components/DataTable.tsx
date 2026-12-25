@@ -42,6 +42,8 @@ type Props<T extends { id: number }> = RowButtons<T> & {
   rowName: (row: T) => string
   /** Extra controls beside the search box, such as a filter. */
   tools?: ReactNode
+  /** The column the rows start sorted by, when it isn't the first one, in which the server sends them. */
+  initialSort?: { id: string; desc: boolean }
 }
 
 const features = tableFeatures({
@@ -52,7 +54,7 @@ const features = tableFeatures({
 
 /** Shared table: search, sort, add, edit, delete and an empty state. On small screens it is a list. */
 export default function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { label, rows, columns, item, addLabel, onAdd, rowName, tools } = props
+  const { label, rows, columns, item, addLabel, onAdd, rowName, tools, initialSort } = props
   const [search, setSearch] = useState('')
   const narrow = useNarrow()
 
@@ -92,10 +94,11 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
     data: shown,
     enableSortingRemoval: false,
     sortDescFirst: false,
+    initialState: { sorting: initialSort ? [initialSort] : [] },
   })
 
   const visible = table.getRowModel().rows
-  // Records come from the server in name order, which is the first column.
+  // Records come from the server in name order, which is the first column, unless the table starts sorted.
   const sortedBy = columns.find((c) => table.getColumn(c.id)?.getIsSorted())?.id ?? columns[0].id
 
   return (

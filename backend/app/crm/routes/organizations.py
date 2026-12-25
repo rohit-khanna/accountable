@@ -15,6 +15,15 @@ from .deals import unlink_reopened
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
 
+def _check_type_change(conn: Connection, org: dict, new_type: str) -> None:
+    """An organization with deals must stay one a deal can belong to."""
+    if new_type in rules.DEAL_ORGANIZATION_TYPES:
+        return
+    has_deals = conn.execute(select(deals.c.id).where(deals.c.organization_id == org["id"]).limit(1)).first()
+    if has_deals:
+        raise ApiError(409, f"{org['name']} has deals, so it must stay a customer.", "type")
+
+
 def _check_unique(conn: Connection, name: str, org_id: int | None = None) -> None:
     query = select(organizations.c.name).where(organizations.c.name_key == checks.normalize_key(name))
     if org_id is not None:
@@ -62,6 +71,7 @@ def update_organization(org_id: int, body: OrganizationEdit, conn: DbConn, perso
     org = get_organization(conn, org_id)
     check_version(conn, org, body.version, get_organization)
     _check_unique(conn, body.name, org_id)
+    _check_type_change(conn, org, body.type)
     values = {**body.model_dump(exclude={"version"}), "name_key": checks.normalize_key(body.name)}
     hooks.check(hooks.organization_checks, conn, org, {**org, **values})
     save_change(conn, organizations, org_id, person, values, get_organization, body.version)

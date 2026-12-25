@@ -12,6 +12,7 @@ test.describe('organizations', () => {
     await page.goto('/organizations')
     await expect(page.locator('table.data thead th')).toHaveText([
       'Name',
+      'Type',
       'Industry',
       'Website',
       'Time zone',

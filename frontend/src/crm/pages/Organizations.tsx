@@ -6,12 +6,14 @@ import PageTitle from '../../components/PageTitle'
 import { plural } from '../../lib/format'
 import { api } from '../api'
 import { DeleteDialog, OrganizationDialog, useLookups } from '../components/RecordDialogs'
-import type { Organization } from '../types'
+import { ORGANIZATION_TYPES, typeLabel } from '../lib/organizations'
+import type { Organization, OrganizationType } from '../types'
 
 const item = (o: Organization) => (
   <>
     <Link to={`/organizations/${o.id}`}>{o.name}</Link>
     <span>{plural(o.open_deal_count, 'open deal')}</span>
+    <span className="sub">{typeLabel(o.type)}</span>
     <span className="sub">{o.industry}</span>
     <span className="sub">{plural(o.contact_count, 'contact')}</span>
   </>
@@ -20,8 +22,10 @@ const item = (o: Organization) => (
 export default function Organizations() {
   const { data, isFetching } = useQuery({ queryKey: ['organizations'], queryFn: api.organizations })
   const { zones } = useLookups()
+  const [type, setType] = useState<OrganizationType | 'all'>('all')
   const [dialog, setDialog] = useState<ReactNode>(null)
   const close = () => setDialog(null)
+  const rows = (data ?? []).filter((o) => type === 'all' || o.type === type)
 
   const columns = useMemo((): Column<Organization>[] => {
     const zoneLabel = (name: string) => zones.find((z) => z.name === name)?.label ?? name
@@ -36,6 +40,7 @@ export default function Organizations() {
           </Link>
         ),
       },
+      { id: 'type', header: 'Type', value: (o) => typeLabel(o.type) },
       { id: 'industry', header: 'Industry', value: (o) => o.industry },
       { id: 'website', header: 'Website', value: (o) => o.website },
       { id: 'zone', header: 'Time zone', value: (o) => zoneLabel(o.time_zone) },
@@ -43,6 +48,16 @@ export default function Organizations() {
       { id: 'deals', header: 'Open deals', value: (o) => o.open_deal_count, numeric: true },
     ]
   }, [zones])
+
+  const filter = (
+    <fieldset className="segmented" aria-label="Filter by type">
+      {[{ id: 'all' as const, label: 'All' }, ...ORGANIZATION_TYPES].map((t) => (
+        <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => setType(t.id)}>
+          {t.label}
+        </button>
+      ))}
+    </fieldset>
+  )
 
   return (
     <>
@@ -52,9 +67,10 @@ export default function Organizations() {
       {data ? (
         <DataTable
           label="Organizations"
-          rows={data}
+          rows={rows}
           columns={columns}
           item={item}
+          tools={filter}
           addLabel="Add organization"
           rowName={(o) => o.name}
           onAdd={() => setDialog(<OrganizationDialog onClose={close} />)}

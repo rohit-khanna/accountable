@@ -22,6 +22,15 @@
     justify-content: center;
   }
 
+  /* Bills: the dashboard panels in one column. */
+  .bills-dash,
+  .due-soon {
+    grid-template-columns: 1fr;
+  }
+  .spending-keys {
+    justify-content: flex-start;
+  }
+
   /* Header: the links move to a second row. */
   .topbar {
     flex-wrap: wrap;
@@ -41,9 +50,10 @@
     order: 1;
     width: 100%;
   }
+  /* Narrow enough that the six links and the Money menu fit on the second row at 768 px. */
   .nav-a {
     height: var(--tap);
-    padding: 0 12px;
+    padding: 0 8px;
   }
   .icon-btn {
     display: grid;
@@ -246,7 +256,7 @@
     font-size: 16px;
   }
 
-  /* Header: the links are icons, and only the current one shows its name. */
+  /* Header: the links are icons only, so all seven fit at 375 px. Screen readers still hear each name. */
   .topbar {
     gap: 0 4px;
     padding: 0 12px 0 16px;
@@ -258,11 +268,12 @@
     justify-content: space-between;
     padding-right: 4px;
   }
+  /* The least a tap needs, so the six links and the Money menu fit at 375 px. */
   .nav-a {
     justify-content: center;
-    min-width: 48px;
+    min-width: var(--tap);
   }
-  .nav-a:not(.on) span {
+  .nav-a span {
     position: absolute;
     width: 1px;
     height: 1px;

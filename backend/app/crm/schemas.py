@@ -11,6 +11,7 @@ from ..timezones import DEFAULT_ZONE, ZONE_NAMES
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
+OrganizationType = Literal["customer", "supplier", "both"]
 Kind = Literal["note", "call", "email"]
 
 # Messages for checks pydantic does itself (missing field, wrong type, out of range), for the CRM's fields.
@@ -21,6 +22,7 @@ FRIENDLY = {
     "organization_id": "Pick an organization.",
     "stage": "Pick a stage.",
     "status": "Pick a status.",
+    "type": "Pick a type from the list.",
     "kind": "Pick a type.",
     "description": "Enter a description.",
     "happened_at": "Enter when it happened.",
@@ -36,6 +38,7 @@ class OrganizationIn(BaseModel):
     industry: str | None = None
     notes: str | None = None
     time_zone: str = DEFAULT_ZONE
+    type: OrganizationType = "customer"
 
     _name = field_validator("name", mode="before")(required("Enter a name."))
     _optional = field_validator("website", "industry", "notes", mode="before")(blank_to_none)

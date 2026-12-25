@@ -22,6 +22,7 @@ def test_the_money_area_can_read_a_deal_and_its_organization(api):
             "id": org["id"],
             "name": "Acme Corp",
             "time_zone": "Asia/Tokyo",
+            "type": "customer",
         }
 
 
@@ -68,3 +69,17 @@ def test_a_closed_deal_is_not_moved(api):
     with get_engine().begin() as conn, pytest.raises(ApiError) as refused:
         hooks.lookups.move_deal(conn, deal["id"], "won", "omar@example.com")
     assert refused.value.status == 409
+
+
+def test_the_money_area_can_read_every_organization(api):
+    api.org("Globex")
+    supplier = api.org("Cloudnine Software", type="supplier", time_zone="America/Los_Angeles")
+    with get_engine().begin() as conn:
+        found = hooks.lookups.organizations(conn)
+    assert [o["name"] for o in found] == ["Cloudnine Software", "Globex"]
+    assert found[0] == {
+        "id": supplier["id"],
+        "name": "Cloudnine Software",
+        "time_zone": "America/Los_Angeles",
+        "type": "supplier",
+    }

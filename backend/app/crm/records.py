@@ -52,6 +52,7 @@ def organization_list(conn: Connection, where=None) -> list[dict]:
             "industry": r["industry"],
             "notes": r["notes"],
             "time_zone": r["time_zone"],
+            "type": r["type"],
             "contact_count": r["contact_count"],
             "open_deal_count": r["open_deal_count"],
             "created_at": timezones.utc_iso(r["created_at"]),

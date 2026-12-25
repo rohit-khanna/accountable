@@ -2,6 +2,7 @@ import type { SearchResult, Tracked } from '../types'
 
 export type Stage = 'new' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost'
 export type Status = 'lead' | 'qualified' | 'customer'
+export type OrganizationType = 'customer' | 'supplier' | 'both'
 export type Kind = 'note' | 'call' | 'email'
 export type EntryKind = Kind | 'system'
 
@@ -11,6 +12,7 @@ export interface Organization extends Tracked {
   industry: string | null
   notes: string | null
   time_zone: string
+  type: OrganizationType
   contact_count: number
   open_deal_count: number
   created_at: string
@@ -128,6 +130,7 @@ export interface OrganizationInput {
   industry: string | null
   notes: string | null
   time_zone: string
+  type: OrganizationType
 }
 
 export interface ContactInput {

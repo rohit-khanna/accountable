@@ -24,7 +24,8 @@ def load(conn):
 
 def test_counts_near_the_spec(conn):
     data = load(conn)
-    assert 13 <= len(data["orgs"]) <= 17
+    # About 15 organizations, plus five suppliers that only send bills.
+    assert 13 <= len([o for o in data["orgs"] if o["type"] != "supplier"]) <= 17
     assert 35 <= len(data["contacts"]) <= 45
     assert 27 <= len(data["deals"]) <= 33
     logged = [a for a in data["activities"] if a["kind"] != rules.SYSTEM_KIND]
@@ -90,7 +91,18 @@ def test_nothing_in_the_future(conn):
 def test_seed_resets(conn):
     load(conn)
     data = load(conn)
-    assert len(data["orgs"]) == 15
+    assert len(data["orgs"]) == 20
+
+
+def test_sample_organizations_have_each_type(conn):
+    types = [o["type"] for o in load(conn)["orgs"]]
+    assert types.count("supplier") == 5 and types.count("both") == 1 and types.count("customer") == 14
+
+
+def test_sample_deals_belong_to_customers(conn):
+    data = load(conn)
+    customers = {o["id"] for o in data["orgs"] if o["type"] in ("customer", "both")}
+    assert all(d["organization_id"] in customers for d in data["deals"])
 
 
 def test_sample_records_are_added_by_made_up_people(conn):

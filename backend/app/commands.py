@@ -17,7 +17,9 @@ from .products import sample_data as products_sample_data
 from .sample import confirm_wipe
 from .settings import database_url
 
-WHAT_IS_DELETED = "This deletes every organization, contact, deal, activity and product in this database, for everyone,"
+WHAT_IS_DELETED = (
+    "This deletes every organization, contact, deal, activity, product and bill in this database, for everyone,"
+)
 
 
 def seed(conn: Connection, now: datetime | None = None) -> None:

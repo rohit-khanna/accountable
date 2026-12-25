@@ -46,10 +46,14 @@ def place(conn: Connection, deal_id: int, stage: str, index: int = 0) -> None:
 
 
 def _org_zone(conn: Connection, org_id: int) -> str:
-    zone = conn.execute(select(organizations.c.time_zone).where(organizations.c.id == org_id)).scalar()
-    if zone is None:
+    org = conn.execute(
+        select(organizations.c.time_zone, organizations.c.type).where(organizations.c.id == org_id)
+    ).first()
+    if org is None:
         raise ApiError(422, "Pick an organization from the list.", "organization_id")
-    return zone
+    if org.type not in rules.DEAL_ORGANIZATION_TYPES:
+        raise ApiError(422, "Pick a customer from the list.", "organization_id")
+    return org.time_zone
 
 
 def _check(conn: Connection, body: DealIn) -> str:

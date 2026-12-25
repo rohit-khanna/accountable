@@ -411,9 +411,11 @@ A new business area gets a folder of its own beside `crm/`, `products/`, `compan
 
 `company/` holds the company settings: one row that always exists, created by its migration. It has only `GET` and `PUT` routes, and `npm run empty` puts its defaults back instead of leaving it empty.
 
-Areas work together through `backend/app/hooks.py`, never by importing each other. Each area's `offer.py` fills in `hooks.lookups` with the data and actions it offers: a deal, an organization, an active product, the company settings, moving and locking a deal, and adding a timeline entry. Other areas can block an organization's or deal's delete, hear when a deal closes, and refuse a deal or organization save. On the frontend, `components/Panels.tsx` lets them add panels to the deal and organization pages and to the dashboard's Money section.
+Areas work together through `backend/app/hooks.py`, never by importing each other. Each area's `offer.py` fills in `hooks.lookups` with the data and actions it offers: a deal, an organization, every organization (for an area that can't join the CRM's table), an active product, the company settings, moving and locking a deal, and adding a timeline entry. Other areas can block an organization's or deal's delete, hear when a deal closes, and refuse a deal or organization save. On the frontend, `components/Panels.tsx` lets them add panels to the deal and organization pages and to the dashboard's Money section.
 
 `money/` holds what quotes, invoices and bills share: amounts (`amounts.py`), lines that keep a product as it was (`lines.py`), document numbers (`numbers.py`), the totals route, and the document drawn as a preview (`DocumentPreview.tsx`) and as a PDF (`pdf.py`, with fpdf2 and the brand fonts in `money/fonts/`). Each feature fills in only its own `quotes/`, `invoices/` or `bills/` folder: a `feature.py` and a `feature.tsx` list its routes, Money menu pages, search groups, panels, hooks, tables and sample data, and `money/plug_in.py` and `money/features.ts` hand them to the app. The Money menu and the dashboard's Money section stay hidden until a feature adds a page or a panel.
+
+`money/bills/` is the first feature built: the bills table, its rules (`rules.py`, with no database), the routes, and the sample bills from the CRM's sample suppliers. A bill's supplier is an organization of type `supplier` or `both`; the type itself lives in the CRM, beside the rules that tie deals to customers.
 
 ### Add an outside service
 

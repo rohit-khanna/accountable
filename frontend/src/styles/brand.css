@@ -29,6 +29,13 @@
   --rasp-t: #a7324e;
   --neutral: #e3eaec;
   --grey: #9db0b6;
+  /* Bill categories: the dot in the Bills table and the columns of the spending chart (spec section 11). */
+  --cat-software: #06d6a0;
+  --cat-contractors: #ffc145;
+  --cat-travel: #f78c6b;
+  --cat-office: #0e7597;
+  --cat-marketing: #073b4c;
+  --cat-other: #9db0b6;
   /* Fixed brand colors, the same in both modes. */
   --midnight: #073b4c;
   --white: #fff;
@@ -109,6 +116,9 @@
   --add-bg: rgba(0, 0, 0, 0.35);
   --so-far: #023628;
   --tooltip-line: #173a45;
+  --cat-office: #5cc3e6;
+  --cat-marketing: #cdd8db;
+  --cat-other: #3e555c;
   --stage-won: #cdd8db;
   --col-tint-new: #044745;
   --col-tint-qualified: #3d3417;
@@ -209,9 +219,10 @@ button {
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: 14px;
+  /* Tight enough that the links, the Money menu, the search box and the date fit on one line from 1280 px. */
+  gap: 10px;
   height: var(--topbar-height);
-  padding: 0 32px;
+  padding: 0 24px;
   background: var(--bg);
 }
 .topbar .mark {
@@ -219,7 +230,7 @@ button {
   flex: none;
   align-items: center;
   gap: 8px;
-  margin-right: 6px;
+  margin-right: 2px;
   font-size: 15px;
   font-weight: 700;
 }
@@ -235,9 +246,9 @@ button {
 .nav-a {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   height: 40px;
-  padding: 0 9px;
+  padding: 0 6px;
   border-radius: var(--r-row);
   color: var(--muted);
   font-weight: 500;
@@ -1509,4 +1520,135 @@ table.data td.row-actions .btn {
 .totals-note {
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Bills: the category, a dot in its color beside its name. */
+.cat-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.cat-dot i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.cat-software {
+  background: var(--cat-software);
+}
+.cat-contractors {
+  background: var(--cat-contractors);
+}
+.cat-travel {
+  background: var(--cat-travel);
+}
+.cat-office {
+  background: var(--cat-office);
+}
+.cat-marketing {
+  background: var(--cat-marketing);
+}
+.cat-other {
+  background: var(--cat-other);
+}
+
+/* Bills: the dashboard panels, in their own grid across the Money section's full width. */
+.bills-dash {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.bills-spending {
+  grid-column: 1 / -1;
+}
+.bills-big {
+  font-size: 34px;
+  font-weight: 500;
+  margin: 4px 0 2px;
+}
+.bills-overdue {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.due-soon {
+  display: grid;
+  grid-template-columns: 1fr 210px;
+  gap: 18px;
+  align-items: start;
+}
+.due-soon-h {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.overdue-bills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.overdue-bill {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.overdue-bills .sub {
+  display: block;
+}
+.bill-timeline {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.tl-axis {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.tl-stem {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+.tl-dot {
+  fill: var(--mari);
+}
+.tl-tick {
+  font-size: 11px;
+  fill: var(--muted);
+}
+/* A halo in the panel's color, so a neighbour's stem doesn't run through the label. */
+.tl-name,
+.tl-amount {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.tl-name {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.tl-amount {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  fill: var(--muted);
+}
+.spending-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.spending-keys .mono {
+  color: var(--muted);
 }

@@ -25,6 +25,9 @@ USUAL_PROBABILITY = {
 FUNNEL_STAGES = ["new", "qualified", "proposal", "negotiation", "won"]
 
 STATUSES = ["lead", "qualified", "customer"]
+ORGANIZATION_TYPES = ["customer", "supplier", "both"]
+# The types a deal's organization can have. A supplier only sends us bills.
+DEAL_ORGANIZATION_TYPES = ["customer", "both"]
 ACTIVITY_KINDS = ["note", "call", "email"]
 SYSTEM_KIND = "system"
 UPCOMING_DAYS = 10

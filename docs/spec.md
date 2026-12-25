@@ -14,12 +14,12 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 **Users:** a small sales team, each using it every day on their own computer, tablet or phone. They are not technical. Everyone signs in and works on the same records. Supabase provides the database and sign-in, and Render hosts the app.
 
-**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products.
+**Six sections:** Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline and Products, plus the Money menu, which holds Bills.
 
 ## Summary
 
 - **Sign-in:** everyone signs in with an email and a password. Signed out, nothing but the sign-in screen can be seen. Each record and activity shows who added it.
-- **Records:** organizations, contacts, deals and activities. A contact can belong to one organization, a deal always belongs to one, and an activity belongs to one contact or one deal.
+- **Records:** organizations, contacts, deals and activities. An organization is a customer, a supplier or both. A contact can belong to one organization of any type, a deal always belongs to a customer, and an activity belongs to one contact or one deal.
 - **Products** are the price list: a name, a description and a unit price in dollars and cents. They are archived, never deleted, and archiving can be undone.
 - **Deals** move through the stages New, Qualified, Proposal, Negotiation, Won and Lost. Winning a deal makes its main contact a customer. A closed deal is reopened as a new deal.
 - **Timelines** show what happened on a record: the activities people logged and the entries the app adds itself.
@@ -28,7 +28,8 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **Search** in the top bar finds any organization, contact, deal or product by part of its name.
 - **User menu**, under the person's initials in the top bar, holds the theme (Light, Dark or System), the Settings page and signing out.
 - **Company settings** are the business's details for its future quotes and invoices: name, address, email, phone, tax label and rate, payment terms and number prefixes. There is one set for the team, and anyone can change it on the Settings page.
-- **Money** is the base for quotes, invoices and bills, which come next. Its menu in the top bar and its section on the dashboard stay hidden until one of them is built.
+- **Money** is the base for quotes, invoices and bills. Its menu in the top bar and its section on the dashboard hold the pages and panels that are built.
+- **Bills** are what the business owes its suppliers: each has a supplier, the supplier's number, dates, an amount, tax and a category. A bill is unpaid, overdue or paid, and is never deleted. The dashboard shows what's owed, what's due in the next 30 days and spending by category.
 - **Dates** are worked out in the time zone of the record they belong to, and always show it.
 - **Screens** fit desktops, laptops, tablets and phones, from 375 px wide, in light and dark mode, and meet WCAG AA color contrast.
 - **Data** is kept in a Postgres database on Supabase, and the app needs an internet connection.
@@ -39,13 +40,14 @@ Accountable is a business management system: a sales CRM that will grow into a f
 |---|---|
 | `docs/specs/sign-in.md` | Signing in and out, people and their initials, who added and changed a record, working at the same time, security |
 | `docs/specs/search.md` | The search box in the top bar |
-| `docs/specs/organizations.md` | Organizations: fields, table, page, deleting |
+| `docs/specs/organizations.md` | Organizations: fields, type, table, page, deleting |
 | `docs/specs/contacts.md` | Contacts: fields and status rules, table, page, form, deleting |
 | `docs/specs/deals.md` | Deals: fields, probability, late deals, stage changes and reopening, table, page, form, deleting |
 | `docs/specs/activities.md` | Activities, follow-ups, timelines and the entries the app adds itself |
 | `docs/specs/pipeline.md` | The pipeline board: columns, cards, card details, dragging, card menu |
 | `docs/specs/products.md` | Products: fields, prices, table, page, archiving and restoring |
 | `docs/specs/money.md` | Money: amounts, tax, lines, document numbers, the document's preview and PDF, statuses |
+| `docs/specs/bills.md` | Bills: fields, status, marking paid, table, page, the supplier's bills, the dashboard panels |
 | `docs/specs/company-settings.md` | Company settings: fields and their rules, defaults, the Settings page |
 | `docs/specs/dashboard.md` | The dashboard: key figures, charts, follow-ups, recent activity |
 | `docs/specs/layout.md` | What the screens share: screen sizes, navigation, the top bar and user menu, the theme, tables, record pages, forms, deletes, accessibility and browsers |

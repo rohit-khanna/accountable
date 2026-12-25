@@ -8,7 +8,14 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-const input = { name: 'Acme', website: null, industry: null, notes: null, time_zone: 'America/New_York' }
+const input = {
+  name: 'Acme',
+  website: null,
+  industry: null,
+  notes: null,
+  time_zone: 'America/New_York',
+  type: 'customer' as const,
+}
 
 test('every request sends the token', async () => {
   const { calls } = fakeApi({ 'GET /deals': [], 'POST /organizations': makeOrganization() })

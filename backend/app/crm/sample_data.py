@@ -3,7 +3,7 @@
 import random
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import Connection, delete, insert, inspect
+from sqlalchemy import Connection, delete, insert, inspect, update
 
 from .. import checks, timezones
 from ..sample import PEOPLE
@@ -28,6 +28,19 @@ ORGS = [
     ("Pinecrest Realty", "Real estate", "pinecrest.example.com", "America/Anchorage"),
     ("Coastal Credit Union", "Finance", "coastalcu.example.com", "America/New_York"),
 ]
+
+# Organizations that send us bills, added after the rest so the random sample data above stays the same.
+SUPPLIERS = [
+    # name, industry, website, zone
+    ("Cloudnine Software", "Software", "cloudnine.example.com", "America/Los_Angeles"),
+    ("Kestrel Contracting", "Contracting", "kestrel.example.co.uk", "Europe/London"),
+    ("Elm Street Offices", "Real estate", "elmstreet.example.com", "America/New_York"),
+    ("Wayfare Travel", "Travel", "wayfare.example.com", "America/Chicago"),
+    ("Bold Ink Marketing", "Marketing", "boldink.example.com", "America/New_York"),
+]
+# A customer that also sends us bills.
+BOTH = "Stark Supplies"
+SUPPLIER_AGE_DAYS = 400
 
 FIRST = [
     "Jane",
@@ -427,6 +440,27 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
 
     _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity)
     conn.execute(insert(activities), activity_rows)
+    _seed_suppliers(conn, now)
+
+
+def _seed_suppliers(conn: Connection, now: datetime) -> None:
+    conn.execute(update(organizations).where(organizations.c.name == BOTH).values(type="both"))
+    for i, (name, industry, website, zone) in enumerate(SUPPLIERS):
+        person = PEOPLE[i % len(PEOPLE)]
+        conn.execute(
+            insert(organizations).values(
+                name=name,
+                name_key=checks.normalize_key(name),
+                website=website,
+                industry=industry,
+                notes=f"{industry} supplier.",
+                time_zone=zone,
+                type="supplier",
+                created_at=_at(timezones.today_in(zone, now) - timedelta(days=SUPPLIER_AGE_DAYS), zone, 10),
+                added_by=person,
+                changed_by=person,
+            )
+        )
 
 
 def _seed_logged_activities(rng, now, contact_rows, deal_rows, ago, add_activity) -> None:

@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from 'react'
 import { errorsFrom, Field, FormButtons, invalid } from '../../components/FormDialog'
 import type { Zone } from '../../types'
-import type { Organization, OrganizationInput } from '../types'
+import { ORGANIZATION_TYPES } from '../lib/organizations'
+import type { Organization, OrganizationInput, OrganizationType } from '../types'
 
 interface Props {
   organization?: Organization
@@ -17,6 +18,7 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
   const [website, setWebsite] = useState(organization?.website ?? '')
   const [industry, setIndustry] = useState(organization?.industry ?? '')
   const [zone, setZone] = useState(organization?.time_zone ?? 'America/New_York')
+  const [type, setType] = useState<OrganizationType>(organization?.type ?? 'customer')
   const [notes, setNotes] = useState(organization?.notes ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -32,6 +34,7 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
         industry: blank(industry),
         notes: blank(notes),
         time_zone: zone,
+        type,
       })
     } catch (err) {
       setErrors(errorsFrom(err))
@@ -57,7 +60,21 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
       <Field id="org-industry" label="Industry">
         <input id="org-industry" value={industry} onChange={(e) => setIndustry(e.target.value)} />
       </Field>
-      <Field id="org-zone" label="Time zone" required error={errors.time_zone} wide>
+      <Field id="org-type" label="Type" required error={errors.type}>
+        <select
+          id="org-type"
+          value={type}
+          onChange={(e) => setType(e.target.value as OrganizationType)}
+          {...invalid('org-type', errors.type)}
+        >
+          {ORGANIZATION_TYPES.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field id="org-zone" label="Time zone" required error={errors.time_zone}>
         <select id="org-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
           {zones.map((z) => (
             <option key={z.name} value={z.name}>
