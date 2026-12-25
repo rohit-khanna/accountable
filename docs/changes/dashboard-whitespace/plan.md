@@ -9,8 +9,8 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
 - **Hero row:** a new `.hero` grid holds the headline and the key figures. The headline becomes one column (amount, then the bar). Both panels center their content with `align-content: center`.
 - **Fixed height:** each panel in `.dash-today` is a 500 px flex column. Everything under its title goes into a `.dash-scroll` box with `overflow-y: scroll` and an 8 px `::-webkit-scrollbar` track and thumb in `--line` and `--muted`.
 - **What customers owe:** CSS only. `.aging-legend` becomes one column, and each `.aging-group` a row with the amount on the right.
-- **Bills to pay:** the Overdue block moves from `DueSoon` into `BillsToPay`. The timeline measures its box with a `ResizeObserver` and uses that width for its `viewBox`, so it fills the panel while its text keeps its size. Where there is no `ResizeObserver`, as in unit tests, it keeps today's widths.
-- **Cue to scroll down:** a small `MoneyCue` component in `Dashboard.tsx`, shown only with the Money section. An `IntersectionObserver` on the Money heading hides it as soon as any part of the heading is on screen. Where there is no `IntersectionObserver`, it is not shown. The chip is a `<button>` that calls `scrollIntoView` (smooth, or `auto` under reduced motion) and then focuses the heading, which gets `tabIndex={-1}`. The fade is `pointer-events: none`; only the chip catches clicks. The chip uses the existing `--inverse` and `--on-inverse` tokens, which are Sea Mist and Midnight in dark mode and Midnight and white in light mode.
+- **Bills to pay:** the Overdue block moves from `DueSoon` into `BillsToPay`. Under its timeline, `DueSoon` lists the same bills (`due_soon`, already soonest first from the API) as `.due-bills` rows like the overdue ones: the supplier as a link, the due date with `formatDate(due_date, time_zone)`, and the total. The timeline measures its box with a `ResizeObserver` and uses that width for its `viewBox`, so it fills the panel while its text keeps its size. Where there is no `ResizeObserver`, as in unit tests, it keeps today's widths.
+- **Cue to scroll down:** a small `MoneyCue` component in `Dashboard.tsx`, shown only with the Money section. An `IntersectionObserver` on the Money section, which starts with its heading and runs to the end of the page, hides it as soon as any part of the heading is on screen, even after a jump down the page. Where there is no `IntersectionObserver`, it is not shown. The chip is a `<button>` that calls `scrollIntoView` (smooth, or `auto` under reduced motion) and then focuses the heading, which gets `tabIndex={-1}`. The fade is `pointer-events: none`; only the chip catches clicks. The chip uses the existing `--inverse` and `--on-inverse` tokens, which are Sea Mist and Midnight in dark mode and Midnight and white in light mode.
 
 ## Files
 
@@ -20,13 +20,13 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
    - Add `MoneyCue`, and render it after the Money section when `dashboardPanels.length > 0`. Give the `money-h` heading `tabIndex={-1}`.
 2. `frontend/src/money/bills/components/BillsDashboard.tsx`
    - Move the Overdue block (`.due-soon-h` heading and `.overdue-bills` list) from `DueSoon` to the end of `BillsToPay`.
-   - `DueSoon` no longer needs the `.due-soon` two-column wrapper: it shows the empty message or the timeline.
+   - `DueSoon` no longer needs the `.due-soon` two-column wrapper: it shows the empty message, or the timeline with the list of bills due under it (`aria-label="Bills due"`).
    - `Timeline` takes its width from a `ResizeObserver` on its box, with `PHONE_WIDE` or `WIDE` as before when there is none.
 3. `frontend/src/styles/brand.css`
    - Add `.hero` (two columns, `1fr 1.5fr`, `gap: 16px`, `align-items: stretch`), and the hero rules for `.headline` and `.kpis` (`.kpi .l` 15 px semi-bold in `--ink`, `.kpi .v` 34 px, `.kpi .s` 13 px).
    - `.dash-today > .panel`: `height: 500px`, flex column. Add `.dash-scroll` and its `::-webkit-scrollbar` rules.
    - `.aging-legend`: one column; `.aging-group`: a row with the amount on the right and a `--line` divider between rows.
-   - Remove the `.due-soon` grid; add a top margin for the Overdue block in Bills to pay.
+   - Remove the `.due-soon` grid; add a top margin for the Overdue block in Bills to pay and for the list of bills due. The list reuses the `.overdue-bills` and `.overdue-bill` row styles. From 1280 px `.due-bills` is two columns; below, one (`narrow.css`).
    - Add `.money-cue` (fixed, bottom 96 px, a fade from transparent to `--bg`, `pointer-events: none`) and `.money-cue button` (`--inverse` and `--on-inverse`, rounded, a shadow, `pointer-events: auto`).
 4. `frontend/src/styles/narrow.css`
    - Below 1280 px: `.hero` is one column. Remove `.due-soon` from the bills rule, and remove the `.aging-legend` rule, which the list layout no longer needs.
@@ -37,9 +37,11 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
 - `frontend/src/crm/pages/Dashboard.test.tsx`
   - the headline and the key figures are in one `.hero` row, headline first;
   - with Money panels and a stubbed `IntersectionObserver`, the "Money below" button shows; clicking it focuses the Money heading; when the observer reports the heading on screen, the button goes;
-  - with no Money panels, there is no "Money below" button.
+- `frontend/src/money/no-features.test.tsx`
+  - with no Money panels, there is no "Money below" button, even when the observer reports the page below the screen.
 - `frontend/src/money/bills/components/BillsDashboard.test.tsx`
-  - the "Overdue bills" list is inside the Bills to pay panel, and not inside "Due in the next 30 days".
+  - the "Overdue bills" list is inside the Bills to pay panel, and not inside "Due in the next 30 days";
+  - the "Bills due" list in "Due in the next 30 days" shows each bill with its supplier, due date and total, soonest first, and each supplier links to its bill.
 - `e2e/dashboard.spec.ts`, with the sample data, waiting for the Recent activity list, the charts, and the Payments received and Bills to pay panels before measuring:
   - at 1440 px, Revenue and the key figures are side by side, their bottoms within 1 px, and in each the space above and below the content within 1 px;
   - Follow-ups and Recent activity are 500 px tall at 1440 px and at 375 px, their list areas have `overflow-y: scroll`, and scrolling a list leaves its title where it was;
@@ -49,7 +51,7 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
   - The existing "panels in each row end at the same line" test also checks Revenue and the key figures.
 - `frontend/src/styles/tokens.test.ts`: `['--on-inverse', '--inverse']` is already in `TEXT_PAIRS`, so the chip's pair is covered in both modes.
 - The existing tests of follow-ups, recent activity, the owed panel and the bills panels must still pass.
-- By eye, in the test app, in light and dark mode, at 375 px, 1024 px, 1280 px and 1440 px, with no console errors. Take the light-mode mockup and a new whole-page dark mockup then, and put them in `mockups/`.
+- By eye, in the test app, in light and dark mode, at 375 px, 1024 px, 1280 px and 1440 px, with no console errors. Take the light-mode mockup and a new whole-page dark mockup then, and put them in `mockups/` (`dashboard-1440-light-full.png` and `dashboard-1440-dark-full.png`).
 
 ## Risks
 
@@ -67,3 +69,7 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 - Intent: the person found the "Jump to" links in the page header easy to miss, and the Sea Green pill looked like part of the charts. The cue became a fade with a neutral chip.
 - Intent: the person asked for the hero content to be centered from top to bottom, and for the hero fonts to match.
 - Design: the intent says the chip's colors are added to `TEXT_PAIRS`. The chip uses the existing `--inverse` and `--on-inverse` tokens, whose pair is already there, so nothing is added.
+- Build: the test for "no cue without a Money section" needs the money features mocked away, so it went in `frontend/src/money/no-features.test.tsx`, not in `Dashboard.test.tsx`.
+- Build: `MoneyCue` first watched the Money heading. A jump down the page skips the heading, so the observer never reported and the chip stayed. It watches the whole Money section instead, which runs to the end of the page. A check by eye caught this, and the e2e test now jumps to the end of the page.
+- Build: the e2e test found 162 px of blank space under "Due in the next 30 days" at 1440 px, more than the intent's 40 px. This was a risk in the plan. The person chose to list the bills due under the timeline; the intent went back to Draft and was agreed again.
+- Build: with the list of bills due in one column, "Due in the next 30 days" became 96 px taller than Bills to pay. The e2e test caught this, and the list became two columns from 1280 px.
