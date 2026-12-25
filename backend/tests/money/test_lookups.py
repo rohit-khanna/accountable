@@ -129,3 +129,22 @@ def test_the_money_area_can_read_every_organization(api):
         "time_zone": "America/Los_Angeles",
         "type": "supplier",
     }
+
+
+def test_many_deals_names_and_zones_at_once(api):
+    org = api.org("Acme Corp", time_zone="Asia/Tokyo")
+    first = api.deal(org["id"], name="First")
+    second = api.deal(org["id"], name="Second", stage="won")
+    with get_engine().begin() as conn:
+        found = hooks.lookups.deal_summaries(conn, [first["id"], second["id"], first["id"]])
+        assert found[second["id"]] == {
+            "id": second["id"],
+            "name": "Second",
+            "stage": "won",
+            "organization_id": org["id"],
+            "organization_name": "Acme Corp",
+            "time_zone": "Asia/Tokyo",
+        }
+        assert set(found) == {first["id"], second["id"]}
+        assert hooks.lookups.deal_summaries(conn, []) == {}
+        assert [deal["name"] for deal in hooks.lookups.won_deals(conn)] == ["Second"]

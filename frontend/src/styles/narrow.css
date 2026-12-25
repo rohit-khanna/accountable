@@ -2,6 +2,21 @@
    The two widths are also in lib/narrow.ts: keep them in step. */
 
 @media (max-width: 1279.98px) {
+  /* Money: one panel to a row, and the preview under the form. */
+  .money-panels,
+  .invoice-split,
+  .documents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invoice-preview,
+  .documents-sample {
+    position: static;
+    overflow-x: auto;
+  }
+  .aging-legend {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+
   :root {
     --topbar-height: 112px;
     /* The least height for a control that people tap. */
@@ -250,6 +265,35 @@
 }
 
 @media (max-width: 767.98px) {
+  /* Money: the document keeps its paper width and scrolls sideways inside its box. */
+  .invoice-preview .doc,
+  .documents-sample .doc {
+    min-width: 595px;
+  }
+  /* Each invoice line is a small card: its product and description on top, then its numbers. */
+  .invoice-form table.lines thead {
+    display: none;
+  }
+  .invoice-form table.lines tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 8px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .invoice-form table.lines tr td {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+  }
+  .invoice-form table.lines tr td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
   /* Safari on iPhones zooms in on smaller text when someone starts typing. */
   input,
   select,
@@ -274,6 +318,8 @@
     justify-content: center;
     min-width: var(--tap);
   }
+  /* Seven links leave no room for a name, so the current one shows by its highlight only. Screen readers still
+     hear every name. */
   .nav-a span {
     position: absolute;
     width: 1px;

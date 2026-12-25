@@ -159,7 +159,7 @@ def preview(body: PreviewIn, conn: DbConn):
     quote["note"] = body.note
     quote["valid_until"] = body.valid_until or rules.default_valid_until(quote["created_on"])
     quote["shown_status"] = _shown(quote, deal)
-    return build_document(quote_details(conn, quote, deal), quote, lines)
+    return build_document(conn, quote_details(conn, quote, deal), quote, lines)
 
 
 @router.get("/{quote_id}")

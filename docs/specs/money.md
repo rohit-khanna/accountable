@@ -2,7 +2,7 @@
 
 Part of the spec: see `docs/spec.md` for the summary and the index. The Money menu is in `docs/specs/layout.md`, and the dashboard's Money section in `docs/specs/dashboard.md`.
 
-This is the base that quotes, invoices and bills share. Quotes are built (see `docs/specs/quotes.md`). Invoices and bills are not yet.
+This is the base that quotes, invoices and bills share. Quotes, invoices and bills use it today (see `docs/specs/quotes.md`, `docs/specs/invoices.md` and `docs/specs/bills.md`).
 
 ## Amounts
 
@@ -25,8 +25,14 @@ This is the base that quotes, invoices and bills share. Quotes are built (see `d
 ## The document
 
 - A quote or invoice is shown as a preview beside its form and downloaded as a PDF, both drawn from the same description, so they show the same text and totals. The mockup is `docs/changes/money-foundation/mockups/foundation.html`.
-- It shows the company's name, address, email and phone, the title (QUOTE or INVOICE) and number, who it is for, its dates, its lines, the subtotal, the tax with its label and rate (such as "Sales tax (6.25%)", left out when the rate is 0 with no label), the total, and an optional note at the foot. It can show a stamp, such as DRAFT, EXPIRED, PAID or VOID, and what is paid and still owed.
+- It shows the company's name, address, email and phone, the title (QUOTE or INVOICE) and number, who it is for, its dates, its lines, the subtotal, the tax with its label and rate (such as "Sales tax (6.25%)", left out when the rate is 0 with no label), the total, and an optional note at the foot. It can show a stamp, such as DRAFT, EXPIRED, PAID, PART PAID, OVERDUE or VOID, and what is paid and still owed.
 - It is white paper in light and dark mode, since it is printed, in Accountable's brand: Instrument Sans, with amounts and numbers in JetBrains Mono.
+- It is drawn in the design, accent color and logo chosen in Settings (see "The Documents panel" in `docs/specs/company-settings.md`), for quotes and invoices alike. The designs are in `docs/changes/invoices/mockups/invoices.html`:
+  - **Classic:** the logo and company at the top left, the title in the accent color at the top right, and light rules between the lines.
+  - **Bold:** a full-width band in the accent color at the top, with the logo, the company and the title in white, and the total in a box of the accent color.
+  - **Minimal:** black and white with thin rules. The accent color is only on the total.
+- The logo is drawn at the top left, at most 40 px high, keeping its shape.
+- A paid bar, in the accent color, shows what is paid and still owed. Marks are drawn at an angle at the top right: PAID in dark Sea Green, PART PAID in grey, and EXPIRED, OVERDUE and VOID in Raspberry. They look the same in every design.
 - Anything typed into it shows as typed, on the preview and the PDF, never as markup.
 
 ## Statuses and totals

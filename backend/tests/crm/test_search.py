@@ -26,6 +26,7 @@ def test_finds_each_kind_by_part_of_a_name_in_any_case(api, records, text):
         "deals": ["Renewal for élan"],
         "products": [],
         "quotes": [],
+        "invoices": [],
     }
 
 
@@ -61,6 +62,7 @@ def test_an_empty_search_gives_nothing(api, records, text):
         "deals": NOTHING,
         "products": NOTHING,
         "quotes": NOTHING,
+        "invoices": NOTHING,
     }
 
 

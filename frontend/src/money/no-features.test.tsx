@@ -2,7 +2,9 @@ import { screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { fakeApi, makeDashboard, renderApp } from '../test-utils'
 
-// As if no money feature were built yet: quotes and invoices are still empty, and bills is made empty here.
+// As if no money feature were built yet: each feature is made empty here.
+vi.mock('./quotes/feature', async () => ({ QUOTES: (await import('./feature')).EMPTY_FEATURE }))
+vi.mock('./invoices/feature', async () => ({ INVOICES: (await import('./feature')).EMPTY_FEATURE }))
 vi.mock('./bills/feature', async () => ({ BILLS: (await import('./feature')).EMPTY_FEATURE }))
 
 afterEach(() => vi.unstubAllGlobals())

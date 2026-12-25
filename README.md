@@ -1,6 +1,6 @@
 # Accountable
 
-A sales CRM that a small team shares on the web. Everyone signs in and works on the same records. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Later it will grow into a full Business OS, including ERP.
+Accountable is a business management system for a small team, shared on the web. Everyone signs in and works on the same records. It is a complete sales CRM: Dashboard, Organizations, Contacts, Deals, Pipeline and Products, plus Money for Quotes, Invoices and Bills. It will grow into a full Business OS, including ERP.
 
 ## Stack
 

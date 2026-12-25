@@ -3,9 +3,10 @@
 import io
 
 import pytest
+from PIL import Image
 from pypdf import PdfReader
 
-from backend.app.money.document import BRAND_STYLE, MoneyDocument, lines_and_totals, rate_percent, tax_text
+from backend.app.money.document import Design, MoneyDocument, lines_and_totals, rate_percent, tax_text
 from backend.app.money.pdf import render_pdf
 
 LINES = [
@@ -15,7 +16,9 @@ LINES = [
 ]
 
 
-def sample(mark: str | None = "EXPIRED", paid: dict | None = None) -> MoneyDocument:
+def sample(
+    mark: str | None = "EXPIRED", paid: dict | None = None, design: Design = "classic", logo: str | None = None
+) -> MoneyDocument:
     lines, totals = lines_and_totals(LINES, "Sales tax", 5_000)
     return {
         "kind": "QUOTE",
@@ -32,16 +35,32 @@ def sample(mark: str | None = "EXPIRED", paid: dict | None = None) -> MoneyDocum
         "totals": totals,
         "mark": mark,
         "paid": paid,
-        "style": BRAND_STYLE,
+        "style": {"design": design, "accent": "#0D6E8F", "logo": logo},
         "footer": "Prices in US dollars.",
     }
+
+
+def text_of(pdf: bytes) -> str:
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
+
+
+def tiny_logo() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 4), (3, 107, 80)).save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 @pytest.fixture(scope="module")
 def pdf_text() -> str:
     """Made once, since embedding the fonts takes a moment."""
-    pdf = render_pdf(sample(paid={"paid_cents": 500, "owed_cents": 561}))
-    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
+    return text_of(render_pdf(sample(paid={"paid_cents": 500, "owed_cents": 561})))
+
+
+@pytest.fixture(scope="module", params=["classic", "bold", "minimal"])
+def design_pdf(request) -> tuple[str, bytes]:
+    """One PDF for each design, with an accent, a logo and the paid bar, made once per test session."""
+    doc = sample("PAID", {"paid_cents": 1061, "owed_cents": 0}, request.param, logo="3")
+    return request.param, render_pdf(doc, tiny_logo())
 
 
 def test_the_description_holds_the_amounts():
@@ -64,8 +83,8 @@ def test_the_pdf_shows_the_same_text_and_totals(pdf_text):
         "Sales tax (5%)",
         "$0.51",
         "$10.61",
-        "Still owed",
-        "$5.61",
+        "Paid $5.00",
+        "Still owed $5.61",
         "EXPIRED",
         "Prices in US dollars.",
     ]:
@@ -81,3 +100,16 @@ def test_rates_and_tax_text_without_trailing_zeros():
     assert tax_text(None, 0) is None
     assert tax_text("VAT", 0) == "VAT (0%)"
     assert tax_text(None, 6_250) == "Tax (6.25%)"
+
+
+def test_each_design_shows_the_same_text_with_its_logo_and_mark(design_pdf):
+    _design, pdf = design_pdf
+    text = text_of(pdf)
+    for expected in ("QUOTE", "QT-0042", "$10.61", "Sales tax (5%)", "PAID", "Still owed $0.00"):
+        assert expected in text, expected
+    assert len(PdfReader(io.BytesIO(pdf)).pages[0].images) == 1
+
+
+def test_no_logo_is_drawn_when_the_style_has_none():
+    pdf = render_pdf(sample(design="bold"), tiny_logo())
+    assert len(PdfReader(io.BytesIO(pdf)).pages[0].images) == 0

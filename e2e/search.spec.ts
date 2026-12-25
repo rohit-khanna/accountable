@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { Api, boxOf, card, expect, openUserMenu, signOut, tabTo, test, unique } from './helpers'
 
-const LABEL = 'Search organizations, contacts, deals, products and quotes'
+const LABEL = 'Search organizations, contacts, deals, products, quotes and invoices'
 
 test('finds each kind by part of a name, in any case, from any page', async ({ page, request }) => {
   const api = new Api(request)

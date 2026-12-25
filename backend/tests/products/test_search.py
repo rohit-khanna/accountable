@@ -4,7 +4,7 @@ def test_products_are_the_fourth_group_with_their_price_and_archived_ones_too(ap
     ids = {p["name"]: p["id"] for p in api.get("/products")}
     api.ok(api.c.post(f"/api/products/{ids['Online training pack']}/archive"))
     reply = api.get("/search?q=TRAINING")
-    assert list(reply) == ["organizations", "contacts", "deals", "products", "quotes"]
+    assert list(reply) == ["organizations", "contacts", "deals", "products", "quotes", "invoices"]
     assert reply["products"] == {
         "total": 2,
         "results": [

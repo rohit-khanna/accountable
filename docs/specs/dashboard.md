@@ -18,8 +18,9 @@ The layout has a wide left column and a 380 px right column. It started from moc
 - **Right column, top to bottom:**
   - **Follow-ups:** two lists, Overdue (follow-up date before today) and Next 10 days (today or in the next 10 days), each with a count, in the record's time zone and only for follow-ups not yet done. Each item shows the description, the related record as a link, and the date with time zone, with a checkbox to mark it done. Overdue items also have an "Overdue" chip.
   - **Recent activity:** the 10 newest timeline entries across all records, both logged activities and entries the app adds itself, each with its type icon in a colored circle (see `docs/specs/look-and-feel.md`), a link to its record and who added it.
-- **Money,** below both columns and across the full width: the panels that the Money area's pages add, such as what customers owe. The section is hidden while no Money panel is built.
-  - **Bills** add three panels: Bills to pay, Due in the next 30 days and Spending by category (see "Dashboard" in `docs/specs/bills.md`). Bills to pay and the 30-day timeline sit side by side, with Spending by category across the full width below them. They come after any invoices panels. Below 1280 px they are in one column.
+- **Money,** below both columns and across the full width: the panels that the Money area's pages add, two to a row from 1280 px and one to a row below. The section is hidden while no Money panel is built.
+  - **Invoices** add two panels: What customers owe and Payments received (see "Dashboard" in `docs/specs/invoices.md`).
+  - **Bills** add three panels: Bills to pay, Due in the next 30 days and Spending by category (see "Dashboard" in `docs/specs/bills.md`). Bills to pay and the 30-day timeline sit side by side, with Spending by category across the full width below them. They come after any invoices panels.
 - **Smaller screens:** below 1280 px there is one column: the left column's panels, then the right column's. On phones:
   - Today's date is beside the Dashboard title.
   - Each key figure is on its own row, and the headline amount is 42 px.

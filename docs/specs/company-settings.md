@@ -2,7 +2,7 @@
 
 Part of the spec: see `docs/spec.md` for the summary and the index. The user menu that opens the page is in `docs/specs/layout.md`.
 
-Company settings are the business's own details, for its quotes and invoices. Quotes use the company's details, the tax and the quote number prefix (see `docs/specs/quotes.md`). Invoices come later. They are not the settings in `.env` (see `docs/specs/data.md`).
+Company settings are the business's own details, for its quotes and invoices, with how those documents look. They are not the settings in `.env` (see `docs/specs/data.md`).
 
 ## One set for the team
 
@@ -38,7 +38,7 @@ Company settings are the business's own details, for its quotes and invoices. Qu
 
 ## Defaults
 
-The defaults, for a database that was there before this change and after `npm run empty`: the company name My company, a tax rate of 0, payment terms of 30 days, the prefixes QT- and INV-, and every other field blank. They were added and last changed by Accountable itself, which shows as "Accountable" where a person's email would be.
+The defaults, for a database that was there before this change and after `npm run empty`: the company name My company, a tax rate of 0, payment terms of 30 days, the prefixes QT- and INV-, and every other field blank. Documents start with the Classic design, the accent color #036B50 and no logo. They were added and last changed by Accountable itself, which shows as "Accountable" where a person's email would be.
 
 ## The Settings page
 
@@ -48,3 +48,24 @@ The defaults, for a database that was there before this change and after `npm ru
 - After a save, the page shows "Saved." beside the button and the line shows the new change. "Saved." goes away once a field is changed again.
 - **Saving warns before overwriting someone else's change**, as edit forms do (see "Working at the same time" in `docs/specs/sign-in.md`): "This record has changed since you opened it.", with "Load the latest" and "Save anyway".
 - Like the six sections, the page shows the refresh icon beside its title while its data is being fetched, and "Loading..." until the data first arrives.
+- Other areas can add panels below "Company details". The Money area adds "Documents".
+
+## The Documents panel
+
+How quotes and invoices look, on their previews and PDFs. It belongs to the Money area and is kept apart from the company details, with its own Save button, its own "Saved." and its own "Last changed by" line. The mockup is section 2 of `docs/changes/invoices/mockups/invoices.html`.
+
+| Field | Rules |
+|---|---|
+| Design | Required: Classic, Bold or Minimal (see "The document" in `docs/specs/money.md`). Shown as three small pictures to choose from. |
+| Accent color | Required. A color written as # and six hexadecimal digits, such as #036B50, typed or picked. It must have a contrast of at least 4.5 to 1 against white. The page shows its contrast under the box, such as "Contrast against white: 6.5 to 1. It needs at least 4.5 to 1." |
+| Logo | Optional. A PNG or JPEG file of up to 1 MB and no more than 4,000 px wide or tall, chosen with "Upload a logo" and taken off with "Remove". |
+
+- Beside the form, a sample invoice for the company, in the chosen design, color and logo, changes as soon as a choice is made, before saving. On phones it goes below the form.
+- The backend checks every value, as well as the page, and refuses one that breaks a rule with a message beside its field:
+  - "Choose a color with a contrast of at least 4.5 to 1 against white, such as #036B50."
+  - "Upload a PNG or JPEG file." The backend looks at what the file holds, not its name, so a file renamed to end in .png is refused, and so is SVG.
+  - "Upload a logo of 1 MB or less."
+  - "Upload a logo no more than 4,000 px wide or tall."
+- The logo is kept in the database, since the server's disk doesn't keep files.
+- Saving warns before overwriting someone else's change, as the company details do.
+- Anyone signed in can change it.

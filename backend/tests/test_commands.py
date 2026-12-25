@@ -68,9 +68,12 @@ def test_empty_deletes_every_record_and_keeps_the_tables(conn, capsys):
     assert "Every record deleted" in capsys.readouterr().out
     with db.get_engine().connect() as after:
         left = counts(after)
-        # The company settings always exist, so empty puts their defaults back.
+        # The company settings and the document style always exist, so empty puts their defaults back.
         assert left.pop("company_settings") == 1
+        assert left.pop("document_style") == 1
         assert set(left.values()) == {0}
         settings = db.metadata.tables["company_settings"]
         assert after.execute(select(settings.c.name)).scalar_one() == "My company"
+        style = db.metadata.tables["document_style"]
+        assert after.execute(select(style.c.design, style.c.logo)).one() == ("classic", None)
         assert "alembic_version" in inspect(after).get_table_names()

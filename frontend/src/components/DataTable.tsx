@@ -38,7 +38,7 @@ type Props<T extends { id: number }> = RowButtons<T> & {
   columns: Column<T>[]
   /** What a record shows in the list that replaces the table on small screens. Its first link opens the record. */
   item: (row: T) => ReactNode
-  /** The Add button. A list whose records are made elsewhere, such as quotes, has none. */
+  /** The Add button. A list whose records are made elsewhere, such as quotes and invoices, has none. */
   addLabel?: string
   onAdd?: () => void
   rowName: (row: T) => string

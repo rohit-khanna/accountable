@@ -1,7 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
+import { PanelsProvider } from '../../components/Panels'
 import { fakeApi, hasChanged, makeCompanySettings, Reply, renderApp } from '../../test-utils'
 import { TAX_RATE_MESSAGE } from '../lib/rules'
+import SettingsPage from './SettingsPage'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -95,4 +98,20 @@ test("warns before saving over someone else's change, and can load the latest or
   await save()
   await user.click(within(await screen.findByRole('alert')).getByRole('button', { name: 'Save anyway' }))
   expect(api.sent('PUT', PATH).at(-1)?.body).toMatchObject({ version: null })
+})
+
+const Extra = () => <section aria-label="Extra settings">Extra</section>
+
+test('draws the panels other areas add, under Company details', async () => {
+  fakeApi({ [`GET ${PATH}`]: makeCompanySettings() })
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PanelsProvider panels={{ settingsPanels: [Extra] }}>
+        <SettingsPage />
+      </PanelsProvider>
+    </QueryClientProvider>,
+  )
+  const extra = await screen.findByRole('region', { name: 'Extra settings' })
+  const details = screen.getByRole('heading', { name: 'Company details' })
+  expect(details.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })

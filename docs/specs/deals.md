@@ -58,7 +58,7 @@ Accepting a quote also moves a deal to Won, by these rules, and sets its value f
 
 ## Page
 
-- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any, who added it), a "Late" tag when late, and its timeline. A "Log activity" button. Below the details, any panels the Money area adds, such as the deal's quotes (see `docs/specs/quotes.md`).
+- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any, who added it), a "Late" tag when late, and its timeline. A "Log activity" button. Below the details, any panels the Money area adds, such as the deal's quotes (see `docs/specs/quotes.md`) or a won deal's invoices (see `docs/specs/invoices.md`).
 
 ## Form
 
@@ -70,4 +70,5 @@ Accepting a quote also moves a deal to Won, by these rules, and sets its value f
 ## Deleting
 
 - **Deal:** "Delete Acme renewal? Its 4 activities are deleted." Any deal reopened from it stays, loses its link and gets an "Original deal ... was deleted" entry.
-- A deal with quotes can't be deleted (see "Deletes" in `docs/specs/layout.md`).
+- Another area can stop a deal from being deleted (see "Deletes" in `docs/specs/layout.md`): a deal with quotes or invoices can't be deleted.
+- A won deal with invoices can't have its value lowered below their total, or move to another organization (see "Rules" in `docs/specs/invoices.md`).

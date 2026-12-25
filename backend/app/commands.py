@@ -18,7 +18,8 @@ from .sample import confirm_wipe
 from .settings import database_url
 
 WHAT_IS_DELETED = (
-    "This deletes every organization, contact, deal, activity, product, bill and quote in this database, for everyone,"
+    "This deletes every organization, contact, deal, activity, product, quote, bill, invoice and payment in this "
+    "database, for everyone,"
 )
 
 
@@ -34,11 +35,12 @@ def seed(conn: Connection, now: datetime | None = None) -> None:
 
 def empty(conn: Connection) -> None:
     """Delete every area's records. The migrations' own table isn't one of them, so the tables stay as they are.
-    The company settings always exist, so they go back to their defaults."""
+    The company settings and the document style always exist, so they go back to their defaults."""
     # Children before parents, so no row is left pointing at one that is gone.
     for table in reversed(metadata.sorted_tables):
         conn.execute(delete(table))
     company_sample_data.reset(conn)
+    money_sample_data.reset_style(conn)
 
 
 # For each command: the warning, what it does, and what it says once done.

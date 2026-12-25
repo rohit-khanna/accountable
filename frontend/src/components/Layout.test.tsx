@@ -26,7 +26,7 @@ test('the top bar holds the links, the search box, the date and the initials but
     'Products',
   ])
   expect(
-    bar.getByRole('combobox', { name: 'Search organizations, contacts, deals, products and quotes' }),
+    bar.getByRole('combobox', { name: 'Search organizations, contacts, deals, products, quotes and invoices' }),
   ).toBeInTheDocument()
   expect(bar.getByRole('button', { name: `Menu for ${TEST_EMAIL}` })).toBeInTheDocument()
   expect(await bar.findByText('December 19, 2026')).toHaveAttribute('datetime', '2026-12-19')
@@ -64,9 +64,10 @@ test('on a phone, every link keeps its name, and a button opens and closes the s
   expect(opener).toHaveFocus()
 })
 
-test('the Money menu holds Quotes', async () => {
+test('the Money menu lists the money pages', async () => {
   fakeApi({})
   const { user } = renderApp('/nowhere')
   await user.click(screen.getByRole('button', { name: 'Money' }))
   expect(await screen.findByRole('menuitem', { name: 'Quotes' })).toHaveAttribute('href', '/quotes')
+  expect(await screen.findByRole('menuitem', { name: 'Invoices' })).toHaveAttribute('href', '/invoices')
 })

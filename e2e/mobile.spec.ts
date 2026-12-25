@@ -6,7 +6,7 @@ import { Api, boxOf, column, expect, signOut, test, todayIn, unique, watchConsol
 
 const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products']
 const TAP_SIZE = 44
-const HINT = 'Search organizations, contacts, deals, products and quotes'
+const HINT = 'Search organizations, contacts, deals, products, quotes and invoices'
 
 const mainLinks = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 const stageButton = (page: Page, name: string) =>

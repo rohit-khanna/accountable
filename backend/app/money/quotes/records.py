@@ -6,7 +6,8 @@ from ... import timezones
 from ...hooks import hooks
 from ...records import not_found
 from ..amounts import tax_cents
-from ..document import BRAND_STYLE, MoneyDocument, lines_and_totals
+from ..document import MoneyDocument, lines_and_totals
+from ..style import document_style_for
 from . import rules
 from .tables import quote_lines, quotes
 
@@ -46,7 +47,7 @@ def _customer(details: dict) -> dict:
     return {"name": details["organization_name"], "detail": detail or None}
 
 
-def build_document(details: dict, quote: dict, lines: list[dict]) -> MoneyDocument:
+def build_document(conn: Connection, details: dict, quote: dict, lines: list[dict]) -> MoneyDocument:
     """The document a preview and the PDF draw. `details` are the quote's kept ones once sent, or kept_details now."""
     described, totals = lines_and_totals(lines, details["tax_label"], details["tax_rate_thousandths"])
     return {
@@ -62,7 +63,7 @@ def build_document(details: dict, quote: dict, lines: list[dict]) -> MoneyDocume
         "totals": totals,
         "mark": MARKS.get(quote["shown_status"]),
         "paid": None,
-        "style": BRAND_STYLE,
+        "style": document_style_for(conn),
         "footer": quote["note"],
     }
 
@@ -155,4 +156,8 @@ def get_quote(conn: Connection, quote_id: int) -> dict:
     lines = saved_lines(conn, quote_id)
     deal = hooks.lookups.deal(conn, row["deal_id"])
     document_quote = {**row, "shown_status": quote["shown_status"]}
-    return {**quote, "lines": lines, "document": build_document(quote_details(conn, row, deal), document_quote, lines)}
+    return {
+        **quote,
+        "lines": lines,
+        "document": build_document(conn, quote_details(conn, row, deal), document_quote, lines),
+    }

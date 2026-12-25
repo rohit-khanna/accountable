@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import type { Product } from '../frontend/src/products/types'
 import { Api, expect, test, unique } from './helpers'
 
-const LABEL = 'Search organizations, contacts, deals, products and quotes'
+const LABEL = 'Search organizations, contacts, deals, products, quotes and invoices'
 const rows = (page: Page) => page.locator('table.data tbody tr')
 const row = (page: Page, name: string) => rows(page).filter({ hasText: name })
 const dialog = (page: Page) => page.getByRole('dialog')

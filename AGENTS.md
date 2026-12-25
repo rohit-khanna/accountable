@@ -38,6 +38,8 @@ When you move or rename a file, search the whole repo for its old path, docs inc
 
 In end-to-end tests, wait for what the next step needs before doing it: the data on the page, or the focus on the right item before pressing a key. Tests that didn't wait have been flaky in more than one change.
 
+Before the Finish phase, go through every test file that `plan.md` lists and check that it exists and tests what the plan says. Planned tests were left out in more than one change.
+
 Run `npm run check` before you say a piece of work is done. It checks the order of the commits, and runs the linters, the formatters' checks, the type checkers, the secrets scan and all the tests, and it fails if any of them fails. `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
 
 -- ALWAYS show and confirm the commit message before committing the code.

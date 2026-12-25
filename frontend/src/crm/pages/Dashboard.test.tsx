@@ -159,3 +159,11 @@ test('ticking a follow-up marks it done, and unticks it if that fails', async ()
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not save.')
   expect(box).not.toBeChecked()
 })
+
+test("the Money section holds the money area's panels", async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  const section = await screen.findByRole('region', { name: 'Money' })
+  expect(within(section).getByRole('heading', { name: 'What customers owe' })).toBeInTheDocument()
+  expect(within(section).getByRole('heading', { name: 'Payments received' })).toBeInTheDocument()
+})

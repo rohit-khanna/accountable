@@ -1,3 +1,4 @@
+import { EXAMPLE_ACCENT } from '../lib/contrast'
 import type { MoneyDocument } from '../types'
 import type { Quote, QuoteDetail, QuoteList } from './types'
 
@@ -14,7 +15,7 @@ export const DOCUMENT: MoneyDocument = {
   totals: { subtotal_cents: 370_000, tax_text: 'Sales tax (6.25%)', tax_cents: 23_125, total_cents: 393_125 },
   mark: 'DRAFT',
   paid: null,
-  style: { design: 'brand', accent: null, logo: null },
+  style: { design: 'classic', accent: EXAMPLE_ACCENT, logo: null },
   footer: null,
 }
 
