@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { cloneElement, type ReactElement } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ADDED_BY, fakeApi, makeDashboard, makeEntry, refuse, renderApp } from '../../test-utils'
@@ -190,4 +190,53 @@ test('the panels come in rows: the charts, then follow-ups and recent activity, 
   ].map((name) => headings.findIndex((h) => name.test(h)))
   expect(order).not.toContain(-1)
   expect(order).toEqual([...order].sort((a, b) => a - b))
+})
+
+test("this month's revenue and the key figures share the first row, revenue first", async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  const headline = await screen.findByRole('region', { name: 'Revenue won in December so far' })
+  const row = headline.parentElement
+  expect(row).toHaveClass('hero')
+  expect([...(row?.children ?? [])]).toEqual([headline, screen.getByRole('region', { name: 'Key figures' })])
+})
+
+/** Stands in for IntersectionObserver, which jsdom lacks, and lets a test say whether the Money heading is on screen. */
+function stubObserver() {
+  let report: (onScreen: boolean) => void = () => {}
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        report = (onScreen) =>
+          callback(
+            [
+              {
+                isIntersecting: onScreen,
+                boundingClientRect: { top: onScreen ? 0 : 900 },
+              } as IntersectionObserverEntry,
+            ],
+            this as unknown as IntersectionObserver,
+          )
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  return (onScreen: boolean) => act(() => report(onScreen))
+}
+
+test('while the Money section is below the screen, a chip takes you there', async () => {
+  const report = stubObserver()
+  const scrolled = vi.fn()
+  Element.prototype.scrollIntoView = scrolled
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  const { user } = renderApp('/')
+  const heading = await screen.findByRole('heading', { name: 'Money', level: 2 })
+  report(false)
+  await user.click(screen.getByRole('button', { name: 'Money below' }))
+  expect(scrolled).toHaveBeenCalled()
+  expect(heading).toHaveFocus()
+  report(true)
+  expect(screen.queryByRole('button', { name: 'Money below' })).not.toBeInTheDocument()
 })

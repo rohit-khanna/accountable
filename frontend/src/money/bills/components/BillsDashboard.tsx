@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { Fragment } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatPrice } from '../../../lib/cents'
-import { moneyShort, monthName, plural } from '../../../lib/format'
+import { formatDate, moneyShort, monthName, plural } from '../../../lib/format'
 import { usePhone } from '../../../lib/narrow'
 import { readToken, useTheme } from '../../../lib/theme'
 import { billsApi } from '../api'
@@ -47,6 +47,24 @@ function BillsToPay({ data }: { data: BillsFigures }) {
           {plural(data.overdue.count, 'bill')}
         </span>
       </div>
+      {data.overdue_bills.length > 0 && (
+        <div className="bills-overdue-list">
+          <h3 className="due-soon-h">Overdue</h3>
+          <ul className="overdue-bills" aria-label="Overdue bills">
+            {data.overdue_bills.map((b) => (
+              <li key={b.id} className="overdue-bill">
+                <span>
+                  <Link className="rec" to={`/bills/${b.id}`}>
+                    {b.supplier_name}
+                  </Link>
+                  <span className="sub">{plural(-b.days, 'day')} late</span>
+                </span>
+                <span className="mono">{formatPrice(b.total_cents)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
@@ -63,37 +81,32 @@ function DueSoon({ data }: { data: BillsFigures }) {
           </span>
         )}
       </div>
-      <div className="due-soon">
-        {data.due_soon.length === 0 ? (
-          <p className="fu-none">Nothing due in the next 30 days.</p>
-        ) : (
+      {data.due_soon.length === 0 ? (
+        <p className="fu-none">Nothing due in the next 30 days.</p>
+      ) : (
+        <>
           <Timeline bills={data.due_soon} />
-        )}
-        {data.overdue_bills.length > 0 && (
-          <div>
-            <h3 className="due-soon-h">Overdue</h3>
-            <ul className="overdue-bills" aria-label="Overdue bills">
-              {data.overdue_bills.map((b) => (
-                <li key={b.id} className="overdue-bill">
-                  <span>
-                    <Link className="rec" to={`/bills/${b.id}`}>
-                      {b.supplier_name}
-                    </Link>
-                    <span className="sub">{plural(-b.days, 'day')} late</span>
-                  </span>
-                  <span className="mono">{formatPrice(b.total_cents)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+          <ul className="overdue-bills due-bills" aria-label="Bills due">
+            {data.due_soon.map((b) => (
+              <li key={b.id} className="overdue-bill">
+                <span>
+                  <Link className="rec" to={`/bills/${b.id}`}>
+                    {b.supplier_name}
+                  </Link>
+                  <span className="sub">Due {formatDate(b.due_date, b.time_zone)}</span>
+                </span>
+                <span className="mono">{formatPrice(b.total_cents)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   )
 }
 
-// The timeline's drawing, in its own units. The SVG scales to the panel's width, which is close to this:
-// narrower on a phone, so its text stays readable and labels stack instead.
+// The timeline's drawing, in its own units. It is drawn at the panel's measured width; these widths are used only
+// where the width can't be measured: narrower on a phone, so its text stays readable and labels stack instead.
 const WIDE = 560
 const PHONE_WIDE = 320
 const EDGE = 10
@@ -141,13 +154,26 @@ function placeLabels(bills: BriefBill[], drawingWidth: number): Placed[] {
 
 /** Each bill due in the next 30 days as a marker on a date line, labeled with its supplier and total. */
 function Timeline({ bills }: { bills: BriefBill[] }) {
-  const width = usePhone() ? PHONE_WIDE : WIDE
+  const box = useRef<SVGSVGElement>(null)
+  const fallback = usePhone() ? PHONE_WIDE : WIDE
+  const [measured, setMeasured] = useState<number | undefined>(undefined)
+  useLayoutEffect(() => {
+    const el = box.current
+    // Test browsers have no ResizeObserver: the drawing then keeps its fixed width and scales to the panel.
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setMeasured(el.clientWidth || undefined))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  // Drawn at the panel's own width, so the text keeps its size however wide the panel is.
+  const width = measured ?? fallback
   const placed = placeLabels(bills, width)
   const levels = Math.max(...placed.map((p) => p.level)) + 1
   const axisY = TOP_ROOM + AXIS_GAP + (levels - 1) * LEVEL_HEIGHT + AMOUNT_LINE
   const summary = bills.map((b) => `${b.supplier_name} ${formatPrice(b.total_cents)} in ${plural(b.days, 'day')}`)
   return (
     <svg
+      ref={box}
       className="bill-timeline"
       viewBox={`0 0 ${width} ${axisY + TICK_ROOM}`}
       role="img"

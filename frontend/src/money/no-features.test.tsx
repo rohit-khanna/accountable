@@ -21,3 +21,22 @@ test('with no money panel built, the dashboard has no Money section', async () =
   await screen.findByRole('heading', { name: 'Dashboard', level: 1 })
   expect(screen.queryByRole('region', { name: 'Money' })).not.toBeInTheDocument()
 })
+
+test('with no Money section, there is no cue to scroll down to it', async () => {
+  // An observer that reports every element below the screen, so a cue would show if one were drawn.
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe() {
+        const entry = { isIntersecting: false, boundingClientRect: { top: 900 } } as IntersectionObserverEntry
+        this.callback([entry], this as unknown as IntersectionObserver)
+      }
+      disconnect() {}
+    },
+  )
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Dashboard', level: 1 })
+  expect(screen.queryByRole('button', { name: 'Money below' })).not.toBeInTheDocument()
+})

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import type { Dashboard } from '../frontend/src/crm/types'
-import { Api, expect, money, test, textOf, todayIn, unique } from './helpers'
+import { Api, expect, money, openDashboard, spaceAround, test, textOf, todayIn, unique } from './helpers'
 
 test('key figures match the API', async ({ page, request }) => {
   const d = await new Api(request).get<Dashboard>('/dashboard')
@@ -133,15 +133,6 @@ async function panelBox(page: Page, heading: string) {
 
 const bottom = (box: { y: number; height: number }) => box.y + box.height
 
-/** Waits for the panels that load last, so the rows have their final height. */
-async function openDashboard(page: Page) {
-  await page.goto('/')
-  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10)
-  await expect(page.getByTestId('lost-total')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Payments received' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Bills to pay' })).toBeVisible()
-}
-
 test('at 1440 px, the panels in each row end at the same line', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openDashboard(page)
@@ -182,4 +173,73 @@ test('at 1024 px, follow-ups come above recent activity, and the funnel row stay
   for (const box of [followUps, recent]) {
     expect(Math.abs(box.width - chart.width)).toBeLessThanOrEqual(1)
   }
+})
+
+const headlinePanel = (page: Page) => page.getByRole('region', { name: /^Revenue won in/ })
+const keyFiguresPanel = (page: Page) => page.getByRole('region', { name: 'Key figures' })
+
+test('at 1440 px, revenue and the key figures share the first row, with their content centered', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openDashboard(page)
+  const headline = await headlinePanel(page).boundingBox()
+  const figures = await keyFiguresPanel(page).boundingBox()
+  if (!headline || !figures) throw new Error('The first row has no box')
+  expect(headline.x + headline.width).toBeLessThan(figures.x)
+  expect(Math.abs(headline.y - figures.y)).toBeLessThanOrEqual(1)
+  expect(Math.abs(bottom(headline) - bottom(figures))).toBeLessThanOrEqual(1)
+  for (const panel of [headlinePanel(page), keyFiguresPanel(page)]) {
+    const { above, below } = await panel.evaluate(spaceAround)
+    expect(Math.abs(above - below)).toBeLessThanOrEqual(1)
+  }
+})
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px, follow-ups and recent activity are 500 px tall and their lists scroll under the title`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await openDashboard(page)
+    for (const heading of ['Follow-ups', 'Recent activity']) {
+      expect((await panelBox(page, heading)).height, heading).toBeCloseTo(500, 0)
+      const panel = page
+        .locator('section.panel')
+        .filter({ has: page.getByRole('heading', { name: heading, exact: true }) })
+      const list = panel.locator('.dash-scroll')
+      expect(await list.evaluate((el) => getComputedStyle(el).overflowY)).toBe('scroll')
+      const title = page.getByRole('heading', { name: heading, exact: true })
+      const before = await title.boundingBox()
+      await list.evaluate((el) => {
+        el.scrollTop = 200
+      })
+      expect(await list.evaluate((el) => el.scrollTop), `${heading} scrolls`).toBeGreaterThan(0)
+      expect(await title.boundingBox()).toEqual(before)
+    }
+  })
+}
+
+test('the "Money below" chip takes you to the Money section, and then goes', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openDashboard(page)
+  const chip = page.getByRole('button', { name: 'Money below' })
+  await expect(chip).toBeVisible()
+  await chip.focus()
+  await page.keyboard.press('Enter')
+  const heading = page.getByRole('heading', { name: 'Money', level: 2 })
+  await expect(heading).toBeFocused()
+  await expect(heading).toBeInViewport()
+  await expect(chip).toBeHidden()
+  // Back to the top it comes again, and a jump straight to the end of the page hides it.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(chip).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(chip).toBeHidden()
+})
+
+test('at 1024 px, revenue and the key figures are one to a row', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await openDashboard(page)
+  const headline = await headlinePanel(page).boundingBox()
+  const figures = await keyFiguresPanel(page).boundingBox()
+  if (!headline || !figures) throw new Error('The first row has no box')
+  expect(figures.y).toBeGreaterThan(bottom(headline))
 })

@@ -29,7 +29,7 @@ test('the Money section shows what is owed and how much is overdue', async () =>
   expect(section.getByTestId('bills-overdue')).toHaveTextContent('$1,262.50 overdue, 3 bills')
 })
 
-test('the timeline shows the bills due in the next 30 days, and the overdue ones beside it', async () => {
+test('the timeline shows the bills due in the next 30 days, and Bills to pay lists the overdue ones', async () => {
   fakeApi({ 'GET /dashboard': makeDashboard(), 'GET /bills/dashboard': makeFigures() })
   renderApp('/')
   const section = await money()
@@ -39,6 +39,13 @@ test('the timeline shows the bills due in the next 30 days, and the overdue ones
   expect(section.getByText('$7,350.00, 2 bills')).toBeInTheDocument()
   const overdue = section.getByRole('list', { name: 'Overdue bills' })
   expect(overdue).toHaveTextContent('Kestrel Contracting9 days late$950.00')
+  expect(overdue.closest('section')).toBe(section.getByRole('heading', { name: 'Bills to pay' }).closest('section'))
+  const due = section.getByRole('list', { name: 'Bills due' })
+  expect([...due.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+    'Elm Street OfficesDue Dec 26, 2026 EST$3,150.00',
+    'Bold Ink MarketingDue Jan 12, 2027 EST$4,200.00',
+  ])
+  expect(within(due).getByRole('link', { name: 'Elm Street Offices' })).toHaveAttribute('href', '/bills/1')
 })
 
 test('with nothing due, the timeline says so', async () => {
