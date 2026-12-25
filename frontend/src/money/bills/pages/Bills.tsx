@@ -131,6 +131,7 @@ export default function Bills() {
             columns={columns}
             item={item}
             tools={tools}
+            initialSort={{ id: 'due_date', desc: true }}
             addLabel="Add bill"
             rowName={(b) => b.number}
             onAdd={() => setDialog(<BillDialog onClose={() => setDialog(null)} />)}

@@ -7,11 +7,15 @@ import { moneyShort, monthName, plural } from '../../../lib/format'
 import { usePhone } from '../../../lib/narrow'
 import { readToken, useTheme } from '../../../lib/theme'
 import { billsApi } from '../api'
-import { CATEGORIES } from '../lib/rules'
+import { CATEGORIES, DUE_SOON_DAYS } from '../lib/rules'
 import type { BillsFigures, BriefBill, Category, MonthSpending } from '../types'
 import CategoryDot from './CategoryDot'
 
 const CENTS_PER_DOLLAR = 100
+// The spending chart's height, the room for its dollar axis, and its widest column.
+const CHART_HEIGHT = 260
+const AXIS_WIDTH = 48
+const MAX_BAR_WIDTH = 44
 
 /** The bills panels in the dashboard's Money section: what's owed, what's due soon, and spending by category. */
 export default function BillsDashboard() {
@@ -88,10 +92,12 @@ function DueSoon({ data }: { data: BillsFigures }) {
   )
 }
 
-// The timeline's drawing, in its own units. The SVG scales to the panel's width, which is close to this.
-const WIDTH = 560
+// The timeline's drawing, in its own units. The SVG scales to the panel's width, which is close to this:
+// narrower on a phone, so its text stays readable and labels stack instead.
+const WIDE = 560
+const PHONE_WIDE = 320
 const EDGE = 10
-const DAYS = 30
+const DAYS = DUE_SOON_DAYS
 const AXIS_GAP = 22
 const LEVEL_HEIGHT = 34
 const TOP_ROOM = 14
@@ -99,11 +105,15 @@ const TICK_ROOM = 30
 // About how wide a label is per letter, and the least room between two labels on one level.
 const LETTER_WIDTH = 7
 const LABEL_GAP = 12
-// Labels after this day sit on the left of their line, so they stay inside the panel.
-const RIGHT_END_DAY = 22
 const TICK_DAYS = [0, 10, 20, 30]
+// The marker's size, how far a label sits from its line, the amount's line under the supplier's name,
+// and the day labels under the axis.
+const DOT_RADIUS = 5
+const LABEL_OFFSET = 6
+const AMOUNT_LINE = 14
+const TICK_LINE = 20
 
-const dayX = (day: number) => EDGE + ((WIDTH - 2 * EDGE) * day) / DAYS
+const dayX = (day: number, width: number) => EDGE + ((width - 2 * EDGE) * day) / DAYS
 
 interface Placed {
   bill: BriefBill
@@ -113,14 +123,15 @@ interface Placed {
 }
 
 /** Puts each label on the lowest level where it doesn't overlap a label already placed there. */
-function placeLabels(bills: BriefBill[]): Placed[] {
+function placeLabels(bills: BriefBill[], drawingWidth: number): Placed[] {
   const taken: { level: number; from: number; to: number }[] = []
   return bills.map((bill) => {
-    const x = dayX(bill.days)
-    const nearEnd = bill.days > RIGHT_END_DAY
-    const width = Math.max(bill.supplier_name.length, formatPrice(bill.total_cents).length) * LETTER_WIDTH
-    const from = nearEnd ? x - width : x
-    const to = nearEnd ? x : x + width
+    const x = dayX(bill.days, drawingWidth)
+    const labelWidth = Math.max(bill.supplier_name.length, formatPrice(bill.total_cents).length) * LETTER_WIDTH
+    // A label that would run past the end sits on the left of its line, so it stays inside the panel.
+    const nearEnd = x + LABEL_OFFSET + labelWidth > drawingWidth
+    const from = nearEnd ? x - labelWidth : x
+    const to = nearEnd ? x : x + labelWidth
     let level = 0
     while (taken.some((t) => t.level === level && from < t.to + LABEL_GAP && to > t.from - LABEL_GAP)) level += 1
     taken.push({ level, from, to })
@@ -130,41 +141,53 @@ function placeLabels(bills: BriefBill[]): Placed[] {
 
 /** Each bill due in the next 30 days as a marker on a date line, labeled with its supplier and total. */
 function Timeline({ bills }: { bills: BriefBill[] }) {
-  const placed = placeLabels(bills)
+  const width = usePhone() ? PHONE_WIDE : WIDE
+  const placed = placeLabels(bills, width)
   const levels = Math.max(...placed.map((p) => p.level)) + 1
-  const axisY = TOP_ROOM + AXIS_GAP + (levels - 1) * LEVEL_HEIGHT + 14
+  const axisY = TOP_ROOM + AXIS_GAP + (levels - 1) * LEVEL_HEIGHT + AMOUNT_LINE
   const summary = bills.map((b) => `${b.supplier_name} ${formatPrice(b.total_cents)} in ${plural(b.days, 'day')}`)
   return (
     <svg
       className="bill-timeline"
-      viewBox={`0 0 ${WIDTH} ${axisY + TICK_ROOM}`}
+      viewBox={`0 0 ${width} ${axisY + TICK_ROOM}`}
       role="img"
       aria-label={`Bills due in the next 30 days: ${summary.join(', ')}.`}
     >
-      <line className="tl-axis" x1={EDGE} x2={WIDTH - EDGE} y1={axisY} y2={axisY} />
+      <line className="tl-axis" x1={EDGE} x2={width - EDGE} y1={axisY} y2={axisY} />
       {TICK_DAYS.map((day) => (
         <text
           key={day}
           className="tl-tick"
-          x={dayX(day)}
-          y={axisY + 20}
+          x={dayX(day, width)}
+          y={axisY + TICK_LINE}
           textAnchor={day === 0 ? 'start' : day === DAYS ? 'end' : 'middle'}
         >
           {day === 0 ? 'Today' : `${day} days`}
         </text>
       ))}
+      {/* Every stem and dot first, then every label, so a label sits over its neighbours' stems. */}
+      {placed.map(({ bill, x, level }) => (
+        <g key={bill.id}>
+          <line
+            className="tl-stem"
+            x1={x}
+            x2={x}
+            y1={axisY - AXIS_GAP - level * LEVEL_HEIGHT + LABEL_OFFSET}
+            y2={axisY}
+          />
+          <circle className="tl-dot" cx={x} cy={axisY} r={DOT_RADIUS} />
+        </g>
+      ))}
       {placed.map(({ bill, x, level, nearEnd }) => {
         const y = axisY - AXIS_GAP - level * LEVEL_HEIGHT
-        const labelX = nearEnd ? x - 6 : x + 6
+        const labelX = nearEnd ? x - LABEL_OFFSET : x + LABEL_OFFSET
         const anchor = nearEnd ? 'end' : 'start'
         return (
           <g key={bill.id}>
-            <line className="tl-stem" x1={x} x2={x} y1={y + 6} y2={axisY} />
-            <circle className="tl-dot" cx={x} cy={axisY} r={5} />
             <text className="tl-name" x={labelX} y={y} textAnchor={anchor}>
               {bill.supplier_name}
             </text>
-            <text className="tl-amount" x={labelX} y={y + 14} textAnchor={anchor}>
+            <text className="tl-amount" x={labelX} y={y + AMOUNT_LINE} textAnchor={anchor}>
               {formatPrice(bill.total_cents)}
             </text>
           </g>
@@ -214,7 +237,7 @@ function Spending({ months }: { months: MonthSpending[] }) {
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls, and this is a chart. */}
       <div className="chart-wrap" role="group" aria-label={summary} data-testid="spending-chart">
-        <ResponsiveContainer width="100%" height={260}>
+        <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
           <BarChart
             data={rows}
             margin={{ top: 8, right: 0, left: 0, bottom: 0 }}
@@ -233,7 +256,7 @@ function Spending({ months }: { months: MonthSpending[] }) {
               tickCount={4}
               tickLine={false}
               axisLine={false}
-              width={48}
+              width={AXIS_WIDTH}
               tick={{ fontFamily: 'JetBrains Mono', fontSize: 11, fill: muted }}
             />
             <Tooltip
@@ -248,7 +271,7 @@ function Spending({ months }: { months: MonthSpending[] }) {
                 name={c.label}
                 stackId="spend"
                 fill={colors[c.id]}
-                maxBarSize={44}
+                maxBarSize={MAX_BAR_WIDTH}
                 isAnimationActive={false}
               />
             ))}

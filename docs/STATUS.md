@@ -169,6 +169,8 @@
 
 - Bills built, following `docs/changes/bills/plan.md`. Organizations now have a type (customer, supplier or both): a deal needs a customer, and a bill a supplier. The Money menu shows Bills, with a list, a page per bill, marking paid and unpaid, a panel on each supplier's page, and three panels in the dashboard's Money section. The sample data has five suppliers and about 70 bills. The top bar's spacing is a little tighter so the Money menu fits at 1280 px and on tablets.
 
+- Harness checked after bills (`docs/IMPROVE.md`). The review found the plan's file list out of step with the code, as it did after the money foundation, so `AGENTS.md` now says to update the plan before asking for the review. The review's other findings (a new bill's date not in the supplier's zone, magic numbers) are fixed. `ui-check` found the phone top bar too full with the Money menu; with the person's agreement, phones now show the links as icons only. It also found the timeline hard to read on a phone and a wrong sort label, both fixed.
+
 ## Next
 
 - Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.

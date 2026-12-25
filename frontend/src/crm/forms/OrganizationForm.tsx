@@ -54,6 +54,12 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
           {...invalid('org-name', errors.name)}
         />
       </Field>
+      <Field id="org-website" label="Website">
+        <input id="org-website" value={website} onChange={(e) => setWebsite(e.target.value)} />
+      </Field>
+      <Field id="org-industry" label="Industry">
+        <input id="org-industry" value={industry} onChange={(e) => setIndustry(e.target.value)} />
+      </Field>
       <Field id="org-type" label="Type" required error={errors.type}>
         <select
           id="org-type"
@@ -68,13 +74,7 @@ export default function OrganizationForm({ organization, zones, save, onCancel }
           ))}
         </select>
       </Field>
-      <Field id="org-website" label="Website">
-        <input id="org-website" value={website} onChange={(e) => setWebsite(e.target.value)} />
-      </Field>
-      <Field id="org-industry" label="Industry">
-        <input id="org-industry" value={industry} onChange={(e) => setIndustry(e.target.value)} />
-      </Field>
-      <Field id="org-zone" label="Time zone" required error={errors.time_zone} wide>
+      <Field id="org-zone" label="Time zone" required error={errors.time_zone}>
         <select id="org-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
           {zones.map((z) => (
             <option key={z.name} value={z.name}>

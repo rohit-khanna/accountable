@@ -68,7 +68,7 @@ test('add, edit, mark paid and mark unpaid a bill, and see it on the supplier pa
   await expect(row(page, number)).toContainText('$962.50')
 
   await row(page, number)
-    .getByRole('button', { name: `Mark ${number} paid` })
+    .getByRole('button', { name: `Mark paid ${number}` })
     .click()
   await expect(dialog(page).getByLabel(/paid date/i)).toHaveValue(todayIn('America/New_York'))
   await dialog(page).getByRole('button', { name: 'Mark paid' }).click()
@@ -77,7 +77,7 @@ test('add, edit, mark paid and mark unpaid a bill, and see it on the supplier pa
   await expect(row(page, number).getByRole('button', { name: `Edit ${number}` })).toHaveCount(0)
 
   await row(page, number)
-    .getByRole('button', { name: `Mark ${number} unpaid` })
+    .getByRole('button', { name: `Mark unpaid ${number}` })
     .click()
   await expect(row(page, number).getByRole('button', { name: `Edit ${number}` })).toBeVisible()
 

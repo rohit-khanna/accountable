@@ -10,7 +10,7 @@ The app works at any width from 375 px, at the same addresses, and no page scrol
 |---|---|---|---|
 | 1280 px and up: desktop | One row | Table | Six columns, with dragging |
 | 768 to 1279 px: tablets and small windows | Two rows, with the links in the second | List | One stage at a time, with the cards side by side |
-| Under 768 px: phones | Two rows. The links are icons, and only the current one shows its name. | List | One stage at a time, with one card per row |
+| Under 768 px: phones | Two rows. The links are icons only, and the current one is highlighted. Screen readers still hear each name. | List | One stage at a time, with one card per row |
 
 Below 1280 px:
 

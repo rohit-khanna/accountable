@@ -1621,6 +1621,14 @@ table.data td.row-actions .btn {
   font-size: 11px;
   fill: var(--muted);
 }
+/* A halo in the panel's color, so a neighbour's stem doesn't run through the label. */
+.tl-name,
+.tl-amount {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
 .tl-name {
   font-size: 12px;
   font-weight: 600;

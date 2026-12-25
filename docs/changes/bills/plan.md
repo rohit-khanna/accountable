@@ -21,7 +21,7 @@ Bills live in the money area's `bills/` folders, backend and frontend, and plug 
   - `spending(bills, months)`: totals by month key of `paid_date` and category.
 - **Routes** (`money/bills/routes.py`, prefix `/bills`):
   - `GET /bills`: every bill with its supplier's name and time zone, total and status, plus the strip's totals. `?organization_id=` limits it to one supplier, for the supplier's page.
-  - `GET /bills/{id}`, `POST /bills`, `PUT /bills/{id}`. Saving checks that the supplier is a `supplier` or `both` ("Pick a supplier from the list."), that the number is free for that supplier, and that the due date isn't before the bill date. `PUT` refuses a paid bill with "Mark this bill unpaid before you edit it." The version is checked first, as for other records.
+  - `GET /bills/{id}`, `POST /bills`, `PUT /bills/{id}`. Saving checks that the supplier is a `supplier` or `both` ("Pick a supplier from the list."), that the number is free for that supplier, and that the due date isn't before the bill date. `PUT` refuses a paid bill with "Mark this bill unpaid before you edit it.", before the version check, as an archived product is refused: if someone marked it paid meanwhile, that is the real reason. Otherwise the version is checked first, as for other records.
   - `POST /bills/{id}/paid` with `{paid_date, version}`, and `POST /bills/{id}/unpaid` with `{version}`. The paid date can't be in the future or before the bill date, in the supplier's time zone.
   - `GET /bills/suppliers`: the organizations a bill can use, for the form. The frontend money area can't import the CRM's API.
   - `GET /bills/dashboard`: unpaid and overdue totals and counts, the bills due in the next 30 days, the overdue bills with days late, and spending by month and category. The 12 months end with this month in US Eastern, as for the CRM's dashboard.
@@ -32,7 +32,7 @@ Bills live in the money area's `bills/` folders, backend and frontend, and plug 
 - **Frontend bills** (`frontend/src/money/bills/`):
   - `feature.tsx`: the "Bills" menu link, the routes `/bills` and `/bills/:id`, the supplier's panel and the dashboard panel.
   - `pages/Bills.tsx`: the totals strip (the foundation's `TotalsStrip`), the status filter as a segmented control like the Contacts filter, passed to `DataTable` as `tools`, and the table. Its row actions are Edit and Mark paid, or Mark unpaid.
-  - `pages/BillPage.tsx`, `forms/BillForm.tsx`, `components/PaidDialog.tsx`, `components/CategoryDot.tsx`, `components/SupplierBills.tsx`.
+  - `pages/BillPage.tsx`, `forms/BillForm.tsx`, `components/BillDialogs.tsx` (the bill form's dialog, the paid dialog and marking unpaid), `components/BillButtons.tsx` (Edit and Mark paid, or Mark unpaid), `components/CategoryDot.tsx`, `components/SupplierBills.tsx` and `components/Icons.tsx` (the Bills icon).
   - `components/BillsDashboard.tsx`: one panel component holding the three panels in their own grid, so the section looks whole without the invoices panels.
 - **Row buttons and order.** `DataTable` already takes `actions(row)` in place of Edit and Delete, as products use for Archive and Restore, so bills pass Edit and Mark paid, or Mark unpaid. It shows rows in the order it gets them until a heading is clicked, so `GET /bills` sends them by due date, newest first.
 - **Charts.** Spending is a Recharts stacked `BarChart`, like the won and lost chart, with the keyboard behavior that chart has. The 30-day timeline is a small SVG drawn by hand: no Recharts chart places labeled markers on a date line and stacks labels that would overlap, and the drawing is about 40 lines.
@@ -54,10 +54,10 @@ Bills live in the money area's `bills/` folders, backend and frontend, and plug 
 - `backend/app/crm/tables.py`, `schemas.py`, `records.py`: the `type` column, field, and its place in the list and the record.
 - `backend/app/crm/routes/organizations.py`: the deals rule on a change to `supplier`.
 - `backend/app/crm/routes/deals.py`: the organization's type in `_check`.
-- `backend/app/crm/offer.py`: `type` in `ORGANIZATION_FIELDS`, and the `organizations` lookup.
+- `backend/app/crm/offer.py`: `type` in `ORGANIZATION_FIELDS`, and `all_organizations`, offered as the `organizations` lookup.
 - `backend/app/crm/sample_data.py`: the five suppliers and the one `both`.
 - `backend/app/hooks.py`: the `organizations` lookup, and `type` in the comment on `organization`.
-- `backend/app/money/bills/`: `feature.py` filled in, and new `tables.py`, `schemas.py`, `rules.py`, `routes.py`, `sample_data.py`.
+- `backend/app/money/bills/`: `feature.py` filled in, and new `tables.py`, `schemas.py`, `rules.py`, `records.py` (loading bills with their supplier's name and zone, and the strip's totals), `routes.py`, `sample_data.py`.
 - `backend/app/commands.py`: bills in `WHAT_IS_DELETED`.
 
 ### Frontend
@@ -137,3 +137,6 @@ Bills live in the money area's `bills/` folders, backend and frontend, and plug 
 - Build: the form worked out the starting due date on every render, which broke while a date was being typed. It is now worked out once, and the due date only follows a whole date.
 - Build: the Money menu showing for the first time pushed the top bar past one line at 1280 px and past the screen at 768 px. The bar's padding and gaps and the links' padding are a little smaller. `navigation.spec.ts` and `records.spec.ts` now expect the Money menu and the Type column.
 - Build: the mockup showed the total in the form, but the spec leaves it out. The mockup now matches the spec.
+- Finish, from the `reviewer` agent: the plan said a bill's version is checked first, but a paid bill is refused before it, as an archived product is. The plan now says so. Its file list left out `records.py`, `BillDialogs.tsx`, `BillButtons.tsx` and `Icons.tsx`, named a `PaidDialog.tsx` that is inside `BillDialogs.tsx`, and didn't name `all_organizations`.
+- Finish, from `ui-check`: with the Money menu, seven links didn't fit on a phone, and the current page's name was cut off. The person chose icons only on phones, so `layout.md` changed. The timeline's text was too small on a phone and its labels ran past the end or under other stems; the drawing is narrower on a phone, a label goes left of its line when it would run past the end, and labels sit over the stems. The phone sort box said "Sort by supplier" while bills are sorted by due date, so `DataTable` takes the column it starts sorted by. The row buttons' names now start with their visible text ("Mark paid KC-1026"). In the organization form, Type sits beside the time zone, so Industry isn't alone on a row.
+- Finish, from the `reviewer` agent: a new bill's date started as today in US Eastern and didn't follow the supplier picked. It now starts in the supplier's zone, until the person changes it. Magic numbers in the form, the dashboard panel and the sample data are now named constants.

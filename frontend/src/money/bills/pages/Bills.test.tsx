@@ -51,10 +51,10 @@ test('unpaid rows have Edit and Mark paid, paid rows Mark unpaid, and none has D
   renderApp('/bills')
   const first = await row('CN-1001')
   expect(within(first).getByRole('button', { name: 'Edit CN-1001' })).toBeInTheDocument()
-  expect(within(first).getByRole('button', { name: 'Mark CN-1001 paid' })).toBeInTheDocument()
+  expect(within(first).getByRole('button', { name: 'Mark paid CN-1001' })).toBeInTheDocument()
   const last = await row('CN-0999')
   expect(within(last).queryByRole('button', { name: 'Edit CN-0999' })).not.toBeInTheDocument()
-  expect(within(last).getByRole('button', { name: 'Mark CN-0999 unpaid' })).toBeInTheDocument()
+  expect(within(last).getByRole('button', { name: 'Mark unpaid CN-0999' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument()
 })
 
@@ -73,7 +73,7 @@ test('the filter shows unpaid (overdue included), overdue or paid bills', async 
 test('Mark paid asks for the paid date, starting today in the supplier zone', async () => {
   const api = fakeApi({ 'GET /bills': list, 'POST /bills/3/paid': { ...unpaid, status: 'paid' } })
   const { user } = renderApp('/bills')
-  await user.click(within(await row('CN-1001')).getByRole('button', { name: 'Mark CN-1001 paid' }))
+  await user.click(within(await row('CN-1001')).getByRole('button', { name: 'Mark paid CN-1001' }))
   const dialog = screen.getByRole('dialog', { name: 'Mark CN-1001 paid' })
   expect(within(dialog).getByLabelText(/paid date/i)).toHaveValue('2026-12-19')
   await user.click(within(dialog).getByRole('button', { name: 'Mark paid' }))
@@ -84,7 +84,7 @@ test('Mark paid asks for the paid date, starting today in the supplier zone', as
 test('Mark unpaid happens at once', async () => {
   const api = fakeApi({ 'GET /bills': list, 'POST /bills/5/unpaid': { ...paid, status: 'unpaid' } })
   const { user } = renderApp('/bills')
-  await user.click(within(await row('CN-0999')).getByRole('button', { name: 'Mark CN-0999 unpaid' }))
+  await user.click(within(await row('CN-0999')).getByRole('button', { name: 'Mark unpaid CN-0999' }))
   expect(api.sent('POST', '/bills/5/unpaid')[0].body).toEqual({ version: 2 })
 })
 

@@ -85,3 +85,16 @@ test('an edit starts from the bill and keeps its due date', async () => {
   await user.type(field(/bill date/i), '2026-11-29')
   expect(field(/due date/i).value).toBe('2026-12-30')
 })
+
+test("a new bill's date is today in the supplier's zone, until it is changed", async () => {
+  // 20:00 UTC on December 19 is already December 20 in Tokyo.
+  const tokyo = { id: 8, name: 'Tokyo Paper', time_zone: 'Asia/Tokyo' }
+  const { user } = setup({ suppliers: [SUPPLIER, tokyo] })
+  await user.selectOptions(field(/supplier/i), '8')
+  expect(field(/bill date/i).value).toBe('2026-12-20')
+  expect(field(/due date/i).value).toBe('2027-01-19')
+  await user.clear(field(/bill date/i))
+  await user.type(field(/bill date/i), '2026-12-01')
+  await user.selectOptions(field(/supplier/i), String(SUPPLIER.id))
+  expect(field(/bill date/i).value).toBe('2026-12-01')
+})

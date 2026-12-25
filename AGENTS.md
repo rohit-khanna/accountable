@@ -22,6 +22,8 @@ End each `plan.md` with a "Corrections" section. Add a line to it as soon as the
 
 If an agreed intent has to change, set it back to Draft and ask the person to agree it again.
 
+When the build is done, and before you ask the `reviewer` agent for its review, update `plan.md` so its approach and its list of files match the code. The review found a plan that no longer matched the code in more than one change.
+
 A small change, such as a typo, a dependency update or a small bug fix, needs no intent. Put a line `No-intent: <reason>` in the message of each commit that changes `frontend/` or `backend/`.
 
 `npm run check:changes` checks the order of the commits, as part of `npm run check`.

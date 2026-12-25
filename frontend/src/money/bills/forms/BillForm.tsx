@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { errorsFrom, Field, FormButtons, invalid } from '../../../components/FormDialog'
 import { priceInput } from '../../../lib/cents'
 import { zoneName } from '../../../lib/format'
-import { addDays, CATEGORIES, DUE_DAYS, parseAmounts, todayIn } from '../lib/rules'
+import { addDays, CATEGORIES, DUE_DAYS, MAX_NUMBER_LENGTH, parseAmounts, todayIn } from '../lib/rules'
 import type { Bill, BillInput, Category, Supplier } from '../types'
 
 interface Props {
@@ -15,6 +15,8 @@ interface Props {
 }
 
 const ZERO_TAX = '0.00'
+// The zone for a new bill's date until a supplier is picked: US Eastern, as for the app's own dates.
+const NO_SUPPLIER_ZONE = 'America/New_York'
 // A whole date, such as 2026-12-15. A date field can hold part of one while it is being typed.
 const WHOLE_DATE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -23,7 +25,9 @@ export default function BillForm({ bill, supplierId, suppliers, save, onCancel }
   const supplier = suppliers.find((s) => String(s.id) === orgId)
   const [number, setNumber] = useState(bill?.number ?? '')
   const [category, setCategory] = useState<Category | ''>(bill?.category ?? '')
-  const [billDate, setBillDate] = useState(bill?.bill_date ?? todayIn(supplier?.time_zone ?? 'America/New_York'))
+  const [billDate, setBillDate] = useState(bill?.bill_date ?? todayIn(supplier?.time_zone ?? NO_SUPPLIER_ZONE))
+  // A new bill's date follows the supplier's today until the person changes it.
+  const [billTouched, setBillTouched] = useState(bill !== undefined)
   const [dueDate, setDueDate] = useState(() => bill?.due_date ?? addDays(billDate, DUE_DAYS))
   // The due date follows the bill date until the person changes it. An edit keeps the due date it has.
   const [dueTouched, setDueTouched] = useState(bill !== undefined)
@@ -33,7 +37,17 @@ export default function BillForm({ bill, supplierId, suppliers, save, onCancel }
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
 
+  function pickSupplier(id: string) {
+    setOrgId(id)
+    const zone = suppliers.find((s) => String(s.id) === id)?.time_zone
+    if (billTouched || !zone) return
+    const today = todayIn(zone)
+    setBillDate(today)
+    if (!dueTouched) setDueDate(addDays(today, DUE_DAYS))
+  }
+
   function pickBillDate(day: string) {
+    setBillTouched(true)
     setBillDate(day)
     if (!dueTouched && WHOLE_DATE.test(day)) setDueDate(addDays(day, DUE_DAYS))
   }
@@ -83,7 +97,7 @@ export default function BillForm({ bill, supplierId, suppliers, save, onCancel }
         <select
           id="bill-supplier"
           value={orgId}
-          onChange={(e) => setOrgId(e.target.value)}
+          onChange={(e) => pickSupplier(e.target.value)}
           {...invalid('bill-supplier', errors.organization_id)}
         >
           <option value="">Pick a supplier</option>
@@ -98,7 +112,7 @@ export default function BillForm({ bill, supplierId, suppliers, save, onCancel }
         <input
           id="bill-number"
           value={number}
-          maxLength={50}
+          maxLength={MAX_NUMBER_LENGTH}
           onChange={(e) => setNumber(e.target.value)}
           {...invalid('bill-number', errors.number)}
         />

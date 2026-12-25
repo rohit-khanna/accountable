@@ -19,7 +19,7 @@ export default function BillButtons({ bill, setDialog, markUnpaid, small }: Prop
         type="button"
         className={className}
         onClick={() => markUnpaid(bill)}
-        aria-label={`Mark ${bill.number} unpaid`}
+        aria-label={`Mark unpaid ${bill.number}`}
       >
         Mark unpaid
       </button>
@@ -39,7 +39,7 @@ export default function BillButtons({ bill, setDialog, markUnpaid, small }: Prop
         type="button"
         className={className}
         onClick={() => setDialog(<PaidDialog bill={bill} onClose={close} />)}
-        aria-label={`Mark ${bill.number} paid`}
+        aria-label={`Mark paid ${bill.number}`}
       >
         Mark paid
       </button>

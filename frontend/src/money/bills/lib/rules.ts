@@ -33,6 +33,10 @@ export function parseAmounts(amount: string, tax: string) {
 
 /** The due date starts this many days after the bill date. */
 export const DUE_DAYS = 30
+/** Bills due within this many days of today show on the dashboard's timeline, as the backend works out. */
+export const DUE_SOON_DAYS = 30
+/** The longest bill number, as the backend allows. */
+export const MAX_NUMBER_LENGTH = 50
 
 /** A date such as "2026-12-15", that many days later. */
 export function addDays(day: string, days: number): string {

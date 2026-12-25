@@ -19,6 +19,11 @@ from .tables import bills
 PAID_AFTER_DAYS = 45
 # How far back the sample bills go.
 YEAR_DAYS = 365
+# A paid bill is paid between this many days after its date and 11 days more.
+PAID_FIRST_DAY = 15
+PAID_SPREAD_DAYS = 12
+# The hour of the day each sample bill was added, in its supplier's zone.
+ADDED_HOUR = 9
 
 
 @dataclass
@@ -71,8 +76,12 @@ def _bill_rows(plan: Plan, supplier: dict, now: datetime) -> list[dict]:
                 "category": plan.category,
                 "notes": None,
                 # Paid 15 to 26 days after the bill date, which is always before today.
-                "paid_date": bill_date + timedelta(days=15 + i % 12) if days_ago > PAID_AFTER_DAYS else None,
-                "created_at": timezones.to_utc_naive(datetime.combine(bill_date, time(9)), zone),
+                "paid_date": (
+                    bill_date + timedelta(days=PAID_FIRST_DAY + i % PAID_SPREAD_DAYS)
+                    if days_ago > PAID_AFTER_DAYS
+                    else None
+                ),
+                "created_at": timezones.to_utc_naive(datetime.combine(bill_date, time(ADDED_HOUR)), zone),
                 "added_by": person,
                 "changed_by": person,
             }
