@@ -168,7 +168,7 @@
     flex-wrap: wrap;
   }
   .record-grid,
-  .dash,
+  .dash-today,
   .quote-editor {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -376,7 +376,7 @@
     padding: 16px;
   }
   .stack,
-  .dash,
+  .dash-today,
   .record-grid,
   .two {
     gap: 12px;

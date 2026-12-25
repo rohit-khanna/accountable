@@ -917,11 +917,12 @@ table.data td.row-actions .btn {
 }
 
 /* Dashboard */
-.dash {
+/* Follow-ups and Recent activity: a row of two, as tall as each other, below the charts. */
+.dash-today {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 /* This month's revenue: the first and largest thing on the page, the same in both modes. */
 .headline {
@@ -1514,7 +1515,7 @@ table.data td.row-actions .btn {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 /* Money: the totals above a list. */

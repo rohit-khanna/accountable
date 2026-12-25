@@ -167,3 +167,22 @@ test("the Money section holds the money area's panels", async () => {
   expect(within(section).getByRole('heading', { name: 'What customers owe' })).toBeInTheDocument()
   expect(within(section).getByRole('heading', { name: 'Payments received' })).toBeInTheDocument()
 })
+
+test('the panels come in rows: the charts, then follow-ups and recent activity, then Money', async () => {
+  fakeApi({ 'GET /dashboard': makeDashboard() })
+  renderApp('/')
+  await screen.findByRole('heading', { name: 'Payments received' })
+  const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '')
+  const order = [
+    /^Revenue won in/,
+    /^Won and lost by month$/,
+    /^Deals won and lost$/,
+    /^Sales funnel$/,
+    /^Follow-ups$/,
+    /^Recent activity$/,
+    /^Money$/,
+    /^What customers owe$/,
+  ].map((name) => headings.findIndex((h) => name.test(h)))
+  expect(order).not.toContain(-1)
+  expect(order).toEqual([...order].sort((a, b) => a - b))
+})

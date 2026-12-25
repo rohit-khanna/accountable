@@ -59,36 +59,34 @@ export default function Dashboard() {
         <PageTitle fetching={isFetching}>Dashboard</PageTitle>
         {phone && <Today />}
       </div>
-      <div className="dash">
-        <div className="stack">
-          <RevenueHeadline data={data} />
-          <section className="panel kpis" aria-label="Key figures">
-            <Kpi
-              label="Deals won this month"
-              value={String(data.won_this_month.count)}
-              note={`${last}: ${data.won_last_month.count}`}
-              testid="kpi-won-count"
-            />
-            <Kpi
-              label="Open pipeline"
-              value={money(data.open_value)}
-              note={plural(data.open_count, 'open deal')}
-              testid="kpi-open"
-            />
-            <Kpi
-              label="Expected revenue"
-              value={money(data.open_expected)}
-              note="Value times probability"
-              testid="kpi-expected"
-            />
-          </section>
-          <RevenueChart data={data} />
-          <div className="two">
-            <WonLostChart data={data} />
-            <Funnel data={data} />
-          </div>
+      <div className="stack">
+        <RevenueHeadline data={data} />
+        <section className="panel kpis" aria-label="Key figures">
+          <Kpi
+            label="Deals won this month"
+            value={String(data.won_this_month.count)}
+            note={`${last}: ${data.won_last_month.count}`}
+            testid="kpi-won-count"
+          />
+          <Kpi
+            label="Open pipeline"
+            value={money(data.open_value)}
+            note={plural(data.open_count, 'open deal')}
+            testid="kpi-open"
+          />
+          <Kpi
+            label="Expected revenue"
+            value={money(data.open_expected)}
+            note="Value times probability"
+            testid="kpi-expected"
+          />
+        </section>
+        <RevenueChart data={data} />
+        <div className="two">
+          <WonLostChart data={data} />
+          <Funnel data={data} />
         </div>
-        <div className="stack">
+        <div className="dash-today">
           <FollowUps data={data} />
           <section className="panel" aria-labelledby="recent-h">
             <h2 className="ph" id="recent-h">
