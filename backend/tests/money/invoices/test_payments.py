@@ -31,6 +31,8 @@ def test_payments_bring_the_balance_to_zero_and_the_invoice_becomes_paid(inv):
     }
     paid = inv.ok(inv.pay(invoice, 6_000, method="bank_transfer"), 201)
     assert (paid["status"], paid["owed_cents"], paid["document"]["mark"]) == ("paid", 0, "PAID")
+    # Becoming paid is a change of the invoice, so it says who made it.
+    assert (paid["changed_by"], paid["version"]) == (JANE, part["version"] + 1)
 
 
 def test_an_amount_over_the_balance_or_zero_is_refused(inv):

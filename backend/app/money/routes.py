@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Response
 
+from .. import timezones
 from ..auth import CurrentUser
 from ..db import DbConn
 from ..hooks import hooks
@@ -77,7 +78,8 @@ def sample_document(conn: DbConn) -> MoneyDocument:
     company = hooks.lookups.company(conn)
     lines, document_totals = lines_and_totals(SAMPLE_LINES, company["tax_label"], company["tax_rate_thousandths"])
     total = document_totals["total_cents"]
-    today = now_naive().date()
+    # The sample has no customer, so its dates are in the app's default zone.
+    today = timezones.today_in(None)
     due = today + timedelta(days=company["payment_terms_days"])
     return {
         "kind": "INVOICE",

@@ -169,3 +169,4 @@ All invoice code is in `money/invoices/`, plugged in through its `feature.py` an
 - Build: the logo's address was revoked by React's double effect in development, so the browser could not load it. It is now made and revoked in the same effect.
 - Build: the payments table and the hidden logo input made phone pages scroll sideways. The table now scrolls in its panel, and the logo row holds the input.
 - Build: on phones, the seven links left no room for the current page's name, which spilled over the next icon. Agreed by Rohit Khanna: on phones the links are icons only, and the current one is highlighted. `docs/specs/layout.md` now says so.
+- Finish: the review found the planned SettingsPage test missing; it is added. Also fixed from the review: a payment that changes the invoice's status now marks who changed it, a slow older preview can no longer replace a newer one, and the sample invoice's dates use the app's default zone.

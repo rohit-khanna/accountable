@@ -240,7 +240,11 @@ def add_payment(invoice_id: int, body: PaymentIn, conn: DbConn, person: CurrentU
         )
     )
     if paid + body.amount_cents == row["total_cents"]:
-        conn.execute(update(invoices).where(invoices.c.id == invoice_id).values(status=rules.PAID))
+        conn.execute(
+            update(invoices)
+            .where(invoices.c.id == invoice_id)
+            .values(status=rules.PAID, **change_marks(invoices, person))
+        )
     return get_invoice(conn, invoice_id)
 
 
@@ -263,7 +267,11 @@ def delete_payment(invoice_id: int, payment_id: int, conn: DbConn, person: Curre
         .values(deleted_at=now_naive(), deleted_by=person, **change_marks(invoice_payments, person))
     )
     if row["status"] == rules.PAID:
-        conn.execute(update(invoices).where(invoices.c.id == invoice_id).values(status=rules.ISSUED))
+        conn.execute(
+            update(invoices)
+            .where(invoices.c.id == invoice_id)
+            .values(status=rules.ISSUED, **change_marks(invoices, person))
+        )
     return get_invoice(conn, invoice_id)
 
 

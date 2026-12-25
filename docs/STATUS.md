@@ -169,6 +169,8 @@
 
 - Invoices and payments built, following `docs/changes/invoices/plan.md`. A won deal can have invoices, made from its page, in parts that together stay within its value. A draft has a form and a live preview, and issuing gives it its number, its dates and today's tax, which never change after that. Payments are recorded until it is paid, an unpaid invoice can be voided, and each invoice downloads as a PDF. The Money menu now shows Invoices, the dashboard's Money section shows what customers owe and the payments received, and search finds an invoice by its number. The Settings page has a Documents panel to choose the design, accent color and logo of every money document. On phones and tablets the top bar's links have less space between them, so the Money menu fits.
 
+- Harness improved after invoices (`docs/IMPROVE.md`). A test the plan listed was left out for the second time (the money foundation's review found the same), so `AGENTS.md` now says to check every planned test file before the Finish phase. The review found nothing else Important. Its nits are fixed, except that the live preview loads the whole invoice on each change, which is left as it is for now.
+
 ## Next
 
 - Multi-user and the four changes on `feat/further-changes` are merged into `master`. So is the change process. So is the search shortcut. The refresh icon is built and reviewed on `refresh-icon`. The sales funnel redesign is built and reviewed on `sales-funnel-redesign`. The CRM area is built on `crm-area`. Next: merge them into `master`, change the GitHub settings, do the checks by hand under "Not done", then create the service on Render.

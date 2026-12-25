@@ -104,13 +104,18 @@ function Fields({
   useEffect(() => {
     const checked = check(rows, note)
     if (!('form' in checked)) return
+    // A slower answer to an older change must not replace a newer preview.
+    let current = true
     const timer = setTimeout(() => {
       invoicesApi
         .preview(invoice.id, checked.form)
-        .then(setPreview)
+        .then((doc) => current && setPreview(doc))
         .catch(() => undefined)
     }, PREVIEW_DELAY_MS)
-    return () => clearTimeout(timer)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
   }, [rows, note, invoice.id])
 
   const setRow = (key: number, changes: Partial<Row>) =>
