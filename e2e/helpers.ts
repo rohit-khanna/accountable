@@ -218,3 +218,25 @@ export async function textOf(locator: Locator) {
   if (text === null) throw new Error(`No text for ${locator}`)
   return text
 }
+
+/** Waits for the panels that load last, so the rows have their final height. */
+export async function openDashboard(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10)
+  await expect(page.getByTestId('lost-total')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Payments received' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bills to pay' })).toBeVisible()
+}
+
+/** The space above a panel's content and the space below it, inside its padding. */
+export function spaceAround(panel: Element) {
+  const box = panel.getBoundingClientRect()
+  const style = getComputedStyle(panel)
+  const content = [...panel.querySelectorAll('*')].map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0)
+  const top = Math.min(...content.map((r) => r.top))
+  const end = Math.max(...content.map((r) => r.bottom))
+  return {
+    above: top - box.top - Number.parseFloat(style.paddingTop),
+    below: box.bottom - Number.parseFloat(style.paddingBottom) - end,
+  }
+}

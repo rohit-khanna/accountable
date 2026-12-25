@@ -25,6 +25,7 @@ if (!process.env.E2E_WEB_PORT) {
 const WEB_PORT = process.env.E2E_WEB_PORT
 const STARTUP_TIMEOUT_MS = 60_000
 const SMALL_SCREENS = 'mobile.spec.ts'
+const LAYOUT = 'layout.spec.ts'
 const small = (width: number, height: number) => ({
   storageState: SIGNED_IN,
   viewport: { width, height },
@@ -47,12 +48,19 @@ export default defineConfig({
     timezoneId: 'America/New_York',
     trace: 'retain-on-failure',
   },
-  // Sign in once, and start every other test signed in.
+  // Sign in once, and start every other test signed in. The layout tests measure panels whose height depends on the
+  // data, so they run next, on the sample data, before any other test changes it.
   projects: [
     { name: 'sign in', testMatch: 'auth.setup.ts' },
-    { name: 'tests', testIgnore: SMALL_SCREENS, use: { storageState: SIGNED_IN }, dependencies: ['sign in'] },
-    { name: 'phone', testMatch: SMALL_SCREENS, use: small(375, 667), dependencies: ['sign in'] },
-    { name: 'tablet', testMatch: SMALL_SCREENS, use: small(768, 1024), dependencies: ['sign in'] },
+    { name: 'layout', testMatch: LAYOUT, use: { storageState: SIGNED_IN }, dependencies: ['sign in'] },
+    {
+      name: 'tests',
+      testIgnore: [SMALL_SCREENS, LAYOUT],
+      use: { storageState: SIGNED_IN },
+      dependencies: ['layout'],
+    },
+    { name: 'phone', testMatch: SMALL_SCREENS, use: small(375, 667), dependencies: ['layout'] },
+    { name: 'tablet', testMatch: SMALL_SCREENS, use: small(768, 1024), dependencies: ['layout'] },
   ],
   webServer: {
     command: 'npm run dev:test',

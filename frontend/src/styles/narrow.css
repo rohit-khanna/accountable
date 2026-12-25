@@ -26,7 +26,8 @@
   .btn.small,
   .menu-item,
   .finder-option,
-  .segmented button {
+  .segmented button,
+  .money-cue-chip {
     min-height: var(--tap);
   }
   .btn {

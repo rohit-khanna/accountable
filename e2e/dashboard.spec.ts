@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import type { Dashboard } from '../frontend/src/crm/types'
-import { Api, expect, money, test, textOf, todayIn, unique } from './helpers'
+import { Api, expect, money, openDashboard, spaceAround, test, textOf, todayIn, unique } from './helpers'
 
 test('key figures match the API', async ({ page, request }) => {
   const d = await new Api(request).get<Dashboard>('/dashboard')
@@ -133,15 +133,6 @@ async function panelBox(page: Page, heading: string) {
 
 const bottom = (box: { y: number; height: number }) => box.y + box.height
 
-/** Waits for the panels that load last, so the rows have their final height. */
-async function openDashboard(page: Page) {
-  await page.goto('/')
-  await expect(page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10)
-  await expect(page.getByTestId('lost-total')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Payments received' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Bills to pay' })).toBeVisible()
-}
-
 test('at 1440 px, the panels in each row end at the same line', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openDashboard(page)
@@ -187,19 +178,6 @@ test('at 1024 px, follow-ups come above recent activity, and the funnel row stay
 const headlinePanel = (page: Page) => page.getByRole('region', { name: /^Revenue won in/ })
 const keyFiguresPanel = (page: Page) => page.getByRole('region', { name: 'Key figures' })
 
-/** The space above a panel's content and the space below it, inside its padding. */
-function spaceAround(panel: Element) {
-  const box = panel.getBoundingClientRect()
-  const style = getComputedStyle(panel)
-  const content = [...panel.querySelectorAll('*')].map((el) => el.getBoundingClientRect()).filter((r) => r.height > 0)
-  const top = Math.min(...content.map((r) => r.top))
-  const end = Math.max(...content.map((r) => r.bottom))
-  return {
-    above: top - box.top - Number.parseFloat(style.paddingTop),
-    below: box.bottom - Number.parseFloat(style.paddingBottom) - end,
-  }
-}
-
 test('at 1440 px, revenue and the key figures share the first row, with their content centered', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openDashboard(page)
@@ -235,22 +213,6 @@ for (const width of [1440, 375]) {
       })
       expect(await list.evaluate((el) => el.scrollTop), `${heading} scrolls`).toBeGreaterThan(0)
       expect(await title.boundingBox()).toEqual(before)
-    }
-  })
-}
-
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`at 1440 px, in ${colorScheme} mode, the money panels have little blank space`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme })
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await openDashboard(page)
-    await expect(page.getByRole('img', { name: /Bills due in the next 30 days/ })).toBeVisible()
-    for (const heading of ['What customers owe', 'Payments received', 'Bills to pay', 'Due in the next 30 days']) {
-      const panel = page
-        .locator('section.panel')
-        .filter({ has: page.getByRole('heading', { name: heading, exact: true }) })
-      const { below } = await panel.evaluate(spaceAround)
-      expect(below, heading).toBeLessThanOrEqual(40)
     }
   })
 }

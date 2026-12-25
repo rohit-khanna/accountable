@@ -84,6 +84,8 @@
 
 - Dashboard layout built for issue #15, following `docs/changes/dashboard-layout/plan.md`. The right column is gone: the dashboard is a stack of full-width rows, with Follow-ups and Recent activity side by side below the charts and above Money. The panels in each row of two are as tall as each other, in the Money section too. A long Recent activity list no longer leaves a gap beside the charts.
 
+- Dashboard without blank space built, following `docs/changes/dashboard-whitespace/plan.md`. Revenue won this month and the key figures share the first row. Follow-ups and Recent activity are 500 px tall, and their lists scroll under an always-shown scroll bar. What customers owe lists its age groups. Bills to pay lists the overdue bills, and "Due in the next 30 days" lists the bills due under its timeline. While the Money section is below the screen, a "Money below" chip over a fade takes you there. The layout e2e test runs first, on the sample data, in its own Playwright project.
+
 - Harness improved after the dashboard layout (`docs/IMPROVE.md`). A removed CSS class was nearly left in `e2e/`, as old file paths were in earlier changes, so `AGENTS.md` now says to search the repo for a removed or renamed CSS class or test id too.
 
 ## How to run

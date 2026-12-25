@@ -31,6 +31,11 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
 4. `frontend/src/styles/narrow.css`
    - Below 1280 px: `.hero` is one column. Remove `.due-soon` from the bills rule, and remove the `.aging-legend` rule, which the list layout no longer needs.
    - Phones keep each key figure on its own row and the 42 px amount: those rules stay, and the hero's 34 px figure size does not override the phone's 17 px.
+   - `.money-cue-chip` joins the controls with the 44 px tap height.
+5. `e2e/playwright.config.ts`
+   - A `layout` project runs `layout.spec.ts` right after sign-in, on the sample data, and the other projects depend on it.
+6. `e2e/helpers.ts`
+   - `openDashboard` and `spaceAround` move here from `dashboard.spec.ts`, so `layout.spec.ts` can use them too.
 
 ## Tests
 
@@ -45,10 +50,10 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
 - `e2e/dashboard.spec.ts`, with the sample data, waiting for the Recent activity list, the charts, and the Payments received and Bills to pay panels before measuring:
   - at 1440 px, Revenue and the key figures are side by side, their bottoms within 1 px, and in each the space above and below the content within 1 px;
   - Follow-ups and Recent activity are 500 px tall at 1440 px and at 375 px, their list areas have `overflow-y: scroll`, and scrolling a list leaves its title where it was;
-  - at 1440 px, What customers owe, Payments received, Bills to pay and Due in the next 30 days each have no more than 40 px of blank space under their content, in light and dark mode;
   - the "Money below" button shows on the first screen; pressing Enter on it brings the Money heading on screen with the focus on it, and the button hides;
   - at 1024 px, Revenue and the key figures are one to a row.
   - The existing "panels in each row end at the same line" test also checks Revenue and the key figures.
+- `e2e/layout.spec.ts`, run before any other test changes the data: at 1440 px, What customers owe, Payments received, Bills to pay and Due in the next 30 days each have no more than 40 px of blank space under their content, in light and dark mode.
 - `frontend/src/styles/tokens.test.ts`: `['--on-inverse', '--inverse']` is already in `TEXT_PAIRS`, so the chip's pair is covered in both modes.
 - The existing tests of follow-ups, recent activity, the owed panel and the bills panels must still pass.
 - By eye, in the test app, in light and dark mode, at 375 px, 1024 px, 1280 px and 1440 px, with no console errors. Take the light-mode mockup and a new whole-page dark mockup then, and put them in `mockups/` (`dashboard-1440-light-full.png` and `dashboard-1440-dark-full.png`).
@@ -73,3 +78,5 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 - Build: `MoneyCue` first watched the Money heading. A jump down the page skips the heading, so the observer never reported and the chip stayed. It watches the whole Money section instead, which runs to the end of the page. A check by eye caught this, and the e2e test now jumps to the end of the page.
 - Build: the e2e test found 162 px of blank space under "Due in the next 30 days" at 1440 px, more than the intent's 40 px. This was a risk in the plan. The person chose to list the bills due under the timeline; the intent went back to Draft and was agreed again.
 - Build: with the list of bills due in one column, "Due in the next 30 days" became 96 px taller than Bills to pay. The e2e test caught this, and the list became two columns from 1280 px.
+- Build: the blank-space test passed alone but failed in the full run, because `bills.spec.ts` runs first and adds bills. It moved to a new `e2e/layout.spec.ts`, in a `layout` project that runs right after sign-in (`e2e/playwright.config.ts`), with its helpers moved to `e2e/helpers.ts`. `npm run check` caught this.
+- Build: the "Money below" chip was shorter than the 44 px tap height on phones and tablets. `e2e/mobile.spec.ts` caught this, and the chip joined the tap-height rule in `narrow.css`.
