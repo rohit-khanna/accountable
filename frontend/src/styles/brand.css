@@ -948,7 +948,10 @@ table.data td.row-actions .btn {
   border-radius: 4px;
 }
 /* While the Money section is below the screen: the bottom of the screen fades into the page, with a chip to go there.
-   Only the chip catches clicks. */
+   Only the chip catches clicks. While it shows, a control reached with the Tab key stops above it, not under it. */
+:root:has(.money-cue) {
+  scroll-padding-bottom: 96px;
+}
 .money-cue {
   position: fixed;
   left: 0;

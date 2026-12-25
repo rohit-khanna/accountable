@@ -13,8 +13,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const panel = page
         .locator('section.panel')
         .filter({ has: page.getByRole('heading', { name: heading, exact: true }) })
-      const { below } = await panel.evaluate(spaceAround)
-      expect(below, heading).toBeLessThanOrEqual(40)
+      // The timeline is drawn again once it has measured its width, so measure until the layout settles.
+      await expect
+        .poll(async () => (await panel.evaluate(spaceAround)).below, { message: heading })
+        .toBeLessThanOrEqual(40)
     }
   })
 }

@@ -27,7 +27,7 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
    - `.dash-today > .panel`: `height: 500px`, flex column. Add `.dash-scroll` and its `::-webkit-scrollbar` rules.
    - `.aging-legend`: one column; `.aging-group`: a row with the amount on the right and a `--line` divider between rows.
    - Remove the `.due-soon` grid; add a top margin for the Overdue block in Bills to pay and for the list of bills due. The list reuses the `.overdue-bills` and `.overdue-bill` row styles. From 1280 px `.due-bills` is two columns; below, one (`narrow.css`).
-   - Add `.money-cue` (fixed, bottom 96 px, a fade from transparent to `--bg`, `pointer-events: none`) and `.money-cue button` (`--inverse` and `--on-inverse`, rounded, a shadow, `pointer-events: auto`).
+   - Add `.money-cue` (fixed, bottom 96 px, a fade from transparent to `--bg`, `pointer-events: none`) and `.money-cue-chip` (`--inverse` and `--on-inverse`, rounded, a shadow, `pointer-events: auto`).
 4. `frontend/src/styles/narrow.css`
    - Below 1280 px: `.hero` is one column. Remove `.due-soon` from the bills rule, and remove the `.aging-legend` rule, which the list layout no longer needs.
    - Phones keep each key figure on its own row and the 42 px amount: those rules stay, and the hero's 34 px figure size does not override the phone's 17 px.
@@ -52,7 +52,6 @@ Mostly layout: a few wrappers in the JSX and CSS rules. No new packages, and no 
   - Follow-ups and Recent activity are 500 px tall at 1440 px and at 375 px, their list areas have `overflow-y: scroll`, and scrolling a list leaves its title where it was;
   - the "Money below" button shows on the first screen; pressing Enter on it brings the Money heading on screen with the focus on it, and the button hides;
   - at 1024 px, Revenue and the key figures are one to a row.
-  - The existing "panels in each row end at the same line" test also checks Revenue and the key figures.
 - `e2e/layout.spec.ts`, run before any other test changes the data: at 1440 px, What customers owe, Payments received, Bills to pay and Due in the next 30 days each have no more than 40 px of blank space under their content, in light and dark mode.
 - `frontend/src/styles/tokens.test.ts`: `['--on-inverse', '--inverse']` is already in `TEXT_PAIRS`, so the chip's pair is covered in both modes.
 - The existing tests of follow-ups, recent activity, the owed panel and the bills panels must still pass.
@@ -73,6 +72,7 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 - Intent: the first draft checked only two of the four Money panels, gave no test for the always-shown scroll bar or the centering, did not name the key figure sizes, did not say where the cue is specified or what keyboard and reduced-motion users get, and did not say whether phones keep a key figure to a row. The reviewer caught this.
 - Intent: the person found the "Jump to" links in the page header easy to miss, and the Sea Green pill looked like part of the charts. The cue became a fade with a neutral chip.
 - Intent: the person asked for the hero content to be centered from top to bottom, and for the hero fonts to match.
+- Intent: the person asked for the scroll bars of Follow-ups and Recent activity to be shown always, not only while scrolling.
 - Design: the intent says the chip's colors are added to `TEXT_PAIRS`. The chip uses the existing `--inverse` and `--on-inverse` tokens, whose pair is already there, so nothing is added.
 - Build: the test for "no cue without a Money section" needs the money features mocked away, so it went in `frontend/src/money/no-features.test.tsx`, not in `Dashboard.test.tsx`.
 - Build: `MoneyCue` first watched the Money heading. A jump down the page skips the heading, so the observer never reported and the chip stayed. It watches the whole Money section instead, which runs to the end of the page. A check by eye caught this, and the e2e test now jumps to the end of the page.
@@ -80,3 +80,6 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 - Build: with the list of bills due in one column, "Due in the next 30 days" became 96 px taller than Bills to pay. The e2e test caught this, and the list became two columns from 1280 px.
 - Build: the blank-space test passed alone but failed in the full run, because `bills.spec.ts` runs first and adds bills. It moved to a new `e2e/layout.spec.ts`, in a `layout` project that runs right after sign-in (`e2e/playwright.config.ts`), with its helpers moved to `e2e/helpers.ts`. `npm run check` caught this.
 - Build: the "Money below" chip was shorter than the 44 px tap height on phones and tablets. `e2e/mobile.spec.ts` caught this, and the chip joined the tap-height rule in `narrow.css`.
+- Finish: the plan said the existing "panels in each row end at the same line" test would also check Revenue and the key figures. The new hero row test checks their bottoms instead, so the line was removed. The check of the planned tests before the review caught this.
+- Finish: the fade and the chip could cover a control reached with the Tab key near the bottom of the screen, and the plan named `.money-cue button` after the code had changed to `.money-cue-chip`. The reviewer caught this. While the cue shows, the page has `scroll-padding-bottom: 96px`.
+- Finish: the blank-space test failed once in light mode, because it measured before the timeline was drawn again at its measured width. It now measures until the layout settles (`expect.poll`). A run of the e2e tests caught this.

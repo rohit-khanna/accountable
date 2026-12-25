@@ -86,6 +86,8 @@
 
 - Dashboard without blank space built, following `docs/changes/dashboard-whitespace/plan.md`. Revenue won this month and the key figures share the first row. Follow-ups and Recent activity are 500 px tall, and their lists scroll under an always-shown scroll bar. What customers owe lists its age groups. Bills to pay lists the overdue bills, and "Due in the next 30 days" lists the bills due under its timeline. While the Money section is below the screen, a "Money below" chip over a fade takes you there. The layout e2e test runs first, on the sample data, in its own Playwright project.
 
+- Harness checked after the dashboard without blank space (`docs/IMPROVE.md`). One correction had happened before: an e2e test that measured before the page had settled. `AGENTS.md` already says to wait for what the next step needs, so it is unchanged. The others were new.
+
 - Harness improved after the dashboard layout (`docs/IMPROVE.md`). A removed CSS class was nearly left in `e2e/`, as old file paths were in earlier changes, so `AGENTS.md` now says to search the repo for a removed or renamed CSS class or test id too.
 
 ## How to run
