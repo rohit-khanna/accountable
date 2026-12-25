@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Bar,
   BarChart,
@@ -60,27 +60,29 @@ export default function Dashboard() {
         {phone && <Today />}
       </div>
       <div className="stack">
-        <RevenueHeadline data={data} />
-        <section className="panel kpis" aria-label="Key figures">
-          <Kpi
-            label="Deals won this month"
-            value={String(data.won_this_month.count)}
-            note={`${last}: ${data.won_last_month.count}`}
-            testid="kpi-won-count"
-          />
-          <Kpi
-            label="Open pipeline"
-            value={money(data.open_value)}
-            note={plural(data.open_count, 'open deal')}
-            testid="kpi-open"
-          />
-          <Kpi
-            label="Expected revenue"
-            value={money(data.open_expected)}
-            note="Value times probability"
-            testid="kpi-expected"
-          />
-        </section>
+        <div className="hero">
+          <RevenueHeadline data={data} />
+          <section className="panel kpis" aria-label="Key figures">
+            <Kpi
+              label="Deals won this month"
+              value={String(data.won_this_month.count)}
+              note={`${last}: ${data.won_last_month.count}`}
+              testid="kpi-won-count"
+            />
+            <Kpi
+              label="Open pipeline"
+              value={money(data.open_value)}
+              note={plural(data.open_count, 'open deal')}
+              testid="kpi-open"
+            />
+            <Kpi
+              label="Expected revenue"
+              value={money(data.open_expected)}
+              note="Value times probability"
+              testid="kpi-expected"
+            />
+          </section>
+        </div>
         <RevenueChart data={data} />
         <div className="two">
           <WonLostChart data={data} />
@@ -92,33 +94,35 @@ export default function Dashboard() {
             <h2 className="ph" id="recent-h">
               Recent activity
             </h2>
-            {data.recent.length === 0 ? (
-              <p className="fu-none">Nothing has happened yet.</p>
-            ) : (
-              <ol className="timeline" aria-label="Recent activity">
-                {data.recent.map((e) => (
-                  <li key={e.id} className="tl">
-                    <span className={`act-ic act-${e.kind}`}>
-                      <KindIcon kind={e.kind} size={15} />
-                    </span>
-                    <div className="tl-b">
-                      <div className="tl-t">{e.description}</div>
-                      <div className="meta">
-                        <EntrySource entry={e} />
-                        <span>{formatDateTime(e.happened_at, e.time_zone)}</span>
+            <div className="dash-scroll">
+              {data.recent.length === 0 ? (
+                <p className="fu-none">Nothing has happened yet.</p>
+              ) : (
+                <ol className="timeline" aria-label="Recent activity">
+                  {data.recent.map((e) => (
+                    <li key={e.id} className="tl">
+                      <span className={`act-ic act-${e.kind}`}>
+                        <KindIcon kind={e.kind} size={15} />
+                      </span>
+                      <div className="tl-b">
+                        <div className="tl-t">{e.description}</div>
+                        <div className="meta">
+                          <EntrySource entry={e} />
+                          <span>{formatDateTime(e.happened_at, e.time_zone)}</span>
+                        </div>
+                        <div className="meta">Added by {e.added_by}</div>
                       </div>
-                      <div className="meta">Added by {e.added_by}</div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </section>
         </div>
       </div>
       {dashboardPanels.length > 0 && (
         <section className="money-section" aria-labelledby="money-h">
-          <h2 className="money-h" id="money-h">
+          <h2 className="money-h" id="money-h" tabIndex={-1}>
             Money
           </h2>
           <div className="money-panels">
@@ -130,7 +134,43 @@ export default function Dashboard() {
           </div>
         </section>
       )}
+      {dashboardPanels.length > 0 && <MoneyCue />}
     </>
+  )
+}
+
+/** While the Money heading is below the screen, a fade and a "Money below" chip show that the page goes on. */
+function MoneyCue() {
+  const [below, setBelow] = useState(false)
+  useEffect(() => {
+    // The section starts with the heading and runs to the end of the page, so a jump down the page can't skip it,
+    // as it could skip the heading alone.
+    const section = document.getElementById('money-h')?.closest('section')
+    // Without an observer, as in unit tests, there is no way to know where the section is, so there is no cue.
+    if (!section || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) =>
+      setBelow(!entry.isIntersecting && entry.boundingClientRect.top > 0),
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+  if (!below) return null
+  function go() {
+    const heading = document.getElementById('money-h')
+    if (!heading) return
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    heading.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+    heading.focus({ preventScroll: true })
+  }
+  return (
+    <div className="money-cue">
+      <button type="button" className="money-cue-chip" onClick={go}>
+        Money below
+        <svg className="money-cue-arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+    </div>
   )
 }
 
@@ -589,23 +629,25 @@ function FollowUps({ data }: { data: Figures }) {
       <h2 className="ph" id="fu-h">
         Follow-ups
       </h2>
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="grp od" id="fu-overdue">
-        Overdue <span className="n">{data.overdue.length}</span>
+      <div className="dash-scroll">
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="grp od" id="fu-overdue">
+          Overdue <span className="n">{data.overdue.length}</span>
+        </div>
+        <section aria-labelledby="fu-overdue" data-testid="overdue">
+          {list(data.overdue, true)}
+        </section>
+        <div className="grp" id="fu-upcoming">
+          Next 10 days <span className="n">{data.upcoming.length}</span>
+        </div>
+        <section aria-labelledby="fu-upcoming" data-testid="upcoming">
+          {list(data.upcoming, false)}
+        </section>
       </div>
-      <section aria-labelledby="fu-overdue" data-testid="overdue">
-        {list(data.overdue, true)}
-      </section>
-      <div className="grp" id="fu-upcoming">
-        Next 10 days <span className="n">{data.upcoming.length}</span>
-      </div>
-      <section aria-labelledby="fu-upcoming" data-testid="upcoming">
-        {list(data.upcoming, false)}
-      </section>
     </section>
   )
 }

@@ -13,10 +13,6 @@
     position: static;
     overflow-x: auto;
   }
-  .aging-legend {
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  }
-
   :root {
     --topbar-height: 112px;
     /* The least height for a control that people tap. */
@@ -39,7 +35,7 @@
 
   /* Bills: the dashboard panels in one column. */
   .bills-dash,
-  .due-soon {
+  .due-bills {
     grid-template-columns: 1fr;
   }
   .spending-keys {
@@ -168,6 +164,7 @@
     flex-wrap: wrap;
   }
   .record-grid,
+  .hero,
   .dash-today,
   .quote-editor {
     grid-template-columns: minmax(0, 1fr);
@@ -471,20 +468,20 @@
     padding: 24px;
   }
 
-  /* Dashboard */
-  .headline {
+  /* Dashboard: named with .hero, so they win over the hero's desktop rules. */
+  .hero .headline {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .headline .amount {
     font-size: 42px;
   }
-  .kpis {
+  .hero .kpis {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: 6px 16px;
   }
-  .kpi {
+  .hero .kpi {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 9px 0;
@@ -493,7 +490,7 @@
   .kpi + .kpi {
     border-top: 1px solid var(--line);
   }
-  .kpi .v {
+  .hero .kpi .v {
     grid-row: 1 / 3;
     grid-column: 2;
     align-self: center;
