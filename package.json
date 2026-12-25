@@ -15,6 +15,7 @@
     "test:backend": "uv run pytest -q",
     "test:frontend": "npm run test -w frontend",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "snapshots": "playwright test -c e2e/snapshots.config.ts",
     "check": "concurrently --max-processes 1 --group \"npm:check:changes\" \"npm:check:biome\" \"npm:check:ruff\" \"npm:check:types\" \"npm:check:secrets\" \"npm:test:coverage\" \"npm:test:e2e\"",
     "check:quick": "concurrently --max-processes 1 --group \"npm:check:changes\" \"npm:check:biome\" \"npm:check:ruff\" \"npm:check:types\" \"npm:check:secrets\" \"npm:test:coverage\"",
     "check:changes": "uv run python scripts/check_changes.py",

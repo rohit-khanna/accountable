@@ -105,6 +105,8 @@
 
 - Harness checked after the read-only role (`docs/IMPROVE.md`). No mistake had happened twice, so no new rule or check was added. The plan's file list was out of step with the code once more, but `AGENTS.md` already says to update it before the review; one line was missed because an edit to the plan did not apply.
 
+- Dark mode snapshots of every page added in `docs/snapshots/` and shown in the README. `npm run snapshots` takes them again from the test app's sample data, with `e2e/snapshots.ts`.
+
 ## Test results
 
 - Backend and scripts (pytest): 247 passed.

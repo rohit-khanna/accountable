@@ -2,6 +2,72 @@
 
 Accountable is a business management system for a small team, shared on the web. Everyone signs in and works on the same records. It is a complete sales CRM: Dashboard, Organizations, Contacts, Deals, Pipeline and Products, plus Money for Quotes, Invoices and Bills. It will grow into a full Business OS, including ERP.
 
+## Screenshots
+
+Every page in dark mode, with the sample data. Click to open.
+
+<details>
+<summary>Show all pages</summary>
+
+### Dashboard
+![Dashboard](docs/snapshots/dashboard.png)
+
+### Organizations
+![Organizations](docs/snapshots/organizations.png)
+
+### Organization
+![Organization](docs/snapshots/organization.png)
+
+### Contacts
+![Contacts](docs/snapshots/contacts.png)
+
+### Contact
+![Contact](docs/snapshots/contact.png)
+
+### Deals
+![Deals](docs/snapshots/deals.png)
+
+### Deal
+![Deal](docs/snapshots/deal.png)
+
+### Pipeline
+![Pipeline](docs/snapshots/pipeline.png)
+
+### Products
+![Products](docs/snapshots/products.png)
+
+### Product
+![Product](docs/snapshots/product.png)
+
+### Quotes
+![Quotes](docs/snapshots/quotes.png)
+
+### Quote, draft
+![Draft quote](docs/snapshots/quote-draft.png)
+
+### Quote, sent
+![Sent quote](docs/snapshots/quote-sent.png)
+
+### Invoices
+![Invoices](docs/snapshots/invoices.png)
+
+### Invoice, draft
+![Draft invoice](docs/snapshots/invoice-draft.png)
+
+### Invoice, sent
+![Sent invoice](docs/snapshots/invoice-sent.png)
+
+### Bills
+![Bills](docs/snapshots/bills.png)
+
+### Bill
+![Bill](docs/snapshots/bill.png)
+
+### Settings
+![Settings](docs/snapshots/settings.png)
+
+</details>
+
 ## Stack
 
 - Frontend: React, TypeScript and Vite, in `frontend/`
@@ -50,11 +116,12 @@ To give them full access again, run it with `raw_app_meta_data - 'role'` in plac
 | `npm run seed` | Wipes the shared database and loads fresh sample data. It asks you to type the project ref first. |
 | `npm run empty` | Deletes every record in the shared database and leaves it empty. It asks for the same typed confirmation as `npm run seed`. |
 | `npm run build`, then `npm start` | Builds the app and runs it the way Render does, at http://localhost:8000. |
-| `npm run dev:test` | Starts the app at http://localhost:5183 with its own sample data and a stand-in for Supabase. Sign in as `jane.doe@example.com` with `test-password`. |
+| `npm run dev:test` | Starts the app at http://localhost:5183 with its own sample data and a stand-in for Supabase. Sign in as `jane.doe@example.com` with `test-password`, or as `readonly@example.com` to see the read-only view. |
 | `npm test` | Runs all the tests. |
 | `npm run test:backend` | Runs the backend tests (pytest). |
 | `npm run test:frontend` | Runs the frontend tests (Vitest). |
 | `npm run test:e2e` | Runs the end-to-end tests (Playwright, with Chrome). |
+| `npm run snapshots` | Takes the dark mode pictures of every page in `docs/snapshots/` again, from the test app's sample data. |
 
 `npm run dev` works on the same records as the deployed app.
 
