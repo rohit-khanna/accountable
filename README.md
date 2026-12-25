@@ -34,6 +34,14 @@ Then check two settings in Supabase:
 
 Add each person in Supabase, under Authentication, then Users.
 
+To give someone a read-only login, which can see everything but change nothing, add them as above, then run this in Supabase's SQL Editor with their email:
+
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role": "readonly"}' where email = 'viewer@example.com';
+```
+
+To give them full access again, run it with `raw_app_meta_data - 'role'` in place of `raw_app_meta_data || '{"role": "readonly"}'`. The change takes effect when they sign in again, or within an hour.
+
 ## Commands
 
 | Command | What it does |

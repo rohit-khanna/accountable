@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useReadOnly } from '../lib/session'
 import PageTitle from './PageTitle'
 
 /** The header's buttons: Edit and Delete, or buttons of the page's own, such as Archive and Restore. */
@@ -11,6 +12,7 @@ export function RecordHeader(
   props: { crumb: ReactNode; title: string; fetching: boolean; children?: ReactNode } & HeaderButtons,
 ) {
   const { crumb, title, fetching, children } = props
+  const readOnly = useReadOnly()
   return (
     <div className="page-h">
       <div>
@@ -21,16 +23,18 @@ export function RecordHeader(
         </PageTitle>
       </div>
       <div className="actions">
-        {props.actions ?? (
-          <>
-            <button type="button" className="btn" onClick={props.onEdit} aria-label={`Edit ${title}`}>
-              Edit
-            </button>
-            <button type="button" className="btn danger" onClick={props.onDelete} aria-label={`Delete ${title}`}>
-              Delete
-            </button>
-          </>
-        )}
+        {props.actions ??
+          // A read-only person gets no Edit or Delete. Pages with their own buttons hide them themselves.
+          (!readOnly && (
+            <>
+              <button type="button" className="btn" onClick={props.onEdit} aria-label={`Edit ${title}`}>
+                Edit
+              </button>
+              <button type="button" className="btn danger" onClick={props.onDelete} aria-label={`Delete ${title}`}>
+                Delete
+              </button>
+            </>
+          ))}
       </div>
     </div>
   )

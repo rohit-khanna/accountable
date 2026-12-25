@@ -6,6 +6,7 @@ import { ConflictMessage, errorsFrom } from '../../../components/FormDialog'
 import PageTitle from '../../../components/PageTitle'
 import { NotFound } from '../../../components/RecordPage'
 import { useRefresh } from '../../../lib/save'
+import { useReadOnly } from '../../../lib/session'
 import { MoneyStatusChip } from '../../components/Chips'
 import { api } from '../api'
 import FitDocument from '../components/FitDocument'
@@ -150,6 +151,8 @@ function SentQuote({ quote, fetching }: { quote: QuoteDetail; fetching: boolean 
 export default function QuotePage() {
   const id = Number(useParams().id)
   const { data, error, isFetching } = useQuery({ queryKey: ['quotes', id], queryFn: () => api.quote(id) })
+  // A read-only person sees a draft as its document, not as the form.
+  const readOnly = useReadOnly()
   if (error instanceof ApiError && error.status === 404) return <NotFound what="quote" />
   if (!data)
     return (
@@ -160,7 +163,7 @@ export default function QuotePage() {
         <p className="loading">Loading...</p>
       </>
     )
-  return data.shown_status === 'draft' ? (
+  return data.shown_status === 'draft' && !readOnly ? (
     <DraftQuote key={data.version} quote={data} fetching={isFetching} />
   ) : (
     <SentQuote quote={data} fetching={isFetching} />

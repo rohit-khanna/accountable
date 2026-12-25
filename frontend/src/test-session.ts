@@ -7,15 +7,15 @@ export const TEST_TOKEN = 'test-token'
 
 interface FakeSession {
   access_token: string
-  user: { email: string }
+  user: { email: string; app_metadata?: { role?: string } }
 }
 
 let session: FakeSession | null = null
 const followers = new Set<(event: string, session: FakeSession | null) => void>()
 
 /** Signs a person in, or out with null, as if it happened in Supabase's library. */
-export function setTestSession(email: string | null) {
-  session = email ? { access_token: TEST_TOKEN, user: { email } } : null
+export function setTestSession(email: string | null, appMetadata: { role?: string } = {}) {
+  session = email ? { access_token: TEST_TOKEN, user: { email, app_metadata: appMetadata } } : null
   for (const follow of followers) follow(session ? 'SIGNED_IN' : 'SIGNED_OUT', session)
 }
 

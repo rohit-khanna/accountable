@@ -20,6 +20,7 @@ import { CheckIcon, CrossIcon, PlusIcon } from '../../components/Icons'
 import PageTitle from '../../components/PageTitle'
 import { money, plural } from '../../lib/format'
 import { useNarrow } from '../../lib/narrow'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
 import { CardBody, DealFacts } from '../components/DealCard'
 import { DealDialog } from '../components/RecordDialogs'
@@ -46,6 +47,7 @@ interface Reopen {
 export default function Pipeline() {
   const client = useQueryClient()
   const narrow = useNarrow()
+  const readOnly = useReadOnly()
   const [params, setParams] = useSearchParams()
   const { data, isFetching } = useQuery({ queryKey: ['deals'], queryFn: api.deals })
   const deals = useMemo(() => new Map((data ?? []).map((d) => [d.id, d])), [data])
@@ -109,6 +111,14 @@ export default function Pipeline() {
   }
 
   /** Ask the rules what a move means, and act on it. */
+  // A read-only person can't add or move deals, so the board gets neither (see docs/specs/pipeline.md).
+  const editing = readOnly
+    ? undefined
+    : {
+        addDeal: (stage: Stage) => () => setDialog(<DealDialog stage={stage} onClose={() => setDialog(null)} />),
+        moveDeal: request,
+      }
+
   function request(deal: Deal, stage: Stage, index?: number) {
     const kind = moveKind(deal.stage, stage)
     if (kind === 'refused') {
@@ -241,8 +251,8 @@ export default function Pipeline() {
               ids={columns[s.id]}
               figures={figures(s.id)}
               deals={deals}
-              onAdd={() => setDialog(<DealDialog stage={s.id} onClose={() => setDialog(null)} />)}
-              onMove={request}
+              onAdd={editing?.addDeal(s.id)}
+              onMove={editing?.moveDeal}
               onHover={(deal, rect) => setHovered(deal && rect ? { deal, rect, left: !isOpen(s.id) } : null)}
             />
           ))}
@@ -264,8 +274,8 @@ export default function Pipeline() {
           deals={columns[chosen].map((id) => deals.get(id)).filter((d) => d !== undefined)}
           figures={figures}
           onChoose={(stage) => setParams({ stage }, { replace: true })}
-          onAdd={() => setDialog(<DealDialog stage={chosen} onClose={() => setDialog(null)} />)}
-          onMove={request}
+          onAdd={editing?.addDeal(chosen)}
+          onMove={editing?.moveDeal}
         />
       ) : (
         desktopBoard
@@ -308,8 +318,9 @@ function StageColumn({
   ids: number[]
   figures: { count: number; value: number; expected: number; late: number }
   deals: Map<number, Deal>
-  onAdd: () => void
-  onMove: (deal: Deal, stage: Stage) => void
+  // Left out for a read-only person, who can't add or move deals.
+  onAdd?: () => void
+  onMove?: (deal: Deal, stage: Stage) => void
   onHover: (deal: Deal | null, rect?: DOMRect) => void
 }) {
   const info = stageInfo(stage)
@@ -339,10 +350,12 @@ function StageColumn({
         </div>
         <div className="lt">{figures.late > 0 && `${figures.late} late`}</div>
       </header>
-      <button type="button" className="add" onClick={onAdd} aria-label={`Add deal in ${info.label}`}>
-        <PlusIcon size={16} />
-        Add deal
-      </button>
+      {onAdd && (
+        <button type="button" className="add" onClick={onAdd} aria-label={`Add deal in ${info.label}`}>
+          <PlusIcon size={16} />
+          Add deal
+        </button>
+      )}
       <SortableContext id={stage} items={ids} strategy={verticalListSortingStrategy}>
         <div className="cards" ref={setNodeRef}>
           {ids.map((id) => {
@@ -363,11 +376,13 @@ function Card({
 }: {
   deal: Deal
   column: Stage
-  onMove: (deal: Deal, stage: Stage) => void
+  // Without it, the card can't be dragged or moved with its menu.
+  onMove?: (deal: Deal, stage: Stage) => void
   onHover: (deal: Deal | null, rect?: DOMRect) => void
 }) {
   const { setNodeRef, listeners, transform, transition, isDragging, node } = useSortable({
     id: deal.id,
+    disabled: !onMove,
   })
   const show = () => node.current && onHover(deal, node.current.getBoundingClientRect())
   return (

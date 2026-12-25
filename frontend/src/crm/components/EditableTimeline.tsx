@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
 import type { Entry } from '../types'
 import { ActivityDialog, DeleteDialog } from './RecordDialogs'
@@ -20,7 +21,9 @@ export function EditableTimeline({
   const client = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const close = () => setDialog(null)
-  if (readOnly) return <Timeline entries={entries} current={current} />
+  // A read-only person sees the timeline without its buttons, as on an organization's page.
+  const readOnlyPerson = useReadOnly()
+  if (readOnly || readOnlyPerson) return <Timeline entries={entries} current={current} />
   return (
     <>
       {error && (

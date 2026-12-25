@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
+import { setTestSession } from '../test-session'
 import { setWidth } from '../test-utils'
 import DataTable, { type Column } from './DataTable'
 
@@ -113,4 +114,20 @@ test('on small screens, the direction button works before a sort is chosen', asy
   const user = setup()
   await user.click(screen.getByRole('button', { name: 'Sort descending' }))
   expect(listed()).toEqual(['Initech', 'globex', 'Acme Corp'])
+})
+
+test('a read-only person gets no Add, Edit or Delete', () => {
+  setTestSession('viewer@acme.com', { role: 'readonly' })
+  setup()
+  expect(screen.queryByRole('button', { name: 'Add organization' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Edit Acme Corp' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Delete Acme Corp' })).not.toBeInTheDocument()
+  expect(screen.getByText('Acme Corp')).toBeInTheDocument()
+})
+
+test('an empty table does not tell a read-only person to add one', () => {
+  setTestSession('viewer@acme.com', { role: 'readonly' })
+  setup([])
+  expect(screen.getByRole('status')).toHaveTextContent('No organizations yet')
+  expect(screen.getByRole('status')).not.toHaveTextContent('Add organization')
 })

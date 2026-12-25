@@ -75,4 +75,4 @@ Accepting a quote also moves a deal to Won, by these rules, and sets its value f
 
 ## Read-only
 
-A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add deal", Edit, Delete and "Reopen" in the table and on the deal page.
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add deal", Edit and Delete in the table and on the deal page, "Log activity", and "Add deal" on an organization or contact page. A closed deal is reopened by changing its stage, so they can't reopen one either.

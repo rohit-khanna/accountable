@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { TEST_EMAIL } from '../test-session'
+import { setTestSession, TEST_EMAIL } from '../test-session'
 import { fakeApi, renderApp, setWidth } from '../test-utils'
 
 beforeEach(() => {
@@ -70,4 +70,12 @@ test('the Money menu lists the money pages', async () => {
   await user.click(screen.getByRole('button', { name: 'Money' }))
   expect(await screen.findByRole('menuitem', { name: 'Quotes' })).toHaveAttribute('href', '/quotes')
   expect(await screen.findByRole('menuitem', { name: 'Invoices' })).toHaveAttribute('href', '/invoices')
+})
+
+test('the top bar says "Read-only" for a read-only person only', () => {
+  fakeApi({})
+  renderApp('/nowhere')
+  expect(within(screen.getByRole('banner')).queryByText('Read-only')).not.toBeInTheDocument()
+  act(() => setTestSession('viewer@acme.com', { role: 'readonly' }))
+  expect(within(screen.getByRole('banner')).getByText('Read-only')).toBeInTheDocument()
 })

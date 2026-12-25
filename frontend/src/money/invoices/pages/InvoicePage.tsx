@@ -6,6 +6,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog'
 import { Detail, NotFound, RecordHeader } from '../../../components/RecordPage'
 import { formatDate } from '../../../lib/format'
 import { useRefresh } from '../../../lib/save'
+import { useReadOnly } from '../../../lib/session'
 import { MoneyStatusChip } from '../../components/Chips'
 import DocumentPreview from '../../components/DocumentPreview'
 import PaidBar from '../../components/PaidBar'
@@ -23,11 +24,14 @@ export default function InvoicePage() {
   const [paying, setPaying] = useState(false)
   const [voiding, setVoiding] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // A read-only person sees a draft as its document, and gets only Download PDF.
+  const readOnly = useReadOnly()
   if (isError) return <NotFound what="invoice" />
   if (!data) return <p className="loading">Loading...</p>
 
-  const canPay = data.status === 'issued' && (data.owed_cents ?? 0) > 0
-  const canVoid = data.status === 'issued' && data.payments.length === 0
+  const canPay = !readOnly && data.status === 'issued' && (data.owed_cents ?? 0) > 0
+  const canVoid = !readOnly && data.status === 'issued' && data.payments.length === 0
+  const editing = data.status === 'draft' && !readOnly
   async function downloadPdf() {
     setError(null)
     try {
@@ -37,26 +41,25 @@ export default function InvoicePage() {
     }
   }
 
-  const actions =
-    data.status === 'draft' ? (
-      false
-    ) : (
-      <>
-        <button type="button" className="btn" onClick={downloadPdf}>
-          Download PDF
+  const actions = editing ? (
+    false
+  ) : (
+    <>
+      <button type="button" className="btn" onClick={downloadPdf}>
+        Download PDF
+      </button>
+      {canPay && (
+        <button type="button" className="btn primary" onClick={() => setPaying(true)}>
+          Record payment
         </button>
-        {canPay && (
-          <button type="button" className="btn primary" onClick={() => setPaying(true)}>
-            Record payment
-          </button>
-        )}
-        {canVoid && (
-          <button type="button" className="btn danger" onClick={() => setVoiding(true)}>
-            Void
-          </button>
-        )}
-      </>
-    )
+      )}
+      {canVoid && (
+        <button type="button" className="btn danger" onClick={() => setVoiding(true)}>
+          Void
+        </button>
+      )}
+    </>
+  )
 
   return (
     <>
@@ -74,7 +77,7 @@ export default function InvoicePage() {
           {error}
         </p>
       )}
-      {data.status === 'draft' ? <InvoiceForm invoice={data} /> : <IssuedInvoice invoice={data} />}
+      {editing ? <InvoiceForm invoice={data} /> : <IssuedInvoice invoice={data} />}
       {paying && <PaymentDialog invoice={data} onClose={() => setPaying(false)} />}
       <ConfirmDialog
         open={voiding}

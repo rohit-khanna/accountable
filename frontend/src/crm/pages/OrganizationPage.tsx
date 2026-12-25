@@ -5,6 +5,7 @@ import { PlusIcon } from '../../components/Icons'
 import { usePanels } from '../../components/Panels'
 import { Detail, NotFound, RecordHeader } from '../../components/RecordPage'
 import { money } from '../../lib/format'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
 import { LateChip, StageChip, StatusChip } from '../components/Chips'
 import { EditableTimeline } from '../components/EditableTimeline'
@@ -21,6 +22,7 @@ export default function OrganizationPage() {
   })
   const { zones } = useLookups()
   const [dialog, setDialog] = useState<ReactNode>(null)
+  const readOnly = useReadOnly()
   const { organizationPanels } = usePanels()
   const close = () => setDialog(null)
   if (isError) return <NotFound what="organization" />
@@ -65,14 +67,16 @@ export default function OrganizationPage() {
           <section className="panel">
             <div className="ph">
               <h2>Contacts</h2>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => setDialog(<ContactDialog organizationId={id} onClose={close} />)}
-              >
-                <PlusIcon size={14} />
-                Add contact
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setDialog(<ContactDialog organizationId={id} onClose={close} />)}
+                >
+                  <PlusIcon size={14} />
+                  Add contact
+                </button>
+              )}
             </div>
             {data.contacts.length === 0 ? (
               <p className="fu-none">No contacts yet.</p>
@@ -96,14 +100,16 @@ export default function OrganizationPage() {
             <section className="panel">
               <div className="ph">
                 <h2>Deals</h2>
-                <button
-                  type="button"
-                  className="btn small"
-                  onClick={() => setDialog(<DealDialog organizationId={id} onClose={close} />)}
-                >
-                  <PlusIcon size={14} />
-                  Add deal
-                </button>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => setDialog(<DealDialog organizationId={id} onClose={close} />)}
+                  >
+                    <PlusIcon size={14} />
+                    Add deal
+                  </button>
+                )}
               </div>
               {data.deals.length === 0 ? (
                 <p className="fu-none">No deals yet.</p>

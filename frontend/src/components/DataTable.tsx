@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-table'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useNarrow } from '../lib/narrow'
+import { useReadOnly } from '../lib/session'
 import { PlusIcon, SearchIcon } from './Icons'
 
 export interface Column<T> {
@@ -56,10 +57,19 @@ const features = tableFeatures({
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text, basic: sortFn_basic },
 })
 
+/** What an empty table says: the page's own text, or how to add the first record if there is an Add button. */
+function emptyMessage(emptyText: string | undefined, addLabel: string | undefined) {
+  if (emptyText) return emptyText
+  return addLabel ? `Use "${addLabel}" to add the first one.` : ''
+}
+
 /** Shared table: search, sort, add, edit, delete and an empty state. On small screens it is a list. */
 export default function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { label, rows, columns, item, addLabel, onAdd, rowName, tools, initialSort, emptyText } = props
-  const hasButtons = Boolean(props.actions || props.onEdit)
+  const { label, rows, columns, item, addLabel, rowName, tools, initialSort, emptyText } = props
+  // A read-only person gets no buttons that change data (see docs/specs/sign-in.md).
+  const readOnly = useReadOnly()
+  const onAdd = readOnly ? undefined : props.onAdd
+  const hasButtons = !readOnly && Boolean(props.actions || props.onEdit)
   const [search, setSearch] = useState('')
   const narrow = useNarrow()
 
@@ -210,7 +220,7 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
         <div className="empty" role="status">
           <strong>{rows.length === 0 ? `No ${label.toLowerCase()} yet` : 'Nothing matches your search'}</strong>
           {rows.length === 0
-            ? (emptyText ?? `Use "${addLabel}" to add the first one.`)
+            ? emptyMessage(emptyText, onAdd && addLabel)
             : 'Try a different word, or clear the search.'}
         </div>
       )}

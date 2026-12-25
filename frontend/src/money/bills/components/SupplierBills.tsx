@@ -5,6 +5,7 @@ import { PlusIcon } from '../../../components/Icons'
 import type { OrganizationPanelProps } from '../../../components/Panels'
 import { formatPrice } from '../../../lib/cents'
 import { formatDate } from '../../../lib/format'
+import { useReadOnly } from '../../../lib/session'
 import { MoneyStatusChip } from '../../components/Chips'
 import { billsApi } from '../api'
 import { BillDialog } from './BillDialogs'
@@ -18,6 +19,7 @@ export default function SupplierBills({ organization }: OrganizationPanelProps) 
     enabled: isSupplier,
   })
   const [dialog, setDialog] = useState<ReactNode>(null)
+  const readOnly = useReadOnly()
   if (!isSupplier) return null
   const rows = [...(data?.bills ?? [])].sort((a, b) => b.bill_date.localeCompare(a.bill_date))
 
@@ -25,14 +27,16 @@ export default function SupplierBills({ organization }: OrganizationPanelProps) 
     <section className="panel">
       <div className="ph">
         <h2>Bills</h2>
-        <button
-          type="button"
-          className="btn small"
-          onClick={() => setDialog(<BillDialog supplierId={organization.id} onClose={() => setDialog(null)} />)}
-        >
-          <PlusIcon size={14} />
-          Add bill
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            className="btn small"
+            onClick={() => setDialog(<BillDialog supplierId={organization.id} onClose={() => setDialog(null)} />)}
+          >
+            <PlusIcon size={14} />
+            Add bill
+          </button>
+        )}
       </div>
       {!data ? (
         <p className="loading">Loading bills...</p>

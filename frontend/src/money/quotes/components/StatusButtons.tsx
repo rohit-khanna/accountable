@@ -4,6 +4,7 @@ import { ApiError } from '../../../api'
 import ConfirmDialog from '../../../components/ConfirmDialog'
 import { money } from '../../../lib/format'
 import { useRefresh } from '../../../lib/save'
+import { useReadOnly } from '../../../lib/session'
 import { api, downloadPdf, type StatusAction } from '../api'
 import type { Quote, QuoteDetail } from '../types'
 import CopyDialog, { useCopy } from './CopyDialog'
@@ -50,6 +51,9 @@ export default function StatusButtons({
   const refresh = useRefresh()
   const client = useQueryClient()
   const copy = useCopy(quote)
+  // A read-only person gets only Download PDF (see docs/specs/quotes.md).
+  const readOnly = useReadOnly()
+  const actions = readOnly ? [] : ACTIONS[quote.shown_status]
   const [asking, setAsking] = useState<StatusAction | null>(null)
   const [copying, setCopying] = useState(false)
   const [latest, setLatest] = useState<QuoteDetail | null>(null)
@@ -96,7 +100,7 @@ export default function StatusButtons({
     <>
       <div className="actions">
         {before}
-        {ACTIONS[quote.shown_status].map((action) => (
+        {actions.map((action) => (
           <button
             key={action}
             type="button"
@@ -108,9 +112,11 @@ export default function StatusButtons({
             {LABELS[action]}
           </button>
         ))}
-        <button type="button" className="btn" onClick={startCopy}>
-          Copy
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn" onClick={startCopy}>
+            Copy
+          </button>
+        )}
         <button type="button" className="btn" onClick={download}>
           Download PDF
         </button>

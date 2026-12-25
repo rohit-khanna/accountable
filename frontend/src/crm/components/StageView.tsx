@@ -20,8 +20,9 @@ export default function StageView({
   deals: Deal[]
   figures: (stage: Stage) => { count: number; value: number; expected: number }
   onChoose: (stage: Stage) => void
-  onAdd: () => void
-  onMove: (deal: Deal, stage: Stage) => void
+  // Left out for a read-only person, who can't add or move deals.
+  onAdd?: () => void
+  onMove?: (deal: Deal, stage: Stage) => void
 }) {
   const label = stageLabel(stage)
   const total = figures(stage)
@@ -29,10 +30,12 @@ export default function StageView({
     <>
       <div className="page-h">
         <PageTitle fetching={fetching}>Pipeline</PageTitle>
-        <button type="button" className="btn primary" onClick={onAdd} aria-label={`Add deal in ${label}`}>
-          <PlusIcon size={16} />
-          Add deal
-        </button>
+        {onAdd && (
+          <button type="button" className="btn primary" onClick={onAdd} aria-label={`Add deal in ${label}`}>
+            <PlusIcon size={16} />
+            Add deal
+          </button>
+        )}
       </div>
       <fieldset className="stages" aria-label="Stage">
         {STAGES.map((s) => (
@@ -74,11 +77,13 @@ export default function StageView({
                   </summary>
                   <DealFacts deal={deal} />
                 </details>
-                <MoveMenu deal={deal} onMove={onMove} className="btn">
-                  <span>
-                    Move to <span className="sr-only">another stage: {deal.name}</span>
-                  </span>
-                </MoveMenu>
+                {onMove && (
+                  <MoveMenu deal={deal} onMove={onMove} className="btn">
+                    <span>
+                      Move to <span className="sr-only">another stage: {deal.name}</span>
+                    </span>
+                  </MoveMenu>
+                )}
               </div>
             </article>
           ))}

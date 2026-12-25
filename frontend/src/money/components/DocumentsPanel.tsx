@@ -9,8 +9,10 @@ import {
   useState,
 } from 'react'
 import { ConflictMessage, errorsFrom, Field, invalid } from '../../components/FormDialog'
+import { Detail } from '../../components/RecordPage'
 import { formatDateTime } from '../../lib/format'
 import { useSave } from '../../lib/save'
+import { useReadOnly } from '../../lib/session'
 import { type DocumentStyleInput, moneyApi } from '../api'
 import { contrastHint, contrastWithWhite, EXAMPLE_ACCENT, MIN_CONTRAST } from '../lib/contrast'
 import type { Design, DocumentStyleSettings } from '../types'
@@ -30,14 +32,19 @@ const DESIGNS: { value: Design; label: string }[] = [
 export default function DocumentsPanel() {
   const { data } = useQuery({ queryKey: ['document-style'], queryFn: moneyApi.documentStyle })
   const [saved, setSaved] = useState(false)
+  const readOnly = useReadOnly()
   if (!data) return null
   return (
     <section className="panel" aria-labelledby="documents-h">
       <h2 className="ph" id="documents-h">
         Documents
       </h2>
-      {/* A new version draws a new form, filled from the saved style. */}
-      <DocumentsForm key={data.version} style={data} saved={saved} onSaved={() => setSaved(true)} />
+      {readOnly ? (
+        <DocumentsDetails style={data} />
+      ) : (
+        // A new version draws a new form, filled from the saved style.
+        <DocumentsForm key={data.version} style={data} saved={saved} onSaved={() => setSaved(true)} />
+      )}
     </section>
   )
 }
@@ -65,6 +72,35 @@ function DocumentsForm({
         save={(input) => save((version) => moneyApi.updateDocumentStyle(input, version))}
       />
     </>
+  )
+}
+
+/** The chosen design, accent color and logo, with the sample, for a read-only person, who can't change them. */
+function DocumentsDetails({ style }: { style: DocumentStyleSettings }) {
+  const { data: sample } = useQuery({ queryKey: ['document-sample'], queryFn: moneyApi.sampleDocument })
+  const design = DESIGNS.find((d) => d.value === style.design)?.label
+  return (
+    <div className="documents">
+      <div className="documents-form">
+        <dl className="details">
+          <Detail label="Design">{design}</Detail>
+          <Detail label="Accent color">
+            <span className="mono">{style.accent}</span>
+          </Detail>
+          <Detail label="Logo">{style.has_logo ? 'Logo uploaded' : 'No logo'}</Detail>
+        </dl>
+        <p className="settings-changed">
+          Last changed by {style.changed_by} on {formatDateTime(style.changed_at, APP_ZONE)}
+        </p>
+      </div>
+      <div className="documents-sample">
+        {sample && (
+          <DocumentPreview
+            document={{ ...sample, style: { design: style.design, accent: style.accent, logo: style.logo } }}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 

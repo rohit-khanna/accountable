@@ -2,6 +2,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu'
 import type { ComponentType, ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useCompact, usePhone } from '../lib/narrow'
+import { useReadOnly } from '../lib/session'
 import { type IconProps, Logo } from './Icons'
 import Today from './Today'
 import UserMenu from './UserMenu'
@@ -73,6 +74,7 @@ export default function Layout({
   search: ReactNode
 }) {
   const phone = usePhone()
+  const readOnly = useReadOnly()
   return (
     <>
       <header className="topbar">
@@ -94,6 +96,7 @@ export default function Layout({
         {search}
         {/* A phone has no room for the date here, so the Dashboard shows it. */}
         {!phone && <Today />}
+        {readOnly && <span className="read-only-note">Read-only</span>}
         <UserMenu email={email} links={menuLinks} />
       </header>
       <main className="main">

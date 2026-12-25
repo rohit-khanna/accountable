@@ -5,6 +5,7 @@ import type { DealPanelProps } from '../../../components/Panels'
 import { formatPrice } from '../../../lib/cents'
 import { money } from '../../../lib/format'
 import { useRefresh } from '../../../lib/save'
+import { useReadOnly } from '../../../lib/session'
 import { invoicesApi } from '../api'
 import InvoicesTable from './InvoicesTable'
 
@@ -21,6 +22,7 @@ export default function DealInvoicesPanel({ deal }: DealPanelProps) {
   const navigate = useNavigate()
   const refresh = useRefresh()
   const [error, setError] = useState<string | null>(null)
+  const readOnly = useReadOnly()
   if (!won || !data) return null
   const left = deal.value * CENTS_PER_DOLLAR - data.invoiced_cents
 
@@ -39,7 +41,7 @@ export default function DealInvoicesPanel({ deal }: DealPanelProps) {
     <section className="panel" aria-labelledby="deal-invoices-h">
       <div className="ph">
         <h2 id="deal-invoices-h">Invoices</h2>
-        {left > 0 && (
+        {left > 0 && !readOnly && (
           <button type="button" className="btn small primary" onClick={create}>
             New invoice
           </button>

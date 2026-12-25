@@ -42,4 +42,4 @@ Part of the spec: see `docs/spec.md` for the summary and the index. What all tab
 
 ## Read-only
 
-A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add organization", Edit and Delete in the table and on the organization page.
+A read-only person (see `docs/specs/sign-in.md`) sees none of these: "Add organization", Edit and Delete in the table and on the organization page, and "Add contact" and "Add deal" on the organization page.

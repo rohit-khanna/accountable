@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Detail, NotFound, RecordHeader } from '../../components/RecordPage'
 import { formatPrice } from '../../lib/cents'
+import { useReadOnly } from '../../lib/session'
 import { api } from '../api'
 import { ArchivedChip } from '../components/Chips'
 import { ProductDialog, useArchive } from '../components/ProductDialogs'
@@ -12,6 +13,7 @@ export default function ProductPage() {
   const { data, isError, isFetching } = useQuery({ queryKey: ['product', id], queryFn: () => api.product(id) })
   const [dialog, setDialog] = useState<ReactNode>(null)
   const { toggle, error } = useArchive()
+  const readOnly = useReadOnly()
   const close = () => setDialog(null)
   if (isError) return <NotFound what="product" />
   if (!data) return <p className="loading">Loading...</p>
@@ -47,7 +49,7 @@ export default function ProductPage() {
         }
         title={data.name}
         fetching={isFetching}
-        actions={actions}
+        actions={!readOnly && actions}
       >
         {data.archived && (
           <>

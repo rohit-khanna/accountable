@@ -3,6 +3,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog'
 import { formatPrice } from '../../../lib/cents'
 import { formatDate } from '../../../lib/format'
 import { useRefresh } from '../../../lib/save'
+import { useReadOnly } from '../../../lib/session'
 import { invoicesApi } from '../api'
 import type { InvoiceDetail, Payment } from '../types'
 
@@ -10,6 +11,8 @@ import type { InvoiceDetail, Payment } from '../types'
 export default function PaymentsTable({ invoice }: { invoice: InvoiceDetail }) {
   const refresh = useRefresh()
   const [deleting, setDeleting] = useState<Payment | null>(null)
+  // A read-only person sees the payments without Delete.
+  const readOnly = useReadOnly()
   if (invoice.payments.length === 0) return <p className="sub">No payments yet.</p>
   const owedAfter = (payment: Payment) => formatPrice((invoice.owed_cents ?? 0) + payment.amount_cents)
   return (
@@ -22,9 +25,11 @@ export default function PaymentsTable({ invoice }: { invoice: InvoiceDetail }) {
               <th>Method</th>
               <th>Reference</th>
               <th className="num">Amount</th>
-              <th>
-                <span className="sr-only">Actions</span>
-              </th>
+              {!readOnly && (
+                <th>
+                  <span className="sr-only">Actions</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -34,16 +39,18 @@ export default function PaymentsTable({ invoice }: { invoice: InvoiceDetail }) {
                 <td>{payment.method_label}</td>
                 <td>{payment.reference}</td>
                 <td className="num mono">{formatPrice(payment.amount_cents)}</td>
-                <td className="row-actions">
-                  <button
-                    type="button"
-                    className="btn small danger"
-                    aria-label={`Delete the payment of ${formatPrice(payment.amount_cents)}`}
-                    onClick={() => setDeleting(payment)}
-                  >
-                    Delete
-                  </button>
-                </td>
+                {!readOnly && (
+                  <td className="row-actions">
+                    <button
+                      type="button"
+                      className="btn small danger"
+                      aria-label={`Delete the payment of ${formatPrice(payment.amount_cents)}`}
+                      onClick={() => setDeleting(payment)}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
