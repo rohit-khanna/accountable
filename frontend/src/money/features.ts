@@ -1,6 +1,7 @@
 import type { NavMenu } from '../components/Layout'
 import type { Panels } from '../components/Panels'
 import { BILLS } from './bills/feature'
+import DocumentsPanel from './components/DocumentsPanel'
 import { MoneyIcon } from './components/Icons'
 import type { MoneyFeature } from './feature'
 import { INVOICES } from './invoices/feature'
@@ -23,5 +24,7 @@ export function moneyPanels(features: MoneyFeature[] = FEATURES): Panels {
     dealPanels: features.flatMap((f) => f.dealPanels),
     organizationPanels: features.flatMap((f) => f.organizationPanels),
     dashboardPanels: features.flatMap((f) => f.dashboardPanels),
+    // How quotes and invoices look belongs to the money area as a whole, not to one feature.
+    settingsPanels: [DocumentsPanel],
   }
 }

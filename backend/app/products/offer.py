@@ -18,5 +18,12 @@ def active_product(conn: Connection, product_id: int, field: str = "product_id")
     return {name: row[name] for name in ("id", "name", "description", "price_cents")}
 
 
+def active_products(conn: Connection) -> list[dict]:
+    query = select(products.c.id, products.c.name, products.c.description, products.c.price_cents)
+    rows = conn.execute(query.where(products.c.archived.is_(False)).order_by(products.c.name_key)).mappings()
+    return [dict(row) for row in rows]
+
+
 def offer(hooks: Hooks) -> None:
     hooks.lookups.active_product = active_product
+    hooks.lookups.active_products = active_products

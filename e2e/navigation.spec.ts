@@ -5,7 +5,7 @@ const NARROWEST = { width: 1280, height: 800 }
 // September has the longest name, so its date takes the most room.
 const LONGEST_DATE = new Date('2026-09-30T16:00:00Z')
 const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products']
-const HINT = 'Search organizations, contacts, deals and products'
+const HINT = 'Search organizations, contacts, deals, products and invoices'
 
 const topBar = (page: Page) => page.getByRole('banner')
 const mainLinks = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link')
@@ -14,7 +14,14 @@ const mainLinks = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 async function barItems(page: Page) {
   const bar = topBar(page)
   const links = await mainLinks(page).all()
-  return [bar.locator('.mark'), ...links, bar.getByRole('search'), bar.locator('time'), bar.getByRole('button')]
+  return [
+    bar.locator('.mark'),
+    ...links,
+    bar.getByRole('button', { name: 'Money' }),
+    bar.getByRole('search'),
+    bar.locator('time'),
+    bar.getByRole('button', { name: /^Menu for / }),
+  ]
 }
 
 test('at 1280 px the top bar fits on one line on every section', async ({ page }) => {

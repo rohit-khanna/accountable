@@ -37,8 +37,11 @@ type Props<T extends { id: number }> = RowButtons<T> & {
   columns: Column<T>[]
   /** What a record shows in the list that replaces the table on small screens. Its first link opens the record. */
   item: (row: T) => ReactNode
-  addLabel: string
-  onAdd: () => void
+  /** Left out for a table whose records are added elsewhere, such as invoices, which start from a deal. */
+  addLabel?: string
+  onAdd?: () => void
+  /** What the empty table says. By default it points at the add button. */
+  emptyHint?: string
   rowName: (row: T) => string
   /** Extra controls beside the search box, such as a filter. */
   tools?: ReactNode
@@ -52,7 +55,7 @@ const features = tableFeatures({
 
 /** Shared table: search, sort, add, edit, delete and an empty state. On small screens it is a list. */
 export default function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { label, rows, columns, item, addLabel, onAdd, rowName, tools } = props
+  const { label, rows, columns, item, addLabel, onAdd, emptyHint, rowName, tools } = props
   const [search, setSearch] = useState('')
   const narrow = useNarrow()
 
@@ -112,12 +115,14 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
           />
         </label>
         {tools}
-        <div className="tools-end">
-          <button type="button" className="btn primary" onClick={onAdd}>
-            <PlusIcon size={16} />
-            {addLabel}
-          </button>
-        </div>
+        {onAdd && (
+          <div className="tools-end">
+            <button type="button" className="btn primary" onClick={onAdd}>
+              <PlusIcon size={16} />
+              {addLabel}
+            </button>
+          </div>
+        )}
         {narrow && (
           <SortControls
             columns={columns}
@@ -195,7 +200,9 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
       {visible.length === 0 && (
         <div className="empty" role="status">
           <strong>{rows.length === 0 ? `No ${label.toLowerCase()} yet` : 'Nothing matches your search'}</strong>
-          {rows.length === 0 ? `Use "${addLabel}" to add the first one.` : 'Try a different word, or clear the search.'}
+          {rows.length > 0
+            ? 'Try a different word, or clear the search.'
+            : (emptyHint ?? `Use "${addLabel}" to add the first one.`)}
         </div>
       )}
       {visible.length > 0 && (

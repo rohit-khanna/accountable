@@ -29,9 +29,28 @@ export interface MoneyDocument {
   /** A stamp such as EXPIRED, PAID or VOID. */
   mark: string | null
   paid: { paid_cents: number; owed_cents: number } | null
-  style: { design: 'brand'; accent: string | null; logo: string | null }
+  style: DocumentStyle
   /** A note at the foot, such as "Prices in US dollars." */
   footer: string | null
+}
+
+export type Design = 'classic' | 'bold' | 'minimal'
+
+/** How quotes and invoices look. `logo` is a token that changes with each new logo, or null with none. */
+export interface DocumentStyle {
+  design: Design
+  accent: string
+  logo: string | null
+}
+
+/** The Documents panel's settings, as the backend sends them. */
+export interface DocumentStyleSettings extends DocumentStyle {
+  id: number
+  has_logo: boolean
+  version: number
+  changed_at: string
+  changed_by: string
+  added_by: string
 }
 
 /** The reply from /api/money/totals. */

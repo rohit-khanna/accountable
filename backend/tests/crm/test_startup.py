@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, func, inspect, select
+from sqlalchemy import func, inspect, select
 
-from backend.app import db, main
+from backend.app import commands, db, main
 from backend.app.crm.tables import organizations
 
 
@@ -27,7 +27,8 @@ def test_a_new_database_gets_tables_and_sample_data_once(new_db):
     start()
     assert count(organizations) == 15
     with db.get_engine().begin() as conn:
-        conn.execute(delete(organizations))
+        # Other areas' records point at the organizations, so every record goes.
+        commands.empty(conn)
     start()
     assert count(organizations) == 0
 

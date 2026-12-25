@@ -1,6 +1,7 @@
 """A quote or invoice, described once for both its live preview and its PDF, so they show the same text and totals.
 A feature builds the description, and `pdf.render_pdf` and the frontend's DocumentPreview draw it."""
 
+from datetime import date
 from decimal import Decimal
 from typing import Literal, TypedDict
 
@@ -26,10 +27,13 @@ class DocumentTotals(TypedDict):
     total_cents: int
 
 
+Design = Literal["classic", "bold", "minimal"]
+
+
 class DocumentStyle(TypedDict):
-    # The invoices change adds more designs, an accent color and a logo.
-    design: Literal["brand"]
-    accent: str | None
+    design: Design
+    accent: str  # Such as "#036B50".
+    # A token that changes with each new logo, for the browser to fetch it once, or None with no logo.
     logo: str | None
 
 
@@ -45,9 +49,6 @@ class MoneyDocument(TypedDict):
     paid: dict | None  # paid_cents, owed_cents
     style: DocumentStyle
     footer: str | None
-
-
-BRAND_STYLE: DocumentStyle = {"design": "brand", "accent": None, "logo": None}
 
 
 def rate_percent(rate_thousandths: int) -> str:
@@ -88,3 +89,8 @@ def lines_and_totals(lines: list[dict], tax_label: str | None, rate_thousandths:
 def format_cents(cents: int) -> str:
     """Money with its cents, as the preview shows it: "$1,234.56"."""
     return f"${cents // 100:,}.{cents % 100:02d}"
+
+
+def format_date(day: date) -> str:
+    """A date as the document shows it: "Dec 15, 2026"."""
+    return f"{day:%b} {day.day}, {day.year}"

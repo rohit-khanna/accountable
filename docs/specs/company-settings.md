@@ -56,7 +56,7 @@ How quotes and invoices look, on their previews and PDFs. It belongs to the Mone
 | Field | Rules |
 |---|---|
 | Design | Required: Classic, Bold or Minimal (see "The document" in `docs/specs/money.md`). Shown as three small pictures to choose from. |
-| Accent color | Required. A color written as # and six hexadecimal digits, such as #036B50, typed or picked. It must have a contrast of at least 4.5 to 1 against white. The page shows its contrast under the box, such as "Contrast against white: 6.6 to 1. It needs at least 4.5 to 1." |
+| Accent color | Required. A color written as # and six hexadecimal digits, such as #036B50, typed or picked. It must have a contrast of at least 4.5 to 1 against white. The page shows its contrast under the box, such as "Contrast against white: 6.5 to 1. It needs at least 4.5 to 1." |
 | Logo | Optional. A PNG or JPEG file of up to 1 MB and no more than 4,000 px wide or tall, chosen with "Upload a logo" and taken off with "Remove". |
 
 - Beside the form, a sample invoice for the company, in the chosen design, color and logo, changes as soon as a choice is made, before saving. On phones it goes below the form.

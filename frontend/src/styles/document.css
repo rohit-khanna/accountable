@@ -5,6 +5,11 @@
   --doc-muted: #46656f;
   --doc-accent: #036b50;
   --doc-mark: #a7324e;
+  --doc-mark-good: #036b50;
+  --doc-mark-grey: #46656f;
+  --doc-track: #e3eaec;
+  --doc-heading-fill: #f3f6f7;
+  --doc-minimal-ink: #111;
   --doc-rule: #cdd8db;
   --doc-line: #e3eaec;
   position: relative;
@@ -48,11 +53,17 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+.doc-logo {
+  display: block;
+  max-height: 40px;
+  max-width: 160px;
+  margin-bottom: 6px;
+}
 .doc-mark {
   position: absolute;
-  top: 150px;
-  right: 60px;
-  transform: rotate(-12deg);
+  top: 130px;
+  right: 44px;
+  transform: rotate(12deg);
   border: 3px solid var(--doc-mark);
   color: var(--doc-mark);
   font-weight: 700;
@@ -101,4 +112,87 @@
 .doc-foot {
   margin-top: 30px;
   font-size: 11px;
+}
+.doc-mark.good {
+  border-color: var(--doc-mark-good);
+  color: var(--doc-mark-good);
+}
+.doc-mark.grey {
+  border-color: var(--doc-mark-grey);
+  color: var(--doc-mark-grey);
+}
+
+/* The paid bar, in the accent color, under the totals. */
+.doc-paid {
+  margin: 14px 0 0 auto;
+  width: 230px;
+}
+.doc-paid .paid-track {
+  height: 6px;
+  background: var(--doc-track);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.doc-paid .paid-fill {
+  height: 100%;
+  background: var(--doc-accent);
+}
+.doc-paid .paid-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--doc-muted);
+  margin-top: 4px;
+}
+
+/* Bold: a full-width band in the accent color at the top, with the company in white, and the total in an accent box. */
+.doc-bold {
+  padding-top: 0;
+}
+.doc-bold .doc-head {
+  background: var(--doc-accent);
+  color: #fff;
+  margin: 0 -44px 24px;
+  padding: 28px 44px;
+  border-radius: 6px 6px 0 0;
+}
+.doc-bold .doc-kind,
+.doc-bold .doc-address {
+  color: #fff;
+}
+.doc-bold .doc-mark {
+  top: 215px;
+}
+.doc-bold .doc-lines th {
+  background: var(--doc-heading-fill);
+  padding-left: 4px;
+}
+.doc-bold .doc-totals .doc-grand {
+  border: 0;
+  background: var(--doc-accent);
+  color: #fff;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+/* Minimal: black and white with thin rules. The accent color is only on the total. */
+.doc-minimal {
+  color: var(--doc-minimal-ink);
+}
+.doc-minimal .doc-kind {
+  color: var(--doc-minimal-ink);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  font-size: 18px;
+}
+.doc-minimal .doc-lines th {
+  border-bottom: 0.5px solid var(--doc-minimal-ink);
+  color: var(--doc-minimal-ink);
+}
+.doc-minimal .doc-lines td {
+  border-bottom: 0.5px solid #ddd;
+}
+.doc-minimal .doc-totals .doc-grand {
+  border-top: 0.5px solid var(--doc-minimal-ink);
+  color: var(--doc-accent);
 }

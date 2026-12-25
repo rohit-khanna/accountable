@@ -270,6 +270,20 @@ button {
   font-weight: 600;
   white-space: nowrap;
 }
+/* From 1280 px to 1439 px the bar is tight, with the Money menu after the six links: less space between its items
+   leaves the search box room for its whole placeholder. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .topbar {
+    gap: 10px;
+  }
+  .topbar .mark {
+    margin-right: 0;
+  }
+  .nav-a {
+    gap: 5px;
+    padding: 0 5px;
+  }
+}
 .main {
   padding: 24px 32px 40px;
 }
@@ -1487,7 +1501,7 @@ table.data td.row-actions .btn {
 }
 .money-panels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-items: start;
 }
@@ -1497,6 +1511,7 @@ table.data td.row-actions .btn {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 32px;
+  margin-bottom: 16px;
 }
 .totals-label {
   color: var(--muted);
@@ -1509,4 +1524,232 @@ table.data td.row-actions .btn {
 .totals-note {
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Money: the paid bar on an invoice's page. */
+.page-paid {
+  margin-top: 18px;
+}
+.page-paid .paid-track {
+  height: 10px;
+  background: var(--neutral);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.page-paid .paid-fill {
+  height: 100%;
+  background: var(--green);
+}
+.page-paid .paid-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* Invoices: the form or the details on the left, the preview on the right. */
+.invoice-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 595px;
+  gap: 16px;
+  align-items: start;
+}
+.invoice-preview {
+  position: sticky;
+  top: calc(var(--topbar-height) + 16px);
+}
+.invoice-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.invoice-form .lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.invoice-form .lines th {
+  text-align: left;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 4px 4px 6px;
+}
+.invoice-form table.lines tr td {
+  padding: 4px;
+  vertical-align: top;
+}
+.invoice-form .lines .r {
+  text-align: right;
+}
+/* The line inputs look like the form's other fields. */
+.line-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid var(--faint);
+  border-radius: var(--r-control);
+  padding: 6px 8px;
+  background: var(--panel);
+}
+.line-input:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.line-input[aria-invalid="true"] {
+  border-color: var(--rasp-d);
+}
+.invoice-form .field {
+  width: 100%;
+}
+.invoice-left {
+  margin: 0;
+}
+.invoice-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+}
+.invoice-actions .grow {
+  flex: 1;
+}
+table.data.compact tr td,
+table.data.compact tr th {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* Settings: the Documents panel, with the sample invoice beside the form. */
+.documents {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 595px);
+  gap: 24px;
+  align-items: start;
+}
+.designs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.designs legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.design {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-row);
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.designs .design input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.design.on {
+  border-color: var(--green-t);
+}
+.design:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A small picture of each design: white paper, with a stroke where the accent color goes. */
+.thumb {
+  height: 56px;
+  border-radius: 6px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.thumb::before,
+.thumb::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--grey);
+}
+.thumb::before {
+  top: 30px;
+}
+.thumb::after {
+  top: 40px;
+  right: 40%;
+}
+.thumb-classic {
+  background:
+    linear-gradient(var(--thumb-accent) 0 0) right 8px top 10px / 30% 6px no-repeat,
+    var(--white);
+}
+.thumb-bold {
+  background:
+    linear-gradient(var(--thumb-accent) 0 0) top / 100% 20px no-repeat,
+    var(--white);
+}
+.thumb-minimal {
+  background:
+    linear-gradient(var(--midnight) 0 0) right 8px top 10px / 30% 3px no-repeat,
+    var(--white);
+}
+/* On phones a payment's row can be wider than the panel, so it scrolls inside it. */
+.payments-wrap {
+  overflow-x: auto;
+}
+.accent-row,
+.logo-row {
+  /* Keeps the hidden file input inside the row, so it can't widen the page. */
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.accent-row input[type="color"] {
+  width: 40px;
+  height: 36px;
+  padding: 2px;
+  flex: none;
+}
+
+/* Dashboard: what customers owe. */
+.owed-amount {
+  font-size: 28px;
+  font-weight: 500;
+}
+.aging {
+  display: flex;
+  height: 18px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 14px 0 10px;
+  gap: 2px;
+}
+.aging-legend {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+}
+.aging-legend li.aging-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aging-legend .dot {
+  margin-right: 5px;
 }

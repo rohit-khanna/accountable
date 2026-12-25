@@ -1,16 +1,35 @@
+import type { CSSProperties } from 'react'
 import { formatPrice } from '../../lib/cents'
 import type { MoneyDocument } from '../types'
+import PaidBar from './PaidBar'
+import { useLogo } from './useLogo'
 import '../../styles/document.css'
 
-/** A quote or invoice as the customer sees it, drawn from the same description as its PDF.
- * React writes every value as text, so markup typed into the document shows as typed. */
-export default function DocumentPreview({ document: doc }: { document: MoneyDocument }) {
-  const { company, customer, totals } = doc
+// The marks look the same in every design: paid in dark Sea Green, part paid in grey, the rest in Raspberry.
+const MARK_TONES: Record<string, string> = { PAID: 'good', 'PART PAID': 'grey' }
+
+interface Props {
+  document: MoneyDocument
+  /** A logo not saved yet, such as one just picked in the Documents panel, shown instead of the saved one. */
+  logoUrl?: string | null
+}
+
+/** A quote or invoice as the customer sees it, drawn from the same description as its PDF, in its design, accent
+ * color and logo. React writes every value as text, so markup typed into the document shows as typed. */
+export default function DocumentPreview({ document: doc, logoUrl }: Props) {
+  const { company, customer, totals, style } = doc
+  const savedLogo = useLogo(logoUrl === undefined ? style.logo : null)
+  const logo = logoUrl === undefined ? savedLogo : logoUrl
   const contact = [company.email, company.phone].filter(Boolean).join(' · ')
   return (
-    <article className={`doc doc-${doc.style.design}`} aria-label={`${doc.kind} ${doc.number ?? 'draft'}`}>
+    <article
+      className={`doc doc-${style.design}`}
+      style={{ '--doc-accent': style.accent } as CSSProperties}
+      aria-label={`${doc.kind} ${doc.number ?? 'draft'}`}
+    >
       <header className="doc-head">
-        <div>
+        <div className="doc-from">
+          {logo && <img className="doc-logo" src={logo} alt={`${company.name} logo`} />}
           <div className="doc-company">{company.name}</div>
           {company.address && <div className="doc-address">{company.address}</div>}
           {contact && <div className="doc-address">{contact}</div>}
@@ -33,7 +52,7 @@ export default function DocumentPreview({ document: doc }: { document: MoneyDocu
           </div>
         ))}
       </div>
-      {doc.mark && <div className="doc-mark">{doc.mark}</div>}
+      {doc.mark && <div className={`doc-mark ${MARK_TONES[doc.mark] ?? ''}`}>{doc.mark}</div>}
       <table className="doc-lines">
         <thead>
           <tr>
@@ -74,19 +93,8 @@ export default function DocumentPreview({ document: doc }: { document: MoneyDocu
           <span>Total</span>
           <span className="mono">{formatPrice(totals.total_cents)}</span>
         </div>
-        {doc.paid && (
-          <>
-            <div>
-              <span>Paid</span>
-              <span className="mono">{formatPrice(doc.paid.paid_cents)}</span>
-            </div>
-            <div className="doc-grand">
-              <span>Still owed</span>
-              <span className="mono">{formatPrice(doc.paid.owed_cents)}</span>
-            </div>
-          </>
-        )}
       </div>
+      {doc.paid && <PaidBar className="doc-paid" paid={doc.paid} />}
       {doc.footer && <footer className="doc-foot">{doc.footer}</footer>}
     </article>
   )

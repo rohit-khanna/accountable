@@ -34,10 +34,17 @@ class Lookups:
 
     # (conn, deal_id) -> {id, name, stage, value, organization_id, time_zone, version}
     deal: Callable[..., dict] = _not_offered
+    # (conn, deal_ids) -> {deal_id: {name, organization_id, organization_name, time_zone}}, in one query.
+    deal_summaries: Callable[..., dict] = _not_offered
     # (conn, org_id) -> {id, name, time_zone}
     organization: Callable[..., dict] = _not_offered
+    # (conn) -> won deals, oldest close first: [{id, name, value, organization_id, organization_name, time_zone,
+    # actual_close_date}]. For sample data.
+    won_deals: Callable[..., list] = _not_offered
     # (conn, product_id) -> {id, name, description, price_cents}. Refuses an archived or missing product.
     active_product: Callable[..., dict] = _not_offered
+    # (conn) -> every active product, in name order, as active_product gives one. For sample data.
+    active_products: Callable[..., list] = _not_offered
     # (conn) -> the company settings, as the Settings page gets them.
     company: Callable[..., dict] = _not_offered
     # (conn, deal_id): holds the deal until the request is saved, so two requests can't break a rule together.

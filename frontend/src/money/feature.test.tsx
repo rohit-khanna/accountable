@@ -48,7 +48,9 @@ test("a feature's search group joins the search box", () => {
   fakeApi({})
   renderApp('/nowhere')
   expect(
-    screen.getByRole('combobox', { name: 'Search organizations, contacts, deals, products and test records' }),
+    screen.getByRole('combobox', {
+      name: 'Search organizations, contacts, deals, products, test records and invoices',
+    }),
   ).toBeInTheDocument()
 })
 

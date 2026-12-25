@@ -159,3 +159,13 @@ All invoice code is in `money/invoices/`, plugged in through its `feature.py` an
 - Design: the PAID mark was first in the accent color. It is now dark Sea Green in every design, so a red or blue accent never makes "paid" look like a warning.
 - Design: the spec first put the Invoices search group after Deals. The code puts money's groups after Products, so the spec now says so.
 - Design: the spec first asked before leaving a draft with unsaved changes. It was dropped as not asked for.
+- Build: sample data needed the won deals and the active products, so `hooks.lookups` gained `won_deals` and `active_products`, and `deal_summaries` for the lists.
+- Build: `PaidBar` is in `money/components/`, not in `invoices/`, because the shared preview draws it. The style function is `document_style_for`, and `get_style` also returns `id` and `added_by`, as the company settings do.
+- Build: `DataTable` had to have an Add button. It is now optional, with an `emptyHint`, because invoices are made from a deal's page.
+- Build: the spec's contrast example said 6.6 to 1 for #036B50. It is 6.52, so the spec and the mockup now say 6.5 to 1.
+- Build: two issues at once failed on SQLite with "database is locked". A route that changes an invoice now first holds its row with an update that changes nothing.
+- Build: an invoice's search result also has `name`, the number, and its detail also has `deal_value`, `other_invoiced_cents`, `payment_terms_days` and `due_if_issued_today` for the form.
+- Build: with the Money menu shown, the end-to-end tests found the search box's placeholder cut off at 1280 px and the tablet header wider than the screen. The top bar has less space between its links from 1280 px to 1439 px and on tablets.
+- Build: the logo's address was revoked by React's double effect in development, so the browser could not load it. It is now made and revoked in the same effect.
+- Build: the payments table and the hidden logo input made phone pages scroll sideways. The table now scrolls in its panel, and the logo row holds the input.
+- Build: on phones, the seven links left no room for the current page's name, which spilled over the next icon. Agreed by Rohit Khanna: on phones the links are icons only, and the current one is highlighted. `docs/specs/layout.md` now says so.
