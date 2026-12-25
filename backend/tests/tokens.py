@@ -9,6 +9,9 @@ from jwt.algorithms import ECAlgorithm
 
 KEY_ID = "test-key"
 HOUR_SECONDS = 3600
+# The test person with the read-only role, as Supabase would put it in their app_metadata.
+READ_ONLY_EMAIL = "readonly@example.com"
+READ_ONLY_METADATA = {"role": "readonly"}
 
 private_key = ec.generate_private_key(ec.SECP256R1())
 _public_jwk = json.loads(ECAlgorithm.to_jwk(private_key.public_key()))

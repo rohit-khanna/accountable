@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from backend.app.settings import supabase_url
 
-from .tokens import HOUR_SECONDS, JWKS, make_token
+from .tokens import HOUR_SECONDS, JWKS, READ_ONLY_EMAIL, READ_ONLY_METADATA, make_token
 
 TEST_PASSWORD = "test-password"
 
@@ -46,13 +46,20 @@ def sign_in(grant_type: str, body: SignIn):
         return JSONResponse({"code": "invalid_credentials", "message": "Invalid login credentials"}, status_code=400)
     refresh_token = uuid4().hex
     refresh_tokens[refresh_token] = email
+    app_metadata = READ_ONLY_METADATA if email == READ_ONLY_EMAIL else {}
     return {
-        "access_token": make_token(email, supabase_url()),
+        "access_token": make_token(email, supabase_url(), app_metadata=app_metadata),
         "token_type": "bearer",
         "expires_in": HOUR_SECONDS,
         "expires_at": int(time.time()) + HOUR_SECONDS,
         "refresh_token": refresh_token,
-        "user": {"id": f"user-{email}", "email": email, "aud": "authenticated", "role": "authenticated"},
+        "user": {
+            "id": f"user-{email}",
+            "email": email,
+            "aud": "authenticated",
+            "role": "authenticated",
+            "app_metadata": app_metadata,
+        },
     }
 
 
