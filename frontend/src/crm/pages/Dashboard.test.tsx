@@ -172,9 +172,14 @@ test('the panels come in rows: the charts, then follow-ups and recent activity, 
   fakeApi({ 'GET /dashboard': makeDashboard() })
   renderApp('/')
   await screen.findByRole('heading', { name: 'Payments received' })
-  const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '')
+  // The key figures have no heading, so their strip is found by its label and stands in the list as "Key figures".
+  const keyFigures = screen.getByRole('region', { name: 'Key figures' })
+  const headings = [...document.querySelectorAll('h2, [aria-label="Key figures"]')].map((el) =>
+    el === keyFigures ? 'Key figures' : (el.textContent ?? ''),
+  )
   const order = [
     /^Revenue won in/,
+    /^Key figures$/,
     /^Won and lost by month$/,
     /^Deals won and lost$/,
     /^Sales funnel$/,

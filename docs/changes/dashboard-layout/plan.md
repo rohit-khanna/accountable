@@ -26,11 +26,12 @@ The two columns (`.dash`) go away. The page becomes one `.stack` of rows. Follow
 
 - `frontend/src/crm/pages/Dashboard.test.tsx`
   - the panels come in this order: the headline, the key figures, Won and lost by month, Deals won and lost, Sales funnel, Follow-ups, Recent activity, then Money.
+- The intent asks for the same bottoms in light and dark mode. The e2e tests run in the default mode only, and the CSS rules do not depend on the mode, so the other mode is checked by eye.
 - `e2e/dashboard.spec.ts`, with the sample data:
   - at 1440 px, Deals won and lost and the Sales funnel end within 1 px of each other, and so do Follow-ups and Recent activity, and What customers owe and Payments received;
   - at 1440 px, Follow-ups is left of Recent activity and starts 16 px below the Sales funnel;
-  - at 1024 px, Follow-ups is above Recent activity, and both are as wide as the page's content.
-  - Each test waits for the Recent activity list and the Payments received panel to show before it measures.
+  - at 1024 px, Follow-ups is above Recent activity, and both are as wide as the page's content. Deals won and lost and the Sales funnel are still side by side, and end at the same line.
+  - Each test waits for the Recent activity list, the chart of deals won and lost, and the Payments received and Bills to pay panels to show before it measures.
 - The existing tests of follow-ups and recent activity cover marking done and the links. They must still pass.
 - By eye, in the test app, in light and dark mode, at 375 px, 1024 px, 1280 px and 1440 px, with no console errors.
 
@@ -47,3 +48,5 @@ Update `docs/STATUS.md`, run `npm run check`, ask the `reviewer` agent to review
 
 - Intent: the first draft did not say whether row 4 keeps its widths, had checks with no tolerance, did not say what happens to a Money panel alone in its row, and did not accept the blank space inside a stretched panel. The reviewer caught this.
 - Intent: the agreed intent said every panel is one to a row below 1280 px. Today Deals won and lost and the Sales funnel are side by side on tablets, and the intent should keep that. The plan caught this, and the intent went back to Draft.
+- Design: the first plan said no e2e test used the `.dash` class, before a search was done. `e2e/refresh.spec.ts` measures it. A search caught this before the plan was committed.
+- Finish: the order test left out the key figures, the plan did not name all the panels the e2e tests wait for, and no test checked that the funnel row stays side by side on tablets. The reviewer caught this.

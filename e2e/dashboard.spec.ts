@@ -168,9 +168,13 @@ test('at 1440 px, follow-ups and recent activity sit right below the charts', as
   expect(Math.abs(followUps.width - recent.width)).toBeLessThanOrEqual(1)
 })
 
-test('at 1024 px, follow-ups come above recent activity, both across the page', async ({ page }) => {
+test('at 1024 px, follow-ups come above recent activity, and the funnel row stays side by side', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 })
   await openDashboard(page)
+  const wonLost = await panelBox(page, 'Deals won and lost')
+  const funnel = await panelBox(page, 'Sales funnel')
+  expect(wonLost.x + wonLost.width).toBeLessThan(funnel.x)
+  expect(Math.abs(bottom(wonLost) - bottom(funnel))).toBeLessThanOrEqual(1)
   const chart = await panelBox(page, 'Won and lost by month')
   const followUps = await panelBox(page, 'Follow-ups')
   const recent = await panelBox(page, 'Recent activity')
