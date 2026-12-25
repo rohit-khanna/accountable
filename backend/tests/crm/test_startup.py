@@ -25,9 +25,11 @@ def count(table) -> int:
 
 def test_a_new_database_gets_tables_and_sample_data_once(new_db):
     start()
-    assert count(organizations) == 15
+    assert count(organizations) == 20
     with db.get_engine().begin() as conn:
-        conn.execute(delete(organizations))
+        # Children first, as `npm run empty` does, since bills point at organizations.
+        for table in reversed(db.metadata.sorted_tables):
+            conn.execute(delete(table))
     start()
     assert count(organizations) == 0
 
@@ -43,7 +45,7 @@ def test_a_failed_start_leaves_no_tables_behind(new_db, monkeypatch):
             start()
     assert inspect(db.get_engine()).get_table_names() == []
     start()
-    assert count(organizations) == 15
+    assert count(organizations) == 20
 
 
 @pytest.mark.parametrize("name", ["DATABASE_URL", "SUPABASE_URL"])

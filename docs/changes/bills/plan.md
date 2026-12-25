@@ -130,3 +130,10 @@ Bills live in the money area's `bills/` folders, backend and frontend, and plug 
 - Design: the mockup's first timeline overlapped labels that were close together, not only those on the same day. The spec now stacks any labels that would overlap.
 - Design: the first draft of this plan added row actions to `DataTable`, which it already has.
 - Design: a one-off sum was run with `python3` instead of `uv run`.
+- Build: `test_migrations.py` compared each table's `CREATE TABLE` with the migrations' SQL, which fails once a later migration adds a column. Columns added later are now listed in `ADDED_LATER` and checked through their `ALTER TABLE`. This is an existing test that changed.
+- Build: `test_startup.py` deleted organizations directly, which bills now block. It now clears every table, children first, as `npm run empty` does. The seed and startup tests count 20 organizations, and the lookup test expects `type`.
+- Build: the "nothing built" tests in `Layout.test.tsx` and `Dashboard.test.tsx` stopped being true. The layout check forbids those files from mocking the money area, so they moved to `frontend/src/money/no-features.test.tsx`, which mocks bills as empty.
+- Build: an edit refused on an old version sends the bill back, and the error reply couldn't write its dates as JSON. The bills routes pass `latest_bill`, which encodes it first.
+- Build: the form worked out the starting due date on every render, which broke while a date was being typed. It is now worked out once, and the due date only follows a whole date.
+- Build: the Money menu showing for the first time pushed the top bar past one line at 1280 px and past the screen at 768 px. The bar's padding and gaps and the links' padding are a little smaller. `navigation.spec.ts` and `records.spec.ts` now expect the Money menu and the Type column.
+- Build: the mockup showed the total in the form, but the spec leaves it out. The mockup now matches the spec.

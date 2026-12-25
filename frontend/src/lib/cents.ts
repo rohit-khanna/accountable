@@ -19,12 +19,23 @@ export function priceInput(cents: number): string {
 // Whole dollars, then up to two decimals: "49", "49.5", "49.50".
 const DOLLARS = /^(\d+)(?:\.(\d{1,2}))?$/
 
+/** What parsePrice says when the text isn't dollars and cents, or is over the top amount. */
+export interface PriceMessages {
+  invalid: string
+  tooHigh: string
+}
+
+const PRICE_MESSAGES: PriceMessages = { invalid: PRICE_MESSAGE, tooHigh: TOO_HIGH_MESSAGE }
+
 /** The cents in a price typed in dollars, such as "$1,200.5", or the message to show beside the field. */
-export function parsePrice(text: string): { cents: number } | { error: string } {
+export function parsePrice(
+  text: string,
+  messages: PriceMessages = PRICE_MESSAGES,
+): { cents: number } | { error: string } {
   const plain = text.trim().replace(/^\$/, '').replaceAll(',', '')
   const match = DOLLARS.exec(plain)
-  if (!match) return { error: PRICE_MESSAGE }
+  if (!match) return { error: messages.invalid }
   // "5" after the point is 50 cents, so the decimals are padded to two digits.
   const cents = Number(match[1]) * CENTS_PER_DOLLAR + Number((match[2] ?? '').padEnd(2, '0'))
-  return cents > MAX_PRICE_CENTS ? { error: TOO_HIGH_MESSAGE } : { cents }
+  return cents > MAX_PRICE_CENTS ? { error: messages.tooHigh } : { cents }
 }

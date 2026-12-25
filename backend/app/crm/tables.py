@@ -14,6 +14,8 @@ organizations = Table(
     Column("industry", String),
     Column("notes", Text),
     Column("time_zone", String, nullable=False),
+    # customer, supplier or both. See ORGANIZATION_TYPES in rules.py.
+    Column("type", String, nullable=False, server_default="customer"),
     created_column(),
     *people_columns(),
 )

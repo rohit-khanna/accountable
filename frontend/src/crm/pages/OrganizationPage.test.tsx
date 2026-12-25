@@ -85,3 +85,18 @@ test('an organization another area stops from being deleted says why and offers 
   await user.click(within(confirm).getByRole('button', { name: 'Close' }))
   expect(sent('DELETE', '/organizations/1')).toEqual([])
 })
+
+test('a supplier shows its type and has no deals panel', async () => {
+  fakeApi({ 'GET /organizations/1': { ...detail, type: 'supplier', deals: [] } })
+  renderApp('/organizations/1')
+  expect(await screen.findByText('Supplier')).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Deals' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Add deal' })).not.toBeInTheDocument()
+})
+
+test('an organization of both types has a deals panel', async () => {
+  fakeApi({ 'GET /organizations/1': { ...detail, type: 'both' } })
+  renderApp('/organizations/1')
+  expect(await screen.findByText('Both')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Deals' })).toBeInTheDocument()
+})

@@ -22,6 +22,15 @@
     justify-content: center;
   }
 
+  /* Bills: the dashboard panels in one column. */
+  .bills-dash,
+  .due-soon {
+    grid-template-columns: 1fr;
+  }
+  .spending-keys {
+    justify-content: flex-start;
+  }
+
   /* Header: the links move to a second row. */
   .topbar {
     flex-wrap: wrap;
@@ -41,9 +50,10 @@
     order: 1;
     width: 100%;
   }
+  /* Narrow enough that the six links and the Money menu fit on the second row at 768 px. */
   .nav-a {
     height: var(--tap);
-    padding: 0 12px;
+    padding: 0 8px;
   }
   .icon-btn {
     display: grid;

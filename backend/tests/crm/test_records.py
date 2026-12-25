@@ -318,3 +318,54 @@ def test_a_renamed_record_moves_in_the_list(api, client):
 
 def test_a_deal_can_be_worth_more_than_a_small_integer_holds(api):
     assert api.deal(api.org()["id"], value=5_000_000_000)["value"] == 5_000_000_000
+
+
+# Organization types
+
+
+def test_organization_type_defaults_to_customer(api):
+    org = api.org()
+    assert org["type"] == "customer"
+    assert api.get("/organizations")[0]["type"] == "customer"
+
+
+def test_organization_type_must_be_in_list(client):
+    r = client.post("/api/organizations", json={"name": "Acme Corp", "type": "partner"})
+    assert r.status_code == 422
+    assert r.json()["errors"] == {"type": "Pick a type from the list."}
+
+
+def test_deal_for_a_supplier_is_refused(api, client):
+    supplier = api.org("Cloudnine Software", type="supplier")
+    r = client.post("/api/deals", json={"name": "Seats", "organization_id": supplier["id"], "stage": "new", "value": 1})
+    assert r.status_code == 422
+    assert r.json() == {"detail": "Pick a customer from the list.", "field": "organization_id"}
+
+
+def test_deal_edit_to_a_supplier_is_refused(api, client):
+    deal = api.deal(api.org()["id"])
+    supplier = api.org("Cloudnine Software", type="supplier")
+    r = client.put(f"/api/deals/{deal['id']}", json={**deal, "organization_id": supplier["id"]})
+    assert r.status_code == 422
+    assert r.json()["field"] == "organization_id"
+
+
+def test_deal_for_an_organization_of_both_types_is_allowed(api):
+    both = api.org("Stark Supplies", type="both")
+    assert api.deal(both["id"])["organization_id"] == both["id"]
+
+
+def test_organization_with_deals_cant_become_a_supplier(api, client):
+    org = api.org()
+    api.deal(org["id"])
+    r = client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Corp", "type": "supplier", "version": 1})
+    assert r.status_code == 409
+    assert r.json()["detail"] == "Acme Corp has deals, so it must stay a customer."
+    both = client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Corp", "type": "both", "version": 1})
+    assert both.json()["type"] == "both"
+
+
+def test_organization_without_deals_can_become_a_supplier(api, client):
+    org = api.org()
+    r = client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Corp", "type": "supplier", "version": 1})
+    assert r.json()["type"] == "supplier"

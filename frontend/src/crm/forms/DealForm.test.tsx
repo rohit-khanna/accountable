@@ -11,6 +11,7 @@ const org = (id: number, name: string): Organization => ({
   industry: null,
   notes: null,
   time_zone: 'America/New_York',
+  type: 'customer',
   contact_count: 0,
   open_deal_count: 0,
   created_at: '',
@@ -142,4 +143,14 @@ test('value must be a whole number', async () => {
   await user.type(screen.getByLabelText(/value/i), '12.5')
   await user.click(screen.getByRole('button', { name: 'Save' }))
   expect(screen.getByText('Enter a whole number of dollars, zero or more.')).toBeInTheDocument()
+})
+
+test('only customers and organizations of both types are offered', () => {
+  const supplier = { ...org(3, 'Cloudnine Software'), type: 'supplier' as const }
+  const both = { ...org(4, 'Stark Supplies'), type: 'both' as const }
+  setup({ organizations: [acme, globex, supplier, both] })
+  const names = within(screen.getByLabelText(/organization/i))
+    .getAllByRole('option')
+    .map((o) => o.textContent)
+  expect(names).toEqual(['Pick an organization', 'Acme Corp', 'Globex', 'Stark Supplies'])
 })

@@ -19,6 +19,7 @@ export function makeOrganization(fields: Partial<Organization> = {}): Organizati
     industry: 'Retail',
     notes: null,
     time_zone: ZONE,
+    type: 'customer',
     contact_count: 1,
     open_deal_count: 1,
     created_at: '2026-01-05T15:00:00',

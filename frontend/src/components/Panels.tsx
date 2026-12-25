@@ -7,7 +7,7 @@ export interface DealPanelProps {
 
 /** What an organization page tells the panels other areas add to it. */
 export interface OrganizationPanelProps {
-  organization: { id: number; name: string }
+  organization: { id: number; name: string; type: 'customer' | 'supplier' | 'both' }
 }
 
 /** Panels other areas add to the CRM's pages, so the CRM never imports them. Each panel loads its own data. */

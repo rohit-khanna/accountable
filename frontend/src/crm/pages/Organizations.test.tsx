@@ -30,6 +30,7 @@ test('adding an organization saves it and closes the dialog', async () => {
     industry: null,
     notes: null,
     time_zone: 'America/New_York',
+    type: 'customer',
   })
 })
 
@@ -82,4 +83,31 @@ test('deleting an organization with nothing linked says so', async () => {
   )
   await user.click(within(confirm).getByRole('button', { name: 'Cancel' }))
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+})
+
+test('shows each type, and the type filter works with the search', async () => {
+  const supplier = makeOrganization({ id: 2, name: 'Cloudnine Software', type: 'supplier' })
+  const both = makeOrganization({ id: 3, name: 'Stark Supplies', type: 'both' })
+  fakeApi({ 'GET /organizations': [acme, supplier, both] })
+  const { user } = renderApp('/organizations')
+  const row = (await screen.findByRole('link', { name: 'Cloudnine Software' })).closest('tr') as HTMLElement
+  expect(within(row).getByText('Supplier')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Supplier' }))
+  expect(screen.getByRole('button', { name: 'Supplier' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.queryByRole('link', { name: 'Acme' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Stark Supplies' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Both' }))
+  expect(screen.getByRole('link', { name: 'Stark Supplies' })).toBeInTheDocument()
+  await user.type(screen.getByRole('searchbox'), 'zzz')
+  expect(screen.queryByRole('link', { name: 'Stark Supplies' })).not.toBeInTheDocument()
+})
+
+test('the form saves the type picked', async () => {
+  const api = fakeApi({ 'GET /organizations': [acme], 'PUT /organizations/1': acme })
+  const { user } = renderApp('/organizations')
+  await user.click(await screen.findByRole('button', { name: 'Edit Acme' }))
+  const dialog = screen.getByRole('dialog', { name: 'Edit Acme' })
+  await user.selectOptions(within(dialog).getByLabelText(/type/i), 'both')
+  await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+  expect(api.sent('PUT', '/organizations/1')[0].body).toMatchObject({ type: 'both' })
 })

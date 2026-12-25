@@ -9,6 +9,7 @@ import { api } from '../api'
 import { LateChip, StageChip, StatusChip } from '../components/Chips'
 import { EditableTimeline } from '../components/EditableTimeline'
 import { ContactDialog, DealDialog, DeleteDialog, OrganizationDialog, useLookups } from '../components/RecordDialogs'
+import { canHaveDeals, typeLabel } from '../lib/organizations'
 
 export default function OrganizationPage() {
   const id = Number(useParams().id)
@@ -51,6 +52,7 @@ export default function OrganizationPage() {
           <section className="panel">
             <h2 className="ph">Details</h2>
             <dl className="details">
+              <Detail label="Type">{typeLabel(data.type)}</Detail>
               <Detail label="Website">{data.website}</Detail>
               <Detail label="Industry">{data.industry}</Detail>
               <Detail label="Time zone">{zones.find((z) => z.name === data.time_zone)?.label ?? data.time_zone}</Detail>
@@ -90,37 +92,39 @@ export default function OrganizationPage() {
               </ul>
             )}
           </section>
-          <section className="panel">
-            <div className="ph">
-              <h2>Deals</h2>
-              <button
-                type="button"
-                className="btn small"
-                onClick={() => setDialog(<DealDialog organizationId={id} onClose={close} />)}
-              >
-                <PlusIcon size={14} />
-                Add deal
-              </button>
-            </div>
-            {data.deals.length === 0 ? (
-              <p className="fu-none">No deals yet.</p>
-            ) : (
-              <ul className="list" aria-label="Deals">
-                {data.deals.map((d) => (
-                  <li key={d.id}>
-                    <Link className="rec" to={`/deals/${d.id}`}>
-                      {d.name}
-                    </Link>
-                    <span className="meta-r">
-                      {d.late && <LateChip />}
-                      <span className="mono">{money(d.value)}</span>
-                      <StageChip stage={d.stage} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {canHaveDeals(data) && (
+            <section className="panel">
+              <div className="ph">
+                <h2>Deals</h2>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setDialog(<DealDialog organizationId={id} onClose={close} />)}
+                >
+                  <PlusIcon size={14} />
+                  Add deal
+                </button>
+              </div>
+              {data.deals.length === 0 ? (
+                <p className="fu-none">No deals yet.</p>
+              ) : (
+                <ul className="list" aria-label="Deals">
+                  {data.deals.map((d) => (
+                    <li key={d.id}>
+                      <Link className="rec" to={`/deals/${d.id}`}>
+                        {d.name}
+                      </Link>
+                      <span className="meta-r">
+                        {d.late && <LateChip />}
+                        <span className="mono">{money(d.value)}</span>
+                        <StageChip stage={d.stage} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
           {organizationPanels.map((Panel, i) => (
             // The list never changes while the app runs, so its order is a steady key.
             // biome-ignore lint/suspicious/noArrayIndexKey: see above

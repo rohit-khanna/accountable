@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { errorsFrom, Field, FormButtons, invalid } from '../../components/FormDialog'
 import { WarningIcon } from '../../components/Icons'
+import { canHaveDeals } from '../lib/organizations'
 import { formStageOptions, isOpen, moveKind, stageLabel, usualProbability } from '../lib/stages'
 import type { Contact, Deal, DealInput, Organization, Stage } from '../types'
 
@@ -101,7 +102,7 @@ export default function DealForm(props: Props) {
           {...invalid('deal-org', errors.organization_id)}
         >
           <option value="">Pick an organization</option>
-          {organizations.map((o) => (
+          {organizations.filter(canHaveDeals).map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
             </option>
