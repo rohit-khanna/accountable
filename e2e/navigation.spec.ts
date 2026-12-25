@@ -5,10 +5,11 @@ const NARROWEST = { width: 1280, height: 800 }
 // September has the longest name, so its date takes the most room.
 const LONGEST_DATE = new Date('2026-09-30T16:00:00Z')
 const SECTIONS = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Products']
-const HINT = 'Search organizations, contacts, deals and products'
+const HINT = 'Search organizations, contacts, deals, products and quotes'
 
 const topBar = (page: Page) => page.getByRole('banner')
 const mainLinks = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link')
+const moneyMenu = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Money' })
 
 /** The items of the top bar, from left to right. */
 async function barItems(page: Page) {
@@ -17,7 +18,7 @@ async function barItems(page: Page) {
   return [
     bar.locator('.mark'),
     ...links,
-    bar.getByRole('button', { name: 'Money' }),
+    moneyMenu(page),
     bar.getByRole('search'),
     bar.locator('time'),
     bar.getByRole('button', { name: /^Menu for/ }),
@@ -32,7 +33,8 @@ test('at 1280 px the top bar fits on one line on every section', async ({ page }
     await mainLinks(page).filter({ hasText: section }).click()
     await expect(page.getByRole('heading', { name: section, level: 1 })).toBeVisible()
     await expect(page.locator('.loading')).toHaveCount(0)
-    await expect(topBar(page).locator('time')).toHaveText('September 30, 2026')
+    // Below 1440 px the date is short, to leave room for the Money menu.
+    await expect(topBar(page).locator('time')).toHaveText('Sep 30, 2026')
 
     const bar = await boxOf(topBar(page))
     let end = 0

@@ -24,9 +24,9 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 - One bar across the top of every page. This section describes it on a desktop; "Screen sizes" says what changes on smaller screens. It stays in view while the page scrolls.
 - On its left are the logo and the Accountable name, then six links: Dashboard, Organizations, Contacts, Deals, Pipeline, Products. The current page is highlighted.
-- After Products, a Money menu opens a list of the Money pages, such as Quotes and Bills. It is highlighted while one of its pages is open. It is hidden while no Money page is built. On phones it shows its icon only, like the links, and its name while one of its pages is open.
-- On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), then a button with the signed-in person's initials that opens the user menu.
-- Everything in the bar fits on one line from 1280 px wide.
+- After Products, a Money menu opens a list of the Money pages. Today it has Quotes and Bills. It is highlighted while one of its pages is open, including a quote's or a bill's page. It is hidden while no Money page is built. Below 1440 px it shows its icon only, with its name as a tooltip, to leave room in the bar.
+- On its right are the search box (see `docs/specs/search.md`), then today's full date (see `docs/specs/dates.md`), such as "September 30, 2026", then a button with the signed-in person's initials that opens the user menu.
+- Everything in the bar fits on one line from 1280 px wide. To make room, below 1440 px the date is short, such as "Sep 30, 2026", the search box is narrower, and its hint says "Search" instead of "Search all records".
 - On phones, search is a button that opens the box across the header (see `docs/specs/search.md`), and the date is on the Dashboard instead.
 - Signed in, the app opens on the Dashboard. Signed out, it shows the sign-in screen (see `docs/specs/sign-in.md`).
 - Each record has its own page with its own address, so the browser's back button and refresh work as expected.
@@ -34,7 +34,7 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 
 ## Refresh icon
 
-- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the six sections, on record pages and on the Settings page. It is not a button.
+- A small refresh icon shows beside the page title while that page's data is being fetched, including when older data is already on the page. It is on the six sections, the Quotes section, record pages, quote pages and the Settings page. It is not a button.
 - It shows once a fetch has been running for 300 ms, and goes away when the fetch ends, whether it worked or failed. If a failed fetch is tried again by itself, the icon stays until the last try ends.
 - Only the page's own data counts. Search in the top bar does not show it. A form shows it only if it loads the same list as the page.
 - The Dashboard, the Pipeline, record pages and the Settings page show only a "Loading..." message until their data first arrives, without a title or the icon.
@@ -52,14 +52,14 @@ On phones, forms are in one column and fill the screen, and text in inputs is 16
 - The sign-in screen follows the same choice, or the device's setting if nobody has chosen. It has no menu to change it.
 - Every section, dialog, message and chart follows the theme.
 
-## Tables (Organizations, Contacts, Deals, Products, Bills)
+## Tables (Organizations, Contacts, Deals, Products, Quotes, Bills)
 
 Every table has:
 
 - A search box that filters as you type, across the text columns, ignoring case.
 - Column headings that sort when clicked: ascending, then descending. The current sort shows an arrow.
 - An "Add" button that opens the form in a dialog.
-- Edit and Delete buttons on each row. Products have Archive or Restore instead of Delete (see `docs/specs/products.md`), and bills have Mark paid or Mark unpaid (see `docs/specs/bills.md`).
+- Edit and Delete buttons on each row. Products have Archive or Restore instead of Delete (see `docs/specs/products.md`), and bills have Mark paid or Mark unpaid (see `docs/specs/bills.md`). Quotes have no Add, Edit or Delete buttons (see `docs/specs/quotes.md`).
 - Clicking a row's name opens the record's page.
 - A friendly empty state when nothing matches the search.
 

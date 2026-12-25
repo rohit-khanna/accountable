@@ -2,7 +2,7 @@
 
 Part of the spec: see `docs/spec.md` for the summary and the index. The Money menu is in `docs/specs/layout.md`, and the dashboard's Money section in `docs/specs/dashboard.md`.
 
-This is the base that quotes, invoices and bills share. None of them is built yet, so nothing here shows in the app until one is.
+This is the base that quotes, invoices and bills share. Quotes are built (see `docs/specs/quotes.md`). Invoices and bills are not yet.
 
 ## Amounts
 
@@ -25,7 +25,7 @@ This is the base that quotes, invoices and bills share. None of them is built ye
 ## The document
 
 - A quote or invoice is shown as a preview beside its form and downloaded as a PDF, both drawn from the same description, so they show the same text and totals. The mockup is `docs/changes/money-foundation/mockups/foundation.html`.
-- It shows the company's name, address, email and phone, the title (QUOTE or INVOICE) and number, who it is for, its dates, its lines, the subtotal, the tax with its label and rate (such as "Sales tax (6.25%)", left out when the rate is 0 with no label), the total, and an optional note at the foot. It can show a stamp, such as EXPIRED, PAID or VOID, and what is paid and still owed.
+- It shows the company's name, address, email and phone, the title (QUOTE or INVOICE) and number, who it is for, its dates, its lines, the subtotal, the tax with its label and rate (such as "Sales tax (6.25%)", left out when the rate is 0 with no label), the total, and an optional note at the foot. It can show a stamp, such as DRAFT, EXPIRED, PAID or VOID, and what is paid and still owed.
 - It is white paper in light and dark mode, since it is printed, in Accountable's brand: Instrument Sans, with amounts and numbers in JetBrains Mono.
 - Anything typed into it shows as typed, on the preview and the PDF, never as markup.
 

@@ -26,10 +26,11 @@ export interface Column<T> {
   searchable?: boolean
 }
 
-/** Each row's buttons: Edit and Delete, or buttons of the page's own, such as Archive and Restore. */
+/** Each row's buttons: Edit and Delete, buttons of the page's own, such as Archive and Restore, or none. */
 type RowButtons<T> =
   | { onEdit: (row: T) => void; onDelete: (row: T) => void; actions?: never }
   | { actions: (row: T) => ReactNode; onEdit?: never; onDelete?: never }
+  | { actions?: never; onEdit?: never; onDelete?: never }
 
 type Props<T extends { id: number }> = RowButtons<T> & {
   label: string
@@ -37,13 +38,16 @@ type Props<T extends { id: number }> = RowButtons<T> & {
   columns: Column<T>[]
   /** What a record shows in the list that replaces the table on small screens. Its first link opens the record. */
   item: (row: T) => ReactNode
-  addLabel: string
-  onAdd: () => void
+  /** The Add button. A list whose records are made elsewhere, such as quotes, has none. */
+  addLabel?: string
+  onAdd?: () => void
   rowName: (row: T) => string
   /** Extra controls beside the search box, such as a filter. */
   tools?: ReactNode
   /** The column the rows start sorted by, when it isn't the first one, in which the server sends them. */
   initialSort?: { id: string; desc: boolean }
+  /** What the empty state says under its title. It says to use the Add button when left out. */
+  emptyText?: string
 }
 
 const features = tableFeatures({
@@ -54,7 +58,8 @@ const features = tableFeatures({
 
 /** Shared table: search, sort, add, edit, delete and an empty state. On small screens it is a list. */
 export default function DataTable<T extends { id: number }>(props: Props<T>) {
-  const { label, rows, columns, item, addLabel, onAdd, rowName, tools, initialSort } = props
+  const { label, rows, columns, item, addLabel, onAdd, rowName, tools, initialSort, emptyText } = props
+  const hasButtons = Boolean(props.actions || props.onEdit)
   const [search, setSearch] = useState('')
   const narrow = useNarrow()
 
@@ -115,12 +120,14 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
           />
         </label>
         {tools}
-        <div className="tools-end">
-          <button type="button" className="btn primary" onClick={onAdd}>
-            <PlusIcon size={16} />
-            {addLabel}
-          </button>
-        </div>
+        {onAdd && (
+          <div className="tools-end">
+            <button type="button" className="btn primary" onClick={onAdd}>
+              <PlusIcon size={16} />
+              {addLabel}
+            </button>
+          </div>
+        )}
         {narrow && (
           <SortControls
             columns={columns}
@@ -152,9 +159,11 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
                     onSort={header.column.getToggleSortingHandler()}
                   />
                 ))}
-                <th>
-                  <span className="sr-only">Actions</span>
-                </th>
+                {hasButtons && (
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                )}
               </tr>
             ))}
           </thead>
@@ -166,30 +175,32 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
                     <table.FlexRender cell={cell} />
                   </td>
                 ))}
-                <td className="row-actions">
-                  {props.actions ? (
-                    props.actions(row.original)
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="btn small"
-                        onClick={() => props.onEdit(row.original)}
-                        aria-label={`Edit ${rowName(row.original)}`}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="btn small danger"
-                        onClick={() => props.onDelete(row.original)}
-                        aria-label={`Delete ${rowName(row.original)}`}
-                      >
-                        Delete
-                      </button>
-                    </>
-                  )}
-                </td>
+                {hasButtons && (
+                  <td className="row-actions">
+                    {props.actions ? (
+                      props.actions(row.original)
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="btn small"
+                          onClick={() => props.onEdit?.(row.original)}
+                          aria-label={`Edit ${rowName(row.original)}`}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn small danger"
+                          onClick={() => props.onDelete?.(row.original)}
+                          aria-label={`Delete ${rowName(row.original)}`}
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -198,7 +209,9 @@ export default function DataTable<T extends { id: number }>(props: Props<T>) {
       {visible.length === 0 && (
         <div className="empty" role="status">
           <strong>{rows.length === 0 ? `No ${label.toLowerCase()} yet` : 'Nothing matches your search'}</strong>
-          {rows.length === 0 ? `Use "${addLabel}" to add the first one.` : 'Try a different word, or clear the search.'}
+          {rows.length === 0
+            ? (emptyText ?? `Use "${addLabel}" to add the first one.`)
+            : 'Try a different word, or clear the search.'}
         </div>
       )}
       {visible.length > 0 && (

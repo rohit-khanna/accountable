@@ -20,7 +20,7 @@ const dealPage = { 'GET /deals/10': makeDealDetail(), 'GET /contacts/5': { ...ma
 async function searchFor(text: string, routes: Record<string, unknown>) {
   const backend = fakeApi({ ...dealPage, ...routes })
   const { user } = renderApp('/nowhere')
-  const box = screen.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
+  const box = screen.getByRole('combobox', { name: 'Search organizations, contacts, deals, products and quotes' })
   await user.type(box, text)
   return { user, box, backend }
 }

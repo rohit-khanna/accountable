@@ -48,10 +48,14 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+.doc-end {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 14px;
+}
 .doc-mark {
-  position: absolute;
-  top: 150px;
-  right: 60px;
+  margin: 18px 0 0 12px;
   transform: rotate(-12deg);
   border: 3px solid var(--doc-mark);
   color: var(--doc-mark);
@@ -84,7 +88,6 @@
 .doc-totals {
   margin-left: auto;
   width: 230px;
-  margin-top: 14px;
 }
 .doc-totals > div {
   display: flex;

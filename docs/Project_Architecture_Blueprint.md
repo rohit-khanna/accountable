@@ -254,6 +254,7 @@ Error replies have `detail` and, in most cases, `field`. Some add `errors` (one 
 - **Edits** use optimistic locking. `save_change` checks `version` in the same `UPDATE` that saves. A `null` version means "Save anyway".
 - **Stage changes** use row locks. `_lock` in `crm/routes/deals.py` always locks in id order, so two moves can't block each other forever.
 - **Deletes, card moves and ticking a follow-up** don't check the version. They apply to the record as it is now.
+- **On SQLite**, used on a developer's computer and in the tests, each transaction starts with `BEGIN IMMEDIATE` (`db.py`), so two requests wait in turn instead of one failing at once. Postgres uses the row locks above.
 
 ### Settings
 
@@ -411,11 +412,13 @@ A new business area gets a folder of its own beside `crm/`, `products/`, `compan
 
 `company/` holds the company settings: one row that always exists, created by its migration. It has only `GET` and `PUT` routes, and `npm run empty` puts its defaults back instead of leaving it empty.
 
-Areas work together through `backend/app/hooks.py`, never by importing each other. Each area's `offer.py` fills in `hooks.lookups` with the data and actions it offers: a deal, an organization, every organization (for an area that can't join the CRM's table), an active product, the company settings, moving and locking a deal, and adding a timeline entry. Other areas can block an organization's or deal's delete, hear when a deal closes, and refuse a deal or organization save. On the frontend, `components/Panels.tsx` lets them add panels to the deal and organization pages and to the dashboard's Money section.
+Areas work together through `backend/app/hooks.py`, never by importing each other. Each area's `offer.py` fills in `hooks.lookups` with the data and actions it offers: a deal (with its main contact), an organization, every organization (for an area that can't join the CRM's table), a contact, the summaries of many deals at once, an organization's open deals, an active product, the company settings, moving and locking a deal, and adding a timeline entry. Other areas can block an organization's or deal's delete, hear when a deal closes, and refuse a deal or organization save. On the frontend, `components/Panels.tsx` lets them add panels to the deal and organization pages and to the dashboard's Money section.
 
 `money/` holds what quotes, invoices and bills share: amounts (`amounts.py`), lines that keep a product as it was (`lines.py`), document numbers (`numbers.py`), the totals route, and the document drawn as a preview (`DocumentPreview.tsx`) and as a PDF (`pdf.py`, with fpdf2 and the brand fonts in `money/fonts/`). Each feature fills in only its own `quotes/`, `invoices/` or `bills/` folder: a `feature.py` and a `feature.tsx` list its routes, Money menu pages, search groups, panels, hooks, tables and sample data, and `money/plug_in.py` and `money/features.ts` hand them to the app. The Money menu and the dashboard's Money section stay hidden until a feature adds a page or a panel.
 
-`money/bills/` is the first feature built: the bills table, its rules (`rules.py`, with no database), the routes, and the sample bills from the CRM's sample suppliers. A bill's supplier is an organization of type `supplier` or `both`; the type itself lives in the CRM, beside the rules that tie deals to customers.
+`money/bills/` holds the bills table, its rules (`rules.py`, with no database), the routes, and the sample bills from the CRM's sample suppliers. A bill's supplier is an organization of type `supplier` or `both`; the type itself lives in the CRM, beside the rules that tie deals to customers.
+
+`money/quotes/` keeps its small rules in `rules.py`, with no database, and expired is worked out when a quote is read, never stored. A sent quote keeps the tax, the company and who it is for in its `kept` JSON column, so its document never changes. Accepting a quote moves the deal through `hooks.lookups.move_deal`, and its `deal_closed` listener declines the deal's other open quotes. On the frontend, a draft's page asks before it is left with changes not saved, with React Router's `useBlocker`, so the app runs under a data router (`createBrowserRouter` in `main.tsx`).
 
 ### Add an outside service
 

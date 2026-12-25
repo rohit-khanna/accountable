@@ -44,7 +44,7 @@
     height: 60px;
   }
   .topbar .finder {
-    flex: 0 1 340px;
+    flex: 0 1 280px;
   }
   .nav {
     order: 1;
@@ -153,7 +153,8 @@
     flex-wrap: wrap;
   }
   .record-grid,
-  .dash {
+  .dash,
+  .quote-editor {
     grid-template-columns: minmax(0, 1fr);
   }
   .tl-fu label {
@@ -472,5 +473,13 @@
   .stages button {
     padding: 0 8px;
     font-size: 13px;
+  }
+
+  /* A quote's line: the product on its own row, then quantity, price and Remove. */
+  .quote-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .quote-line .field:first-child {
+    grid-column: 1 / -1;
   }
 }

@@ -95,13 +95,14 @@ def _meta(pdf: FPDF, doc: MoneyDocument) -> None:
     pdf.set_y(bottom + 18)
 
 
-def _mark(pdf: FPDF, mark: str) -> None:
+def _mark(pdf: FPDF, mark: str, top: float) -> None:
+    """The stamp, left of the totals that start at `top`, where it never covers any text."""
     pdf.set_font(SANS, "B", 22)
     pdf.set_text_color(*MARK)
     pdf.set_draw_color(*MARK)
     pdf.set_line_width(2)
-    with pdf.rotation(12, x=PAGE_WIDTH - 110, y=170):
-        pdf.set_xy(PAGE_WIDTH - 180, 155)
+    with pdf.rotation(12, x=MARGIN_X + 70, y=top + 30):
+        pdf.set_xy(MARGIN_X + 12, top + 14)
         pdf.cell(w=pdf.get_string_width(mark) + 24, h=32, text=mark, border=1, align="C")
 
 
@@ -163,12 +164,13 @@ def render_pdf(doc: MoneyDocument) -> bytes:
     _head(pdf, doc)
     _meta(pdf, doc)
     _lines(pdf, doc)
+    totals_top, totals_page = pdf.get_y(), pdf.page
     _totals(pdf, doc)
     if doc["footer"]:
         pdf.ln(24)
         _text(pdf, doc["footer"], 8, color=MUTED)
     # Drawn last, so it sits on top of the lines.
     if doc["mark"]:
-        pdf.page = 1
-        _mark(pdf, doc["mark"])
+        pdf.page = totals_page
+        _mark(pdf, doc["mark"], totals_top)
     return bytes(pdf.output())

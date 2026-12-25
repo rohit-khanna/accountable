@@ -48,10 +48,15 @@ def people_columns():
 
 
 def _foreign_keys_on(dbapi_connection, _record):
-    # SQLite ignores this setting inside a transaction, so step out of one to set it.
-    dbapi_connection.autocommit = True
+    # Run before any transaction starts: SQLite ignores this setting inside one.
     dbapi_connection.execute("PRAGMA foreign_keys=ON")
-    dbapi_connection.autocommit = False
+
+
+def _begin_immediate(conn: Connection) -> None:
+    """SQLite takes its write lock at a transaction's first write. Two requests that read and then write would each
+    wait for the other, so SQLite refuses one at once. Taking the lock at the start makes them wait in turn, as
+    Postgres's row locks do. Reads wait in turn too, which is fine for SQLite's use here: development and tests."""
+    conn.exec_driver_sql("BEGIN IMMEDIATE")
 
 
 def _create_engine() -> Engine:
@@ -60,9 +65,11 @@ def _create_engine() -> Engine:
         return create_engine(url, pool_size=MAX_CONNECTIONS, max_overflow=0, pool_pre_ping=True)
     if url.database:
         Path(url.database).parent.mkdir(parents=True, exist_ok=True)
-    # With autocommit off, creating tables is part of the transaction too, so a failed start leaves nothing behind.
-    engine = create_engine(url, connect_args={"autocommit": False})
+    # The driver starts no transaction of its own, so _begin_immediate starts each one. Creating tables is part of
+    # it too, so a failed start leaves nothing behind.
+    engine = create_engine(url, connect_args={"isolation_level": None})
     event.listen(engine, "connect", _foreign_keys_on)
+    event.listen(engine, "begin", _begin_immediate)
     return engine
 
 

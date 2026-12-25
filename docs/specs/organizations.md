@@ -32,10 +32,10 @@ Part of the spec: see `docs/spec.md` for the summary and the index. What all tab
 
 ## Page
 
-- **Organization:** details (type, website, industry, time zone, notes, who added it), its contacts, its deals, and a combined read-only timeline of all activity on its contacts and its deals. After its deals, any panels the Money area adds, such as its invoices or bills.
+- **Organization:** details (type, website, industry, time zone, notes, who added it), its contacts, its deals, and a combined read-only timeline of all activity on its contacts and its deals. After its deals, any panels the Money area adds, such as the quotes on its deals (see `docs/specs/quotes.md`) or its bills.
 - A Supplier has no Deals panel and no "Add deal" button, since it can't have deals.
 
 ## Deleting
 
 - **Organization:** "Delete Acme Corp? Its 3 contacts stay but lose their organization. Its 2 deals and their 9 activities are deleted." Each former contact gets an "Organization ... was deleted" entry. Any deal reopened from one of the deleted deals follows the rule for deleting a deal in `docs/specs/deals.md`.
-- Another area can stop an organization from being deleted, for example while it or one of its deals has quotes (see "Deletes" in `docs/specs/layout.md`).
+- An organization whose deals have quotes can't be deleted (see "Deletes" in `docs/specs/layout.md`).

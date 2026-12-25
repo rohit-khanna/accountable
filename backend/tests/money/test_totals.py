@@ -28,7 +28,7 @@ def test_a_quantity_must_be_a_whole_number_from_one(api):
     for quantity in (0, 1.5, "2"):
         refused = api.c.post("/api/money/totals", json={"lines": [{"quantity": quantity, "unit_price_cents": 100}]})
         assert refused.status_code == 422
-        assert refused.json()["field"] == "quantity"
+        assert refused.json()["field"] == "lines.0.quantity"
 
 
 def test_a_signed_out_request_is_refused():

@@ -22,7 +22,7 @@ Part of the spec: see `docs/spec.md` for the summary and the index. The menu wit
 
 ## Who added and changed a record
 
-- Each organization, contact, deal, activity and product records who added it and who last changed it. The app sets both from the signed-in person. Nobody can enter or edit them.
+- Each organization, contact, deal, activity, product and quote records who added it and who last changed it. The app sets both from the signed-in person. Nobody can enter or edit them.
 - Until a record is changed, the person who last changed it is the person who added it.
 - A change the app makes because of what someone did counts as that person's change. For example, winning a deal makes its main contact a customer, so the contact was last changed by the person who won the deal. Moving a card within its own pipeline column doesn't count as a change to the deal.
 - A reopened deal is added by the person who reopened it. An entry the app adds to a timeline is added by the person whose action caused it.

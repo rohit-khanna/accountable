@@ -18,7 +18,7 @@ from .sample import confirm_wipe
 from .settings import database_url
 
 WHAT_IS_DELETED = (
-    "This deletes every organization, contact, deal, activity, product and bill in this database, for everyone,"
+    "This deletes every organization, contact, deal, activity, product, bill and quote in this database, for everyone,"
 )
 
 

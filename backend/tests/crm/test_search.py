@@ -25,6 +25,7 @@ def test_finds_each_kind_by_part_of_a_name_in_any_case(api, records, text):
         "contacts": ["Solo élan", "ÉLAN Dupont"],
         "deals": ["Renewal for élan"],
         "products": [],
+        "quotes": [],
     }
 
 
@@ -54,7 +55,13 @@ def test_special_characters_match_only_themselves(api, text, name):
 @pytest.mark.parametrize("text", ["", "   "])
 def test_an_empty_search_gives_nothing(api, records, text):
     reply = api.ok(api.c.get("/api/search", params={"q": text}))
-    assert reply == {"organizations": NOTHING, "contacts": NOTHING, "deals": NOTHING, "products": NOTHING}
+    assert reply == {
+        "organizations": NOTHING,
+        "contacts": NOTHING,
+        "deals": NOTHING,
+        "products": NOTHING,
+        "quotes": NOTHING,
+    }
 
 
 def test_gives_five_in_name_order_with_the_total(api):

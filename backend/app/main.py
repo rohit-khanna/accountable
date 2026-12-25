@@ -86,11 +86,12 @@ def validation_error(_request: Request, exc: RequestValidationError):
     errors: dict[str, str] = {}
     for error in exc.errors():
         loc = [part for part in error["loc"] if part not in ("body", "values")]
-        field = str(loc[-1]) if loc else "body"
+        # A field in a list is named by its path, such as lines.2.quantity, so the form can show it on its line.
+        field = ".".join(str(part) for part in loc) if loc else "body"
         if error["type"] == "value_error":
             message = error["msg"].removeprefix("Value error, ")
         else:
-            message = FRIENDLY.get(field, "Check this field.")
+            message = FRIENDLY.get(str(loc[-1]) if loc else field, "Check this field.")
         errors.setdefault(field, message)
     field, message = next(iter(errors.items()))
     return JSONResponse({"detail": message, "field": field, "errors": errors}, status_code=422)

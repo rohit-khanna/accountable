@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import App from './App'
 import type { CompanySettings } from './company/types'
@@ -204,14 +204,14 @@ export function fakeApi(routes: Routes) {
 export function renderApp(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const user = userEvent.setup()
+  // A data router, as in main.tsx, so pages that ask before they are left work here too.
+  const router = createMemoryRouter([{ path: '*', Component: App }], { initialEntries: [path] })
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { user }
+  return { user, router }
 }
 
 export function makeProduct(fields: Partial<Product> = {}): Product {

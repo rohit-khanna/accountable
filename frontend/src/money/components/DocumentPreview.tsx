@@ -33,7 +33,6 @@ export default function DocumentPreview({ document: doc }: { document: MoneyDocu
           </div>
         ))}
       </div>
-      {doc.mark && <div className="doc-mark">{doc.mark}</div>}
       <table className="doc-lines">
         <thead>
           <tr>
@@ -59,33 +58,37 @@ export default function DocumentPreview({ document: doc }: { document: MoneyDocu
           ))}
         </tbody>
       </table>
-      <div className="doc-totals">
-        <div>
-          <span>Subtotal</span>
-          <span className="mono">{formatPrice(totals.subtotal_cents)}</span>
-        </div>
-        {totals.tax_text && (
+      {/* The stamp sits left of the totals, where it never covers any text. */}
+      <div className="doc-end">
+        {doc.mark && <div className="doc-mark">{doc.mark}</div>}
+        <div className="doc-totals">
           <div>
-            <span>{totals.tax_text}</span>
-            <span className="mono">{formatPrice(totals.tax_cents)}</span>
+            <span>Subtotal</span>
+            <span className="mono">{formatPrice(totals.subtotal_cents)}</span>
           </div>
-        )}
-        <div className="doc-grand">
-          <span>Total</span>
-          <span className="mono">{formatPrice(totals.total_cents)}</span>
-        </div>
-        {doc.paid && (
-          <>
+          {totals.tax_text && (
             <div>
-              <span>Paid</span>
-              <span className="mono">{formatPrice(doc.paid.paid_cents)}</span>
+              <span>{totals.tax_text}</span>
+              <span className="mono">{formatPrice(totals.tax_cents)}</span>
             </div>
-            <div className="doc-grand">
-              <span>Still owed</span>
-              <span className="mono">{formatPrice(doc.paid.owed_cents)}</span>
-            </div>
-          </>
-        )}
+          )}
+          <div className="doc-grand">
+            <span>Total</span>
+            <span className="mono">{formatPrice(totals.total_cents)}</span>
+          </div>
+          {doc.paid && (
+            <>
+              <div>
+                <span>Paid</span>
+                <span className="mono">{formatPrice(doc.paid.paid_cents)}</span>
+              </div>
+              <div className="doc-grand">
+                <span>Still owed</span>
+                <span className="mono">{formatPrice(doc.paid.owed_cents)}</span>
+              </div>
+            </>
+          )}
+        </div>
       </div>
       {doc.footer && <footer className="doc-foot">{doc.footer}</footer>}
     </article>

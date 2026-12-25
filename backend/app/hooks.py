@@ -32,12 +32,18 @@ def _not_offered(*_args, **_kwargs):
 class Lookups:
     """Data and actions one area offers others. Each returns a plain dict or raises ApiError."""
 
-    # (conn, deal_id) -> {id, name, stage, value, organization_id, time_zone, version}
+    # (conn, deal_id) -> {id, name, stage, value, organization_id, main_contact_id, time_zone, version}
     deal: Callable[..., dict] = _not_offered
     # (conn, org_id) -> {id, name, time_zone, type}
     organization: Callable[..., dict] = _not_offered
     # (conn) -> every organization, as organization gives it, in name order.
     organizations: Callable[..., list[dict]] = _not_offered
+    # (conn, contact_id) -> {id, name, email}
+    contact: Callable[..., dict] = _not_offered
+    # (conn, deal_ids) -> {deal_id: {id, name, stage, organization_id, organization_name, time_zone}}, in one query.
+    deal_summaries: Callable[..., dict[int, dict]] = _not_offered
+    # (conn, org_id) -> [{id, name, stage}], the organization's open deals in name order.
+    open_deals: Callable[..., list[dict]] = _not_offered
     # (conn, product_id) -> {id, name, description, price_cents}. Refuses an archived or missing product.
     active_product: Callable[..., dict] = _not_offered
     # (conn) -> the company settings, as the Settings page gets them.

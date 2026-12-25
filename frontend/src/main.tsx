@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
+import { createBrowserRouter, RouterProvider } from 'react-router'
 import App from './App'
 import { onSignedOut, startSession } from './lib/session'
 import { startTheme } from './lib/theme'
@@ -24,12 +24,13 @@ if (!rootElement) throw new Error('index.html has no #root element')
 // Read the saved sign-in first, so a reload never shows the sign-in screen for a moment.
 await startSession()
 
+// A data router, so a page can ask before it is left with unsaved changes. App draws the routes itself.
+const router = createBrowserRouter([{ path: '*', Component: App }])
+
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,
 )

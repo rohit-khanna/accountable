@@ -33,6 +33,9 @@ The same rules apply wherever a stage is changed: by dragging on the pipeline, f
 2. A "Moved from X to Y" entry is added.
 3. Moving to Won or Lost sets the actual close date to today.
 4. Moving to Won makes the main contact a customer, if there is one and they aren't one already, and adds an entry to their timeline.
+5. Moving to Won or Lost declines the deal's draft and sent quotes (see "When a deal closes" in `docs/specs/quotes.md`).
+
+Accepting a quote also moves a deal to Won, by these rules, and sets its value from the quote (see "Accepting a quote" in `docs/specs/quotes.md`).
 
 **Closed stage to an open stage (reopening):**
 
@@ -55,7 +58,7 @@ The same rules apply wherever a stage is changed: by dragging on the pipeline, f
 
 ## Page
 
-- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any, who added it), a "Late" tag when late, and its timeline. A "Log activity" button. Below the details, any panels the Money area adds, such as the deal's quotes.
+- **Deal:** details (stage, value, probability, expected revenue, dates, organization, main contact, "Reopened from" link if any, who added it), a "Late" tag when late, and its timeline. A "Log activity" button. Below the details, any panels the Money area adds, such as the deal's quotes (see `docs/specs/quotes.md`).
 
 ## Form
 
@@ -67,4 +70,4 @@ The same rules apply wherever a stage is changed: by dragging on the pipeline, f
 ## Deleting
 
 - **Deal:** "Delete Acme renewal? Its 4 activities are deleted." Any deal reopened from it stays, loses its link and gets an "Original deal ... was deleted" entry.
-- Another area can stop a deal from being deleted (see "Deletes" in `docs/specs/layout.md`).
+- A deal with quotes can't be deleted (see "Deletes" in `docs/specs/layout.md`).

@@ -18,7 +18,7 @@ Each phase is committed before the next one starts:
 3. **Build:** the code and its tests.
 4. **Finish:** ask the `reviewer` agent to review the branch, fix what it finds, and follow `docs/IMPROVE.md`. Then ask the person before you push and open the pull request.
 
-End each `plan.md` with a "Corrections" section. Add a line to it as soon as the person corrects you or a check catches a mistake. Corrections from the Intent phase go in when you write the plan.
+End each `plan.md` with a "Corrections" section. Add a line to it as soon as the person corrects you or a check catches a mistake. Corrections from the Intent phase go in when you write the plan. When the code adds, merges or skips a file or route that `plan.md` names, add a line to Corrections at once.
 
 If an agreed intent has to change, set it back to Draft and ask the person to agree it again.
 
