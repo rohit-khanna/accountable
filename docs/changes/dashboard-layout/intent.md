@@ -27,7 +27,7 @@ On screens 1280 px wide and wider, top to bottom:
 
 In every row of two panels, both panels are as tall as the taller one. This applies to rows 4 and 5 and to the rows of two in the Money section. A panel alone in its row, such as Spending by category, is not changed. The Money panels keep the order they have today.
 
-What each panel shows does not change. Below 1280 px the page stays one panel to a row, in the order above, with Follow-ups before Recent activity.
+What each panel shows does not change. Below 1280 px the order stays the same, and Follow-ups and Recent activity are one to a row, with Follow-ups first. Deals won and lost and the Sales funnel stay as they are today: side by side on tablets, and one to a row on phones.
 
 This changes the spec: `docs/specs/dashboard.md` describes the new layout.
 
@@ -36,7 +36,7 @@ This changes the spec: `docs/specs/dashboard.md` describes the new layout.
 - At 1440 px wide, with the sample data, each row starts right below the one above it, with only the usual 16 px gap.
 - In each row of two panels, the bottoms of both panels are within 1 px of each other, in light and dark mode.
 - Follow-ups and Recent activity work as before: marking a follow-up done, the links to records, and the empty messages.
-- Below 1280 px and on phones, the panels come in the order above, one to a row.
+- Below 1280 px, the panels come in the order above, with Follow-ups above Recent activity.
 - `npm run check` passes.
 
 ## Not in this change
